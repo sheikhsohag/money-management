@@ -400,6 +400,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 .mi-rocket{background:var(--m-rocket-bg);color:var(--m-rocket)} .mi-rocket .ltr{background:var(--m-rocket)}
 .mi-upay{background:var(--m-upay-bg);color:var(--m-upay)} .mi-upay .ltr{background:var(--m-upay)}
 .mi-tel{background:var(--m-tel-bg);color:var(--m-tel)} .mi-tel .ltr{background:var(--m-tel)}
+.mi img.logo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.mi.has-logo > svg,.mi.has-logo .ltr{visibility:hidden}
 .chip.has-mi{display:inline-flex;align-items:center;gap:8px;padding-left:6px}
 .op{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px}
 
@@ -653,8 +655,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
         <div class="sec-h"><h3>ওয়ালেট</h3><button class="link" data-go="settings">সাজান</button></div>
         <div class="wallets num">
           <div class="wal-row"><span class="mi lg mi-cash"><svg><use href="#i-cash"/></svg></span><div class="tx"><b>ক্যাশ</b><small>ঘরের ক্যাশ</small></div><div class="amt">১২,৫০০ ৳</div></div>
-          <div class="wal-row"><span class="mi lg mi-bkash"><svg><use href="#i-mfs"/></svg><b class="ltr">বি</b></span><div class="tx"><b>বিকাশ</b><small>ব্যক্তিগত</small></div><div class="amt">৮,২০০ ৳</div></div>
-          <div class="wal-row"><span class="mi lg mi-nagad"><svg><use href="#i-mfs"/></svg><b class="ltr">ন</b></span><div class="tx"><b>নগদ</b><small>ব্যক্তিগত</small></div><div class="amt">৩,৮০০ ৳</div></div>
+          <div class="wal-row"><span class="mi lg mi-bkash" data-logo="bkash"><svg><use href="#i-mfs"/></svg><b class="ltr">বি</b></span><div class="tx"><b>বিকাশ</b><small>ব্যক্তিগত</small></div><div class="amt">৮,২০০ ৳</div></div>
+          <div class="wal-row"><span class="mi lg mi-nagad" data-logo="nagad"><svg><use href="#i-mfs"/></svg><b class="ltr">ন</b></span><div class="tx"><b>নগদ</b><small>ব্যক্তিগত</small></div><div class="amt">৩,৮০০ ৳</div></div>
           <div class="wal-row"><span class="mi lg mi-bank"><svg><use href="#i-bank"/></svg></span><div class="tx"><b>ব্যাংক</b><small>সঞ্চয়ী হিসাব</small></div><div class="amt">৪৭,০০০ ৳</div></div>
         </div>
         <div class="wal-total num"><span>মোট</span><span>৭১,৫০০ ৳</span></div>
@@ -1133,10 +1135,27 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     bkash: { ic: 'mfs', l: 'বি', le: 'b', name: 'বিকাশ' }, nagad: { ic: 'mfs', l: 'ন', le: 'N', name: 'নগদ' },
     rocket: { ic: 'mfs', l: 'র', le: 'R', name: 'রকেট' }, upay: { ic: 'mfs', l: 'উ', le: 'U', name: 'উপায়' }
   };
-  const mi = (id, lg) => { const m = MED[id] || { ic: 'sim', l: '' }; return `<span class="mi mi-${MED[id] ? id : 'tel'}${lg ? ' lg' : ''}"><svg><use href="#i-${m.ic}"/></svg>${m.l ? `<b class="ltr">${LANG === 'en' ? m.le : m.l}</b>` : ''}</span>`; };
+  const mi = (id, lg) => { const m = MED[id] || { ic: 'sim', l: '' }; return `<span class="mi mi-${MED[id] ? id : 'tel'}${lg ? ' lg' : ''}" data-logo="${id}"><svg><use href="#i-${m.ic}"/></svg>${m.l ? `<b class="ltr">${LANG === 'en' ? m.le : m.l}</b>` : ''}</span>`; };
+  // official operator logos: add 'id': 'logos/<id>.png' here once the files (with permission) are in the logos/ folder.
+  // ids: bkash, nagad, rocket, upay, gp, robi, bl, airtel, tt. Until then each icon shows its own glyph.
+  // official app icons from each company's Google Play listing (logos/ folder); Airtel has none yet
+  const LOGOS = { bkash: 'logos/bkash.png', nagad: 'logos/nagad.jpg', rocket: 'logos/rocket.png', upay: 'logos/upay.png',
+    gp: 'logos/gp.png', robi: 'logos/robi.png', bl: 'logos/bl.png', tt: 'logos/tt.png' };
+  function paintLogos(root) {
+    if (!root.querySelectorAll) return;
+    [root, ...root.querySelectorAll('.mi[data-logo]')].forEach(m => {
+      if (!m.matches || !m.matches('.mi[data-logo]:not(.has-logo)') || !LOGOS[m.dataset.logo]) return;
+      const img = new Image(); img.className = 'logo'; img.alt = ''; img.src = LOGOS[m.dataset.logo];
+      img.onerror = () => { img.remove(); m.classList.remove('has-logo'); };
+      m.classList.add('has-logo'); m.appendChild(img);
+    });
+  }
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(paintLogos))).observe(document.body, { childList: true, subtree: true });
+  paintLogos(document.body);
+  window.hisabSetLogo = (id, src) => { LOGOS[id] = src; $$('.mi.has-logo').forEach(m => { m.classList.remove('has-logo'); m.querySelector('img.logo')?.remove(); }); paintLogos(document.body); };
   const initial = name => (LANG === 'en' ? trText(name) : name)[0];
   const RTINT = { gp: 'bank', robi: 'bkash', bl: 'nagad', airtel: 'rocket', tt: 'upay' };
-  const rmi = o => `<span class="mi mi-${RTINT[o.id] || 'tel'}"><svg><use href="#i-sim"/></svg><b class="ltr">${initial(o.name)}</b></span>`;
+  const rmi = o => `<span class="mi mi-${RTINT[o.id] || 'tel'}" data-logo="${o.id}"><svg><use href="#i-sim"/></svg><b class="ltr">${initial(o.name)}</b></span>`;
   const svc = id => S.svc.find(s => s.id === id);
   const agentOps = () => S.svc.filter(s => s.on && s.sims.length);
   const simOf = () => { const o = svc(S.ag.op); return o.sims.find(x => x.id === S.ag.lastSim[o.id]) || o.sims[0]; };
