@@ -1,0 +1,2256 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>হিসাব অ্যাপ ডিজাইন</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Baloo+Da+2:wght@400;500;600;700;800&family=Tiro+Bangla&family=Atma:wght@400;500;600;700&family=Galada&family=Mina:wght@400;700&family=Noto+Serif+Bengali:wght@400;500;600;700;800&display=swap">
+<style id="accCustomCss"></style>
+<style id="bgCss"></style>
+<style id="cardCss"></style>
+<style>
+/* Layout: phone = top bar + one scrolling screen + bottom menu; PC (>=900px) = left menu + centred screen.
+   Halkhata palette: deep red ledger cover, gold trim, white pages. */
+:root{
+  --red:#9c1c2e;        /* brand, primary buttons, hero */
+  --red-deep:#5e0d1a;   /* gradient end, ledger-cover depth */
+  --red-text:#9c1c2e;   /* red used as text on page bg */
+  --gold:#f5b335;       /* highlights, active marks */
+  --gold-soft:#fdf1d4;
+  --gold-text:#8a5a00;
+  --bg:#f8f4f3;
+  --surface:#ffffff;
+  --surface-2:#f5eeed;
+  --line:#e9dcda;
+  --line-soft:#f1e7e5;
+  --ink:#2b1619;
+  --muted:#7b6467;
+  --muted-2:#b9a5a7;
+  --on-red:#ffffff;
+  --in:#0b7a55;  --in-soft:#e2f3ec;     /* cash in / income / success */
+  --m-cash-bg:#e2f3ec;--m-cash:#0b7a55;   --m-bank-bg:#e3ecf8;--m-bank:#1c5fb8;
+  --m-bkash-bg:#fde4ec;--m-bkash:#b3264f; --m-nagad-bg:#fff0dc;--m-nagad:#b4590a;
+  --m-rocket-bg:#ece6fb;--m-rocket:#5b3fb5;--m-upay-bg:#dff3f4;--m-upay:#0f7480;
+  --m-tel-bg:#f1ecea;--m-tel:#5d4a4d;
+  --in-fill:#0b7a55; --out-fill:#1c5fb8; --err-fill:#c4122b;   /* solid fills under white text, same in both themes */
+  --out:#1c5fb8; --out-soft:#e3ecf8;    /* cash out */
+  --err:#c4122b; --err-soft:#fbe4e7;    /* error, overdue, below zero */
+  --shadow:0 1px 1px rgba(80,20,30,.04),0 10px 28px -16px rgba(80,20,30,.22);
+  --font:"Anek Bangla","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;
+  --r:20px;
+  --fs:1;   /* text size chosen in Settings */
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --red:#8a1a2c;--red-deep:#3d0811;--red-text:#f07a8b;--gold:#f5b335;--gold-soft:#3a2c10;--gold-text:#f5c35f;
+  --bg:#120d0e;--surface:#1c1517;--surface-2:#271d20;--line:#382a2d;--line-soft:#2c2124;--ink:#f4eaeb;--muted:#b29c9f;--muted-2:#6d5a5d;--on-red:#ffffff;
+  --m-cash-bg:#0f2a20;--m-cash:#3cc48f;--m-bank-bg:#122239;--m-bank:#6ea6f3;--m-bkash-bg:#3a1422;--m-bkash:#ff8fb0;--m-nagad-bg:#3a2410;--m-nagad:#ffb35c;--m-rocket-bg:#241b3d;--m-rocket:#b6a2ff;--m-upay-bg:#10292c;--m-upay:#6fd3dd;--m-tel-bg:#2a2022;--m-tel:#d6c4c6;--in:#3cc48f;--in-soft:#0f2a20;--out:#6ea6f3;--out-soft:#122239;--err:#ff6b80;--err-soft:#3b121a;
+  --shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --red:#8a1a2c;--red-deep:#3d0811;--red-text:#f07a8b;--gold:#f5b335;--gold-soft:#3a2c10;--gold-text:#f5c35f;
+  --bg:#120d0e;--surface:#1c1517;--surface-2:#271d20;--line:#382a2d;--line-soft:#2c2124;--ink:#f4eaeb;--muted:#b29c9f;--muted-2:#6d5a5d;--on-red:#ffffff;
+  --m-cash-bg:#0f2a20;--m-cash:#3cc48f;--m-bank-bg:#122239;--m-bank:#6ea6f3;--m-bkash-bg:#3a1422;--m-bkash:#ff8fb0;--m-nagad-bg:#3a2410;--m-nagad:#ffb35c;--m-rocket-bg:#241b3d;--m-rocket:#b6a2ff;--m-upay-bg:#10292c;--m-upay:#6fd3dd;--m-tel-bg:#2a2022;--m-tel:#d6c4c6;--in:#3cc48f;--in-soft:#0f2a20;--out:#6ea6f3;--out-soft:#122239;--err:#ff6b80;--err-soft:#3b121a;
+  --shadow:0 1px 2px rgba(0,0,0,.4);color-scheme:dark}
+
+/* accent colour chosen in Settings; red is the default. Gold and the cash in/out colours never change. */
+:root[data-accent="green"]{--red:#1b6b4c;--red-deep:#0a3826;--red-text:#1b6b4c}
+:root[data-accent="blue"]{--red:#1d4f91;--red-deep:#0c2a55;--red-text:#1d4f91}
+:root[data-accent="purple"]{--red:#5b2a86;--red-deep:#2f1247;--red-text:#5b2a86}
+:root[data-accent="brick"]{--red:#a8431c;--red-deep:#5a200a;--red-text:#a8431c}
+:root[data-accent="charcoal"]{--red:#2f3640;--red-deep:#14181d;--red-text:#2f3640}
+@media (prefers-color-scheme: dark){:root[data-accent="green"]:not([data-theme="light"]){--red:#18664a;--red-deep:#06291c;--red-text:#6fd3a9}}
+:root[data-theme="dark"][data-accent="green"]{--red:#18664a;--red-deep:#06291c;--red-text:#6fd3a9}
+@media (prefers-color-scheme: dark){:root[data-accent="blue"]:not([data-theme="light"]){--red:#1f4f8c;--red-deep:#0a1d3a;--red-text:#8ab4f8}}
+:root[data-theme="dark"][data-accent="blue"]{--red:#1f4f8c;--red-deep:#0a1d3a;--red-text:#8ab4f8}
+@media (prefers-color-scheme: dark){:root[data-accent="purple"]:not([data-theme="light"]){--red:#5a2d85;--red-deep:#231033;--red-text:#c9a2f0}}
+:root[data-theme="dark"][data-accent="purple"]{--red:#5a2d85;--red-deep:#231033;--red-text:#c9a2f0}
+@media (prefers-color-scheme: dark){:root[data-accent="brick"]:not([data-theme="light"]){--red:#9a3f1b;--red-deep:#3d1607;--red-text:#f3a07a}}
+:root[data-theme="dark"][data-accent="brick"]{--red:#9a3f1b;--red-deep:#3d1607;--red-text:#f3a07a}
+@media (prefers-color-scheme: dark){:root[data-accent="charcoal"]:not([data-theme="light"]){--red:#3a424d;--red-deep:#15191e;--red-text:#c7cfd9}}
+:root[data-theme="dark"][data-accent="charcoal"]{--red:#3a424d;--red-deep:#15191e;--red-text:#c7cfd9}
+.swatches{flex:1 1 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:470px}
+.sw-btn.custom i{background:conic-gradient(from 0deg,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935)}
+.sw-btn.custom.has i{background:linear-gradient(145deg,var(--c),var(--cd))}
+.sw-btn.custom:not(.has) i svg{display:none}
+.sw-btn.custom:not(.has) i::after{content:"+";color:#fff;font-size:calc(22px * var(--fs,1));font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.sw-btn.custom:not(.has)[aria-checked="true"] i::after{content:none}
+.acc-pad{flex:1 1 100%;max-width:470px;margin-left:auto;display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:16px;background:var(--surface-2);margin-top:4px}
+.pad-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.pad-grid button{aspect-ratio:1;border-radius:10px;border:0;cursor:pointer;background:var(--c);min-width:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.pad-grid button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.pad-slider{display:flex;flex-direction:column;gap:8px}
+.pad-slider label{font-size:calc(13px * var(--fs,1));color:var(--muted)}
+.pad-slider input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:99px;background:var(--track);outline:none;margin:0}
+.pad-slider input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--thumb,#333);box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+.pad-slider input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--thumb,#333);box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+.pad-slider input[type=range]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.pad-foot{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center}
+.pad-prev{width:48px;height:48px;border-radius:14px;background:var(--c,#888);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.pad-foot .input{min-height:48px;text-transform:uppercase;letter-spacing:.5px}
+.pad-btns{display:flex;gap:8px}
+.pad-btns .btn{min-height:48px}
+@media (max-width:420px){.pad-btns{grid-column:1 / -1}.pad-btns .btn{flex:1}}
+.acc-note{flex:1 1 100%;font-size:calc(13px * var(--fs,1));color:var(--muted)}
+.sw-btn.plain i{box-shadow:inset 0 0 0 1.5px var(--line)}
+.sw-btn.plain i svg{stroke:var(--ink)}
+.doc-bar{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--surface);flex-wrap:wrap;max-width:100%}
+.dd{position:relative}
+.dd-btn{min-height:44px;min-width:170px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:0;border-radius:10px;background:transparent;cursor:pointer;font-size:16px;color:var(--ink)}
+.dd-btn:hover,.dd-btn[aria-expanded="true"]{background:var(--surface-2)}
+.dd-list{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:290px;max-width:calc(100vw - 32px);max-height:380px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -14px rgba(0,0,0,.4);padding:6px}
+.dd-list [role=option]{display:flex;width:100%;align-items:center;justify-content:space-between;gap:14px;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;cursor:pointer;font-size:17px;color:var(--ink);text-align:left}
+.dd-list [role=option]:hover{background:var(--surface-2)}
+.dd-list [role=option][aria-selected="true"]{background:var(--gold-soft);font-weight:600}
+.dd-group{padding:10px 12px 4px;font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--muted)}
+.dd-group:not(:first-child){border-top:1px solid var(--line-soft);margin-top:4px}
+.dd-list .smp{font-size:14px;color:var(--muted);white-space:nowrap}
+.dd-list [role=option] span:first-child{white-space:nowrap}
+.bar-sep{width:1px;align-self:stretch;background:var(--line);margin:6px 2px}
+.size-box{display:flex;align-items:center;gap:2px}
+.sz-btn{width:44px;height:44px;border:0;border-radius:10px;background:transparent;font-size:20px;font-weight:700;cursor:pointer;color:var(--ink)}
+.sz-btn:hover:not(:disabled){background:var(--surface-2)}
+.sz-btn:disabled{color:var(--muted-2);cursor:not-allowed}
+.sz-input{width:54px;height:38px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:600;font-size:16px}
+.sz-input:focus{outline:none;border-color:var(--red-text);box-shadow:0 0 0 3px var(--gold-soft)}
+.sz-list{min-width:84px;left:50%;transform:translateX(-50%)}
+.sz-list [role=option]{justify-content:center}
+.type-preview{flex:1 1 100%;padding:12px 14px;border-radius:12px;background:var(--surface-2);font-size:calc(16px * var(--fs,1));color:var(--ink)}
+.font-grid{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.font-opt{text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);padding:10px 12px;cursor:pointer;min-height:64px;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.font-opt b{font-size:calc(19px * var(--fs,1));font-weight:600;line-height:1.3}
+.font-opt small{font-family:var(--font);font-size:calc(12px * var(--fs,1));color:var(--muted)}
+.font-opt[aria-checked="true"]{border-color:var(--red-text);background:var(--gold-soft);box-shadow:0 0 0 2px var(--gold-soft)}
+.sw-btn{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;cursor:pointer;padding:4px 0;color:var(--muted);font-size:calc(12px * var(--fs,1));line-height:1.2;text-align:center;min-width:0}
+.sw-btn i{width:44px;max-width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,var(--c),var(--cd));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 10px -4px var(--cd)}
+.sw-btn i svg{width:20px;height:20px;stroke:#fff;stroke-width:3;fill:none;opacity:0;transition:opacity .15s}
+.sw-btn[aria-checked="true"]{color:var(--ink);font-weight:700}
+.sw-btn[aria-checked="true"] i{outline:3px solid var(--gold);outline-offset:3px}
+.sw-btn[aria-checked="true"] i svg{opacity:1}
+.sw-btn:focus-visible{outline:none}
+.sw-btn:focus-visible i{outline:3px solid var(--ink);outline-offset:3px}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:calc(16px * var(--fs,1));line-height:1.45;margin:0}
+button,input,select{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "main" "nav";height:100%}
+.topbar{grid-area:top;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+  background:linear-gradient(120deg,var(--red-deep) 0%,var(--red) 70%);color:var(--on-red);
+  display:flex;align-items:center;gap:6px;padding-block:10px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));
+  box-shadow:inset 0 -1px 0 rgba(245,179,53,.55)}
+.brand{font-weight:700;font-size:calc(23px * var(--fs,1));letter-spacing:.3px;margin-right:auto;display:flex;align-items:center;gap:10px}
+.brand b{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:11px;
+  background:linear-gradient(145deg,#ffd57a,var(--gold) 55%,#d9931a);color:#5a0f1b;font-size:calc(17px * var(--fs,1));font-weight:800;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 6px rgba(0,0,0,.18)}
+.khata{min-height:40px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:var(--on-red);padding:0 12px;font-weight:600}
+.khata option{color:#2b1619}
+.iconbtn{position:relative;width:48px;height:48px;border:0;border-radius:14px;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer}
+.iconbtn:hover{background:rgba(255,255,255,.12)}
+.badge{position:absolute;top:7px;right:7px;min-width:18px;height:18px;border-radius:999px;background:var(--gold);color:#5a0f1b;font-size:calc(11px * var(--fs,1));font-weight:800;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px var(--red)}
+
+.main{grid-area:main;overflow:auto;min-width:0;scrollbar-gutter:stable}
+.screen{max-width:760px;margin:0 auto;padding-block:18px 32px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:18px}
+.screen[hidden]{display:none!important}
+h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing:-.2px;text-wrap:balance}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.sec-h h3{margin:0;font-size:calc(16px * var(--fs,1));font-weight:700;letter-spacing:.1px}
+.sec-h a,.link{color:var(--red-text);font-weight:600;font-size:calc(15px * var(--fs,1));text-decoration:none;background:none;border:0;cursor:pointer;min-height:40px;padding:0 4px}
+.muted{color:var(--muted)}
+.small{font-size:calc(14px * var(--fs,1))}
+
+/* bottom nav (phone) */
+.nav{grid-area:nav;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);box-shadow:0 -6px 20px -14px rgba(60,10,20,.35);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.nav button{position:relative;min-height:62px;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:calc(12.5px * var(--fs,1));cursor:pointer;padding:6px 0 8px}
+.nav button[aria-current="page"]{color:var(--red-text);font-weight:700}
+.nav button[aria-current="page"]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 4px 4px;background:var(--gold)}
+.nav button[aria-current="page"] svg{stroke-width:2.3}
+.nav .add-tab span.plus{width:50px;height:50px;margin-top:-22px;border-radius:17px;
+  background:linear-gradient(145deg,var(--red) 0%,var(--red-deep) 100%);color:var(--on-red);display:grid;place-items:center;
+  box-shadow:0 0 0 4px var(--bg),0 8px 18px -6px rgba(124,18,36,.6)}
+.nav .add-tab span.plus svg{stroke-width:2.6}
+.nav .add-tab{color:var(--ink)}
+.nav .add-tab[aria-current="page"]::before{display:none}
+.nav button.side-only{display:none}
+
+@media (min-width:900px){
+  .app{grid-template-columns:248px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "nav main"}
+  .nav{display:flex;flex-direction:column;align-items:stretch;gap:4px;border-top:0;border-right:1px solid var(--line);padding:16px 12px;background:var(--surface);backdrop-filter:none;box-shadow:none}
+  .nav button{flex-direction:row;justify-content:flex-start;gap:14px;min-height:48px;padding:0 14px;border-radius:12px;font-size:calc(16px * var(--fs,1))}
+  .nav button:hover{background:var(--surface-2)}
+  .nav button[aria-current="page"]{background:var(--gold-soft)}
+  .nav button[aria-current="page"]::before{top:12px;bottom:12px;left:0;right:auto;width:3px;height:auto;border-radius:0 4px 4px 0;background:var(--red-text)}
+  .nav .add-tab{order:-1;margin-bottom:10px;background:linear-gradient(145deg,var(--red),var(--red-deep))!important;color:var(--on-red)!important;font-weight:700;box-shadow:0 8px 18px -10px rgba(124,18,36,.7)}
+  .nav .add-tab span.plus{width:auto;height:auto;margin:0;background:none;box-shadow:none;border-radius:0}
+  .nav .add-tab span.plus svg{width:20px;height:20px}
+  .nav button.side-only{display:flex}
+  .nav button.phone-only{display:none}
+  .screen{max-width:1040px;padding-block:28px 40px}
+}
+
+/* ---------- building blocks ---------- */
+.card{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.chip:hover{border-color:var(--muted-2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:600}
+.chip.sm{min-height:36px;padding:0 14px;font-size:calc(14px * var(--fs,1))}
+.period{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--surface-2);overflow-x:auto;scrollbar-width:none;max-width:100%;align-self:flex-start}
+.period .chip{border:0;background:transparent;min-height:36px;color:var(--muted)}
+.period .chip[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(60,10,20,.12)}
+.btn{min-height:48px;padding:0 20px;border-radius:14px;border:0;background:linear-gradient(145deg,var(--red),var(--red-deep));color:var(--on-red);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 14px -8px rgba(124,18,36,.7);transition:transform .1s,filter .15s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(1px)}
+.btn.gold{background:linear-gradient(145deg,#ffd57a,var(--gold) 60%,#e29e22);color:#4a0c16;box-shadow:0 6px 14px -8px rgba(160,100,0,.7)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.block{width:100%}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.lbl{font-size:calc(14px * var(--fs,1));color:var(--muted);font-weight:500}
+.input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 14px;width:100%;min-width:0}
+.input:focus{border-color:var(--red-text);outline:none;box-shadow:0 0 0 3px var(--gold-soft)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:calc(13px * var(--fs,1));font-weight:600;padding:2px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.pill.red{background:var(--err-soft);color:var(--err)}
+.pill.gold{background:var(--gold-soft);color:var(--gold-text)}
+.pill.green{background:var(--in-soft);color:var(--in)}
+.sample{font-size:calc(12px * var(--fs,1));font-weight:700;color:var(--gold-text);background:var(--gold-soft);border-radius:6px;padding:1px 8px}
+.pos{color:var(--in)} .neg{color:var(--err)} .blue{color:var(--out)}
+
+/* hero */
+/* hero: a halkhata cover. Ruled ledger lines, a double gold margin rule on the left, gold foil corner. */
+.hero{color:var(--on-red);border-radius:24px;padding:22px 22px 18px 34px;position:relative;overflow:hidden;isolation:isolate;
+  background:
+    repeating-linear-gradient(180deg,transparent 0 31px,rgba(255,255,255,.045) 31px 32px),
+    radial-gradient(120% 90% at 100% 0%,rgba(245,179,53,.22) 0%,transparent 55%),
+    linear-gradient(150deg,var(--red) 0%,var(--red-deep) 100%);
+  box-shadow:0 18px 40px -22px rgba(94,13,26,.75),inset 0 1px 0 rgba(255,255,255,.12)}
+.hero::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:5px;border-left:1.5px solid rgba(245,179,53,.75);border-right:1.5px solid rgba(245,179,53,.75)}
+.hero .k{font-size:calc(14px * var(--fs,1));opacity:.85;display:flex;align-items:center;gap:8px;letter-spacing:.2px}
+.hero .big{font-size:calc(44px * var(--fs,1));font-weight:700;line-height:1.05;margin:6px 0 4px;letter-spacing:-.5px}
+.hero .big .cur{font-size:calc(26px * var(--fs,1));font-weight:500;color:var(--gold);margin-left:4px}
+.hero .delta{font-size:calc(13.5px * var(--fs,1));opacity:.85;margin-bottom:18px}
+.hero .delta b{color:#ffd57a;font-weight:600}
+.hero .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hero .row div{min-width:0;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1)}
+.hero .row span{display:block;font-size:calc(12.5px * var(--fs,1));opacity:.78}
+.hero .row strong{font-size:calc(17px * var(--fs,1));font-weight:700;white-space:nowrap}
+.hero .sample{background:rgba(245,179,53,.2);color:#ffd57a}
+
+/* lists */
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-height:56px}
+.li:last-child{border-bottom:0}
+.li .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);flex:none}
+.li .ic.in{background:var(--in-soft);color:var(--in)}
+.li .ic.out{background:var(--err-soft);color:var(--err)}
+.li .ic.tr{background:var(--out-soft);color:var(--out)}
+.li .ic.lend{background:var(--gold-soft);color:var(--gold-text)}
+.li .tx{flex:1;min-width:0}
+.li .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .tx small{color:var(--muted);font-size:calc(13px * var(--fs,1))}
+.li .amt{font-weight:700;text-align:right;white-space:nowrap}
+.li .amt small{display:block;font-weight:400;color:var(--muted);font-size:calc(12px * var(--fs,1))}
+
+.wallets{display:flex;flex-direction:column}
+.wal-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-soft);min-width:0}
+.wal-row:last-child{border-bottom:0}
+.mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:calc(15px * var(--fs,1));flex:none}
+.mark.cash{background:var(--in-soft);color:var(--in)}
+.mark.mfs{background:var(--gold-soft);color:var(--gold-text)}
+.mark.bank{background:var(--out-soft);color:var(--out)}
+.wal-row .tx{flex:1;min-width:0}
+.wal-row .tx b{display:block;font-weight:600}
+.wal-row .tx small{color:var(--muted);font-size:calc(13px * var(--fs,1))}
+.wal-row .amt{font-weight:700;font-size:calc(17px * var(--fs,1));white-space:nowrap}
+.wal-total{display:flex;justify-content:space-between;padding-top:12px;margin-top:4px;border-top:1px dashed var(--line);font-weight:600}
+.wal{padding:12px 14px;border-radius:14px;background:var(--surface-2);min-width:0}
+.wal span{display:block;font-size:calc(13px * var(--fs,1));color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wal strong{font-size:calc(18px * var(--fs,1))}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats3 div{padding:2px 0 2px 12px;border-left:3px solid var(--line);min-width:0}
+.stats3 div.s-in{border-color:var(--in)} .stats3 div.s-out{border-color:var(--err)} .stats3 div.s-left{border-color:var(--gold)}
+.stats3 span{display:block;font-size:calc(13px * var(--fs,1));color:var(--muted)}
+.stats3 strong{font-size:calc(19px * var(--fs,1));white-space:nowrap}
+.split{display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:16px;background:var(--surface-2)}
+.split i{display:block;height:100%}
+.split-cap{display:flex;justify-content:space-between;font-size:calc(13px * var(--fs,1));color:var(--muted);margin-top:6px}
+.bar{height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--in)}
+.bar i.warn{background:var(--gold)} .bar i.over{background:var(--err)}
+.budget-row{padding:10px 0;border-bottom:1px solid var(--line-soft)}
+.budget-row:last-child{border-bottom:0;padding-bottom:0}
+.budget-row .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:calc(15px * var(--fs,1))}
+.budget-row .t b{font-weight:600}
+.budget-row .pct{font-size:calc(13px * var(--fs,1));color:var(--muted);margin-left:6px}
+
+.alerts{display:flex;flex-direction:column;gap:10px}
+.alert{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line-soft);background:var(--surface);box-shadow:var(--shadow)}
+.alert .dot{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
+.alert.due .dot{background:var(--gold-soft);color:var(--gold-text)}
+.alert.late{background:var(--err-soft);border-color:color-mix(in srgb,var(--err) 25%,transparent)}
+.alert.late .dot{background:var(--err);color:#fff}
+.alert .tx{flex:1;min-width:0}
+.alert b{display:block;font-weight:600}
+.alert .amt{font-weight:700;white-space:nowrap;text-align:right}
+.alert .amt small{display:block;font-weight:500;font-size:calc(12px * var(--fs,1))}
+
+.home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.home-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+@media (min-width:1100px){.home-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+
+/* transactions */
+.search{position:relative}
+.search svg{position:absolute;left:12px;top:13px;color:var(--muted)}
+.search input{padding-left:42px}
+.day{font-size:calc(14px * var(--fs,1));font-weight:700;color:var(--muted);margin:6px 0 0}
+.tx-actions{display:flex;gap:8px;padding:0 0 10px 52px}
+.tx-actions .btn{min-height:40px;padding:0 14px;font-size:calc(14px * var(--fs,1))}
+.tx-actions .btn.del{background:var(--err-soft);color:var(--err)}
+
+/* add */
+.amount-box{display:flex;align-items:center;gap:8px;border-bottom:2px solid var(--red-text);padding:4px 0}
+.amount-box input{border:0;background:transparent;font-size:calc(36px * var(--fs,1));font-weight:700;width:100%;min-width:0;outline:none}
+.amount-box span{font-size:calc(30px * var(--fs,1));font-weight:700;color:var(--muted)}
+.step{display:flex;flex-direction:column;gap:8px}
+.step-n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#4a0c16;font-size:calc(13px * var(--fs,1));font-weight:800;margin-right:6px}
+.hint{font-size:calc(14px * var(--fs,1));color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:50;max-width:calc(100% - 32px)}
+
+/* dhar */
+.person{display:flex;flex-direction:column;gap:8px}
+.person-top{display:flex;align-items:center;gap:12px}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--gold-soft);color:var(--gold-text);display:grid;place-items:center;font-weight:800;font-size:calc(18px * var(--fs,1));flex:none}
+.person.late .avatar{background:var(--err-soft);color:var(--err)}
+.hist{border-top:1px dashed var(--line);padding-top:8px}
+
+/* agent */
+.agent{display:flex;flex-direction:column;gap:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:16px;background:var(--surface-2)}
+.seg button{min-height:56px;border:0;border-radius:12px;background:transparent;font-size:calc(19px * var(--fs,1));font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted)}
+.seg button.on-in{background:var(--in-fill);color:#fff;box-shadow:0 6px 14px -8px var(--in-fill)}
+.seg button.on-out{background:var(--out-fill);color:#fff;box-shadow:0 6px 14px -8px var(--out-fill)}
+.ops{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.op{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-weight:700;font-size:calc(16px * var(--fs,1));cursor:pointer}
+.op[aria-pressed="true"]{border-color:var(--red-text);background:var(--gold-soft);color:var(--red-text)}
+.sims{display:flex;gap:8px;flex-wrap:wrap;align-items:center;min-height:40px}
+.sim-one{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--surface-2);color:var(--muted);font-size:calc(14px * var(--fs,1))}
+.bal2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bal2 .wal{background:var(--surface);border:1px solid var(--line-soft);box-shadow:var(--shadow);padding:14px}
+.bal2 .wal strong{font-size:calc(23px * var(--fs,1));letter-spacing:-.2px}
+.bal2 .wal.low strong{color:var(--err)}
+/* cash in/out toggle sits directly on top of the amount box, as one unit */
+.entry-card{display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:22px;background:var(--surface);border:1px solid var(--line-soft);box-shadow:var(--shadow)}
+.entry-card .seg{padding:4px}
+.entry-card .seg button{min-height:52px}
+.entry{display:flex;gap:10px}
+.entry .input{font-size:calc(28px * var(--fs,1));font-weight:700;min-height:64px;border-radius:16px;border-width:1.5px}
+.entry .btn{min-height:64px;min-width:104px;font-size:calc(19px * var(--fs,1));border-radius:16px}
+.msg{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;color:#fff;font-weight:600}
+.msg{position:relative;overflow:hidden;transition:opacity .25s,transform .25s}
+.msg.auto::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.55);transform-origin:left;animation:msgTimer 5s linear forwards}
+@keyframes msgTimer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.msg.leaving{opacity:0;transform:translateY(-4px)}
+.msg.in{background:var(--in-fill)} .msg.out{background:var(--out-fill)} .msg.err{background:var(--err-fill)}
+.msg .tx{flex:1;min-width:0}
+.msg button{min-height:40px;border-radius:10px;border:1.5px solid rgba(255,255,255,.75);background:transparent;color:#fff;padding:0 12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.dock{position:sticky;z-index:10;display:flex;flex-direction:column;gap:8px;background:var(--bg);padding-block:8px}
+.dock.bottom{bottom:0}
+.dock.top{top:0}
+.dock-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dock-row .btn{font-size:calc(15px * var(--fs,1));line-height:1.2;padding:6px 12px;min-height:52px;text-align:center}
+.dock.bottom{box-shadow:0 -14px 16px -12px var(--bg)}
+.dock-row .btn[aria-expanded="true"]{background:var(--gold);color:#4a0c16}
+.panel{max-height:46vh;overflow:auto}
+.day-row{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line-soft)}
+.day-row label{font-size:calc(14px * var(--fs,1));font-weight:600;color:var(--ink)}
+.day-row label small{display:block;font-weight:400;color:var(--muted);font-size:calc(12.5px * var(--fs,1))}
+.day-row .input{min-height:44px;text-align:right}
+.day-row .diff{grid-column:1 / -1;text-align:right}
+.day-row .diff:empty{display:none}
+.diff{font-weight:700}
+
+/* payment-medium icon: own glyph + tint per medium */
+.mi{width:28px;height:28px;border-radius:9px;display:inline-grid;place-items:center;flex:none;position:relative;font-weight:800;font-size:calc(11px * var(--fs,1));line-height:1}
+.mi svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mi.lg{width:42px;height:42px;border-radius:13px;font-size:calc(14px * var(--fs,1))}
+.mi.lg svg{width:22px;height:22px}
+.mi .ltr{position:absolute;right:-3px;bottom:-3px;min-width:16px;height:16px;padding:0 3px;border-radius:6px;display:grid;place-items:center;font-size:calc(10px * var(--fs,1));color:#fff;box-shadow:0 0 0 2px var(--surface)}
+.mi.lg .ltr{min-width:19px;height:19px;font-size:calc(11px * var(--fs,1))}
+.mi-cash{background:var(--m-cash-bg);color:var(--m-cash)} .mi-cash .ltr{background:var(--m-cash)}
+.mi-bank{background:var(--m-bank-bg);color:var(--m-bank)} .mi-bank .ltr{background:var(--m-bank)}
+.mi-bkash{background:var(--m-bkash-bg);color:var(--m-bkash)} .mi-bkash .ltr{background:var(--m-bkash)}
+.mi-nagad{background:var(--m-nagad-bg);color:var(--m-nagad)} .mi-nagad .ltr{background:var(--m-nagad)}
+.mi-rocket{background:var(--m-rocket-bg);color:var(--m-rocket)} .mi-rocket .ltr{background:var(--m-rocket)}
+.mi-upay{background:var(--m-upay-bg);color:var(--m-upay)} .mi-upay .ltr{background:var(--m-upay)}
+.mi-tel{background:var(--m-tel-bg);color:var(--m-tel)} .mi-tel .ltr{background:var(--m-tel)}
+.chip.has-mi{display:inline-flex;align-items:center;gap:8px;padding-left:6px}
+.op{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 6px}
+
+/* shop dues */
+.due-card{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.due-card:last-child{border-bottom:0;padding-bottom:0}
+.due-top{display:flex;align-items:center;gap:12px}
+.due-top .tx{flex:1;min-width:0}
+.due-top .tx b{display:block;font-weight:600}
+.due-top .tx small{color:var(--muted);font-size:calc(13px * var(--fs,1))}
+.due-top .amt{text-align:right;font-weight:700;white-space:nowrap}
+.due-top .amt small{display:block;font-weight:500;font-size:calc(12px * var(--fs,1))}
+.steps{display:flex;flex-direction:column;gap:6px;margin-left:52px;padding-left:12px;border-left:2px dashed var(--line)}
+.steps div{display:flex;align-items:center;gap:8px;font-size:calc(14px * var(--fs,1))}
+.steps div span:not(.mi){flex:1;min-width:0}
+.collect{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-left:52px}
+.collect .input{min-height:44px}
+.collect .btn{min-height:44px;padding:0 14px}
+@media (max-width:420px){.steps,.collect{margin-left:0}.collect{grid-template-columns:1fr 1fr}.collect .btn{grid-column:1 / -1}}
+
+/* recharge & cards */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:16px;background:var(--surface-2)}
+.tabs button{min-height:48px;border:0;border-radius:12px;background:transparent;font-weight:700;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(60,10,20,.12)}
+.rops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rops .op{flex-direction:column;gap:4px;min-height:68px;font-size:calc(13px * var(--fs,1));padding:6px 2px}
+.cards-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cards-sum div{padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--line-soft);box-shadow:var(--shadow);min-width:0}
+.cards-sum span{display:block;font-size:calc(13px * var(--fs,1));color:var(--muted)}
+.cards-sum strong{font-size:calc(20px * var(--fs,1));white-space:nowrap}
+.ctype{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 12px;padding:14px 0;border-bottom:1px solid var(--line-soft)}
+.ctype:last-child{border-bottom:0;padding-bottom:0}
+.ctype .tx b{display:block;font-weight:600}
+.ctype .tx small{color:var(--muted);font-size:calc(13px * var(--fs,1))}
+.ctype .left{font-size:calc(24px * var(--fs,1));font-weight:700;text-align:right;line-height:1}
+.ctype .left small{display:block;font-size:calc(12px * var(--fs,1));font-weight:500;color:var(--muted);margin-top:4px}
+.ctype .left.low{color:var(--err)}
+.ctype .acts{grid-column:1 / -1;display:grid;grid-template-columns:1.6fr 1fr;gap:8px}
+.ctype .acts .btn{white-space:nowrap;padding:0 10px}
+#rMode button{font-size:calc(16px * var(--fs,1));white-space:nowrap}
+.ctype .acts .btn{min-height:44px;font-size:calc(15px * var(--fs,1))}
+.buyform{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.buyform .input{min-height:44px}
+.buyform .btn{min-height:44px}
+@media (max-width:420px){.buyform{grid-template-columns:1fr 1fr}.buyform .btn{grid-column:1 / -1}}
+
+.msg-dock{position:sticky;bottom:12px;z-index:6}
+.msg-dock:empty{display:none}
+.msg-dock .msg{box-shadow:0 12px 28px -10px rgba(0,0,0,.45)}
+
+/* cart-style card selling */
+.stepper{display:inline-grid;grid-template-columns:44px minmax(40px,auto) 44px;align-items:center;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.stepper button{height:44px;border:0;background:transparent;font-size:calc(22px * var(--fs,1));font-weight:700;color:var(--ink);cursor:pointer}
+.stepper button:hover:not(:disabled){background:var(--surface-2)}
+.stepper button:disabled{color:var(--muted-2);cursor:not-allowed}
+.stepper span,.stepper input{text-align:center;font-weight:700;font-size:calc(18px * var(--fs,1));min-width:40px}
+.stepper input{border:0;background:transparent;width:56px;height:44px;outline:none}
+.stepper.on{border-color:var(--in);box-shadow:0 0 0 3px var(--in-soft)}
+.ctype2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-soft)}
+.ctype2:last-child{border-bottom:0}
+.ctype2 .tx b{display:block;font-weight:600}
+.ctype2 .tx small{color:var(--muted);font-size:calc(13px * var(--fs,1))}
+.ctype2 .tx small.low{color:var(--err);font-weight:600}
+.cdock{position:sticky;bottom:12px;z-index:6;display:flex;flex-direction:column;gap:8px}
+.cdock:empty{display:none}
+.cartbar{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:18px;background:var(--ink);color:var(--bg);box-shadow:0 14px 30px -12px rgba(0,0,0,.5)}
+.cartbar .tx{flex:1;min-width:0}
+.cartbar .tx b{display:block;font-size:calc(17px * var(--fs,1))}
+.cartbar .tx span{font-size:calc(13px * var(--fs,1));opacity:.75}
+.cartbar .clear{min-height:44px;border:0;background:transparent;color:inherit;opacity:.8;cursor:pointer;padding:0 8px}
+.cartbar .btn{min-height:48px;white-space:nowrap}
+.cdock .msg{box-shadow:0 12px 28px -10px rgba(0,0,0,.45)}
+
+/* home: card stock + buying */
+.stock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.stock{padding:10px 12px;border-radius:14px;background:var(--surface-2);min-width:0}
+.stock span{display:block;font-size:calc(13px * var(--fs,1));color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stock b{font-size:calc(20px * var(--fs,1))}
+.stock.low{background:var(--err-soft)} .stock.low b{color:var(--err)}
+.buybox{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.buyrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.buyrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ct-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ct-add .btn{grid-column:1 / -1}
+.ct-add .input{min-height:44px}
+.ct-add .btn{min-height:44px}
+
+
+.set-row.wrap{flex-wrap:wrap}
+.set-row.wrap .tx{flex:1 1 160px}
+
+/* settings */
+.set-group{display:flex;flex-direction:column}
+.set-row{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line);padding:6px 0}
+.set-row:last-child{border-bottom:0}
+.set-row .tx{flex:1;min-width:0}
+.set-row .tx small{display:block;color:var(--muted);font-size:calc(13px * var(--fs,1))}
+.sw{position:relative;width:52px;height:32px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.sw span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.2s;pointer-events:none}
+.sw span::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw input:checked + span{background:var(--in)}
+.sw input:checked + span::after{transform:translateX(20px)}
+.sw input:focus-visible + span{outline:3px solid var(--gold);outline-offset:2px}
+.simrow{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;padding:6px 0;margin-left:12px;padding-left:12px;border-left:2px solid var(--line)}
+.simrow .input{min-height:44px;font-size:calc(15px * var(--fs,1))}
+.rate-table{width:100%;border-collapse:collapse;font-size:calc(15px * var(--fs,1))}
+.rate-table th,.rate-table td{padding:6px 4px;text-align:left;border-bottom:1px solid var(--line)}
+.rate-table .input{min-height:44px}
+.warnbox{display:flex;gap:10px;padding:12px;border-radius:12px;background:var(--gold-soft);color:var(--ink)}
+.warnbox svg{color:var(--gold-text)}
+.onb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.onb button{min-height:120px;border-radius:14px;border:2px solid var(--line);background:var(--surface);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px}
+.onb button[aria-pressed="true"]{border-color:var(--red-text);background:var(--gold-soft)}
+.onb small{color:var(--muted);font-size:calc(12px * var(--fs,1));text-align:center}
+
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:rgba(20,8,10,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px;
+  padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));
+  padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));max-height:80%;overflow:auto;display:flex;flex-direction:column;gap:12px}
+@media (min-width:900px){.sheet-bg{align-items:center}.sheet{border-radius:20px}}
+.more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.more-grid button{min-height:84px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+
+@media (max-width:420px){
+  .simrow{grid-template-columns:1fr 1fr}
+  .simrow .input:nth-child(2){grid-column:1 / -1;order:3}
+}
+@media (max-width:380px){
+  .hero .big{font-size:calc(32px * var(--fs,1))}
+  .hero .row strong,.stats3 strong{font-size:calc(15px * var(--fs,1))}
+  .simrow{grid-template-columns:1fr 1fr}
+  .simrow .input:nth-child(2){grid-column:1 / -1;order:3}
+  .onb{grid-template-columns:1fr}
+  .onb button{min-height:64px;flex-direction:row}
+}
+
+/* text size safety: reading text scales fully, but the menu, top bar and big numbers grow only a little,
+   so very large sizes still fit a 360dp phone */
+.brand{font-size:calc(23px * min(var(--fs,1), 1.15))}
+.khata{font-size:calc(16px * min(var(--fs,1), 1.1))}
+.nav button{font-size:calc(12.5px * min(var(--fs,1), 1.1))}
+.hero .big{font-size:min(calc(44px * var(--fs,1)), 12vw)}
+.hero .big .cur{font-size:min(calc(26px * var(--fs,1)), 7vw)}
+.hero .row{grid-template-columns:repeat(auto-fit,minmax(min(100%, calc(72px * var(--fs,1))),1fr))}
+.hero .row strong{font-size:calc(17px * min(var(--fs,1), 1.3))}
+.alert,.li,.wal-row,.due-top,.ctype2{flex-wrap:wrap}
+.alert .tx,.li .tx,.wal-row .tx{flex:1 1 140px}
+.stats3{grid-template-columns:repeat(auto-fit,minmax(min(100%, calc(80px * var(--fs,1))),1fr))}
+.stats3 strong,.cards-sum strong,.bal2 .wal strong{font-size:calc(19px * min(var(--fs,1), 1.3))}
+@media (min-width:900px){
+  .nav button{font-size:calc(16px * min(var(--fs,1), 1.2))}
+  .hero .big{font-size:calc(44px * min(var(--fs,1), 1.5))}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></symbol>
+  <symbol id="i-agent" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4"/><path d="M12 7v6M9.5 10.5 12 13l2.5-2.5"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 9h16l-1.5-5h-13z"/><path d="M5 9v11h14V9"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 7V6a2 2 0 0 1 2-2h11v3"/><circle cx="16.5" cy="13.5" r="1.2"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></symbol>
+  <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></symbol>
+  <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v7M9.5 10v7M14.5 10v7M19 10v7"/><path d="M3 20h18"/></symbol>
+  <symbol id="i-mfs" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M9.5 8.5h5M9.5 11.5h3"/></symbol>
+  <symbol id="i-sim" viewBox="0 0 24 24"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><rect x="9" y="11" width="6" height="6" rx="1"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><b>হি</b>হিসাব</div>
+    <label class="sr" for="khataSel" hidden>খাতা</label>
+    <select class="khata" id="khataSel" aria-label="খাতা বাছুন">
+      <option>বাসা</option><option>দোকান</option><option>সব খাতা</option>
+    </select>
+    <button class="iconbtn" id="themeBtn" aria-label="ডার্ক মোড বদলান"><svg class="i"><use href="#i-moon"/></svg></button>
+    <button class="iconbtn" id="bellBtn" aria-label="রিমাইন্ডার, ২টা"><svg class="i"><use href="#i-bell"/></svg><span class="badge">২</span></button>
+  </header>
+
+  <nav class="nav" id="nav" aria-label="মেনু">
+    <button data-go="home" aria-current="page"><svg class="i"><use href="#i-home"/></svg>হোম</button>
+    <button data-go="tx"><svg class="i"><use href="#i-list"/></svg>লেনদেন</button>
+    <button data-go="add" class="add-tab"><span class="plus"><svg class="i"><use href="#i-plus"/></svg></span>যোগ</button>
+    <button data-go="dhar"><svg class="i"><use href="#i-hand"/></svg>ধার-দেনা</button>
+    <button data-go="agent" data-feature="agent"><svg class="i"><use href="#i-agent"/></svg>এজেন্ট</button>
+    <button data-go="more" class="phone-only"><svg class="i"><use href="#i-more"/></svg>আরও</button>
+    <button data-go="shop" data-feature="shop" class="side-only"><svg class="i"><use href="#i-shop"/></svg>দোকান</button>
+    <button data-go="recharge" data-feature="recharge" class="side-only"><svg class="i"><use href="#i-bolt"/></svg>রিচার্জ ও কার্ড</button>
+    <button data-go="settings" class="side-only"><svg class="i"><use href="#i-gear"/></svg>সেটিংস</button>
+  </nav>
+
+  <main class="main" id="main">
+
+    <!-- ================= HOME ================= -->
+    <section class="screen" id="s-home">
+      <div class="period" role="group" aria-label="সময়">
+        <button class="chip sm" aria-pressed="false">দিন</button>
+        <button class="chip sm" aria-pressed="false">সপ্তাহ</button>
+        <button class="chip sm" aria-pressed="true">মাস</button>
+        <button class="chip sm" aria-pressed="false">বছর</button>
+        <button class="chip sm" aria-pressed="false">নিজের তারিখ</button>
+      </div>
+
+      <div class="home-grid">
+      <div class="home-col">
+      <div class="hero">
+        <div class="k">নিট অবস্থা <span class="sample">নমুনা</span></div>
+        <div class="big num">৬৮,৫০০<span class="cur">৳</span></div>
+        <div class="delta">গত মাসের চেয়ে <b>+১৬,৩৫০ ৳</b> বেশি</div>
+        <div class="row num">
+          <div><span>মোট টাকা</span><strong>৭১,৫০০ ৳</strong></div>
+          <div><span>পাবেন</span><strong>৫,০০০ ৳</strong></div>
+          <div><span>দেবেন</span><strong>৮,০০০ ৳</strong></div>
+        </div>
+      </div>
+
+      <div class="alerts">
+        <div class="alert due">
+          <div class="dot"><svg class="i"><use href="#i-clock"/></svg></div>
+          <div class="tx"><b>রফিক ভাই ফেরত দেবেন</b><span class="small muted">কাল, সকাল ১০:০০</span></div>
+          <div class="amt num pos">৩,০০০ ৳<small class="muted">পাবেন</small></div>
+        </div>
+        <div class="alert late">
+          <div class="dot"><svg class="i"><use href="#i-alert"/></svg></div>
+          <div class="tx"><b>করিম স্টোরকে দিতে হবে</b><span class="small neg">তারিখ পার, ২ দিন আগে</span></div>
+          <div class="amt num neg">৮,০০০ ৳<small>দেবেন</small></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-h"><h3>ওয়ালেট</h3><button class="link" data-go="settings">সাজান</button></div>
+        <div class="wallets num">
+          <div class="wal-row"><span class="mi lg mi-cash"><svg><use href="#i-cash"/></svg></span><div class="tx"><b>ক্যাশ</b><small>ঘরের ক্যাশ</small></div><div class="amt">১২,৫০০ ৳</div></div>
+          <div class="wal-row"><span class="mi lg mi-bkash"><svg><use href="#i-mfs"/></svg><b class="ltr">বি</b></span><div class="tx"><b>বিকাশ</b><small>ব্যক্তিগত</small></div><div class="amt">৮,২০০ ৳</div></div>
+          <div class="wal-row"><span class="mi lg mi-nagad"><svg><use href="#i-mfs"/></svg><b class="ltr">ন</b></span><div class="tx"><b>নগদ</b><small>ব্যক্তিগত</small></div><div class="amt">৩,৮০০ ৳</div></div>
+          <div class="wal-row"><span class="mi lg mi-bank"><svg><use href="#i-bank"/></svg></span><div class="tx"><b>ব্যাংক</b><small>সঞ্চয়ী হিসাব</small></div><div class="amt">৪৭,০০০ ৳</div></div>
+        </div>
+        <div class="wal-total num"><span>মোট</span><span>৭১,৫০০ ৳</span></div>
+      </div>
+      </div>
+
+      <div class="home-col">
+      <div class="card">
+        <div class="sec-h"><h3>ডিসেম্বর মাস</h3><span class="small muted">১–২৭ তারিখ</span></div>
+        <div class="stats3 num">
+          <div class="s-in"><span>আয়</span><strong class="pos">৪৫,০০০</strong></div>
+          <div class="s-out"><span>ব্যয়</span><strong class="neg">২৮,৬৫০</strong></div>
+          <div class="s-left"><span>হাতে আছে</span><strong>১৬,৩৫০</strong></div>
+        </div>
+        <div class="split" aria-hidden="true"><i style="width:64%;background:var(--err)"></i><i style="width:36%;background:var(--gold)"></i></div>
+        <div class="split-cap num"><span>আয়ের ৬৪% খরচ হয়েছে</span><span>৩৬% আছে</span></div>
+      </div>
+
+      <div class="card" data-feature="recharge">
+        <div class="sec-h"><h3>কার্ডের স্টক (মিনিট ও এমবি)</h3><button class="link" data-go="recharge" data-tab="card">বিক্রি করুন</button></div>
+        <div class="stock-grid num" id="hbStock"></div>
+        <div class="buybox">
+          <div class="sec-h" style="margin:0"><h3>কার্ড কিনলাম</h3><span class="small muted">স্টকে যোগ হবে</span></div>
+          <div class="buyrow">
+            <div class="field"><label for="hbType">কোন কার্ড</label><select class="input" id="hbType"></select></div>
+            <div class="field"><label for="hbQty">কয়টা</label>
+              <div class="stepper"><button data-hbstep="-1" aria-label="এক কম">−</button><input class="num" id="hbQty" inputmode="numeric" value="১০"><button data-hbstep="1" aria-label="এক বেশি">+</button></div></div>
+          </div>
+          <div class="buyrow2">
+            <div class="field"><label for="hbPrice">প্রতিটার কেনা দাম</label><input class="input num" id="hbPrice" inputmode="decimal" placeholder="৳"></div>
+            <div class="field"><label>মোট দাম</label><div class="input num" id="hbTotal" style="display:flex;align-items:center;background:var(--surface-2)">০ ৳</div></div>
+          </div>
+          <button class="btn block" id="hbSave">স্টকে যোগ করুন</button>
+          <div id="hbMsg" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="card" data-feature="budget">
+        <div class="sec-h"><h3>বাজেট</h3><span class="small muted">এই মাস</span></div>
+        <div class="budget-row"><div class="t"><b>বাজার</b><span class="num">৮,২০০ <span class="muted">/ ১০,০০০ ৳</span></span></div><div class="bar"><i style="width:82%"></i></div></div>
+        <div class="budget-row"><div class="t"><b>যাতায়াত</b><span class="num">২,৯০০ <span class="muted">/ ৩,০০০ ৳</span></span></div><div class="bar"><i class="warn" style="width:97%"></i></div><span class="small" style="color:var(--gold-text)">আর ১০০ ৳ বাকি</span></div>
+        <div class="budget-row"><div class="t"><b>বাইরে খাওয়া</b><span class="num neg">২,৪০০ <span class="muted">/ ২,০০০ ৳</span></span></div><div class="bar"><i class="over" style="width:100%"></i></div><span class="small neg">৪০০ ৳ বেশি খরচ হয়েছে</span></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-h"><h3>শেষ লেনদেন</h3><button class="link" data-go="tx">সব দেখুন</button></div>
+        <div class="list" id="homeRecent"></div>
+      </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ================= TRANSACTIONS ================= -->
+    <section class="screen" id="s-tx" hidden>
+      <h2 class="st">লেনদেন</h2>
+      <div class="search"><svg class="i"><use href="#i-search"/></svg><input class="input" id="txSearch" placeholder="নাম, খাত বা টাকা দিয়ে খুঁজুন" aria-label="লেনদেন খুঁজুন"></div>
+      <div class="chips" id="txFilter" role="group" aria-label="ধরন">
+        <button class="chip sm" data-f="all" aria-pressed="true">সব</button>
+        <button class="chip sm" data-f="in" aria-pressed="false">আয়</button>
+        <button class="chip sm" data-f="out" aria-pressed="false">ব্যয়</button>
+        <button class="chip sm" data-f="tr" aria-pressed="false">টাকা সরানো</button>
+        <button class="chip sm" data-f="lend" aria-pressed="false">ধার</button>
+      </div>
+      <div class="card" id="txList"></div>
+      <p class="hint">লেনদেনে চাপ দিলে বদলানো ও মোছার বোতাম আসবে।</p>
+    </section>
+
+    <!-- ================= ADD ================= -->
+    <section class="screen" id="s-add" hidden>
+      <h2 class="st">নতুন লেনদেন</h2>
+      <div class="chips" id="addTypes" role="group" aria-label="লেনদেনের ধরন"></div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:16px">
+        <div class="amount-box"><input id="addAmt" inputmode="decimal" placeholder="০" aria-label="টাকার অঙ্ক"><span>৳</span></div>
+
+        <div id="saleBox" class="grid2" hidden>
+          <div class="field"><label for="salePaid">নগদ পেলাম</label><input class="input num" id="salePaid" inputmode="decimal" placeholder="০"></div>
+          <div class="field"><label>বাকি থাকল</label><div class="input num" id="saleDue" style="display:flex;align-items:center;background:var(--surface-2)">০ ৳</div></div>
+        </div>
+
+        <div class="step" id="personBox" hidden>
+          <div class="field"><label for="pName" id="pNameLbl">কার কাছে</label><input class="input" id="pName" placeholder="নাম লিখুন"></div>
+        </div>
+
+        <div class="step">
+          <div class="lbl" id="medLbl"><span class="step-n">১</span>মাধ্যম</div>
+          <div class="chips" id="addMedia"></div>
+        </div>
+        <div class="step">
+          <div class="lbl"><span class="step-n">২</span><span id="walLbl">ওয়ালেট</span></div>
+          <div class="chips" id="addWallets"></div>
+        </div>
+
+        <div id="toBox" class="step" hidden>
+          <div class="lbl"><span class="step-n">৩</span>কোথায় যাবে</div>
+          <div class="chips" id="addTo"></div>
+          <div class="field"><label for="charge">চার্জ (থাকলে)। শুধু চার্জটাই ব্যয় হিসেবে ধরা হবে</label><input class="input num" id="charge" inputmode="decimal" placeholder="০"></div>
+        </div>
+
+        <div id="catBox" class="step">
+          <div class="lbl">খাত</div>
+          <div class="chips" id="addCats"></div>
+        </div>
+
+        <div id="dueBox" class="grid2" hidden>
+          <div class="field"><label for="dueDate">পরিশোধের তারিখ</label><input class="input" id="dueDate" type="date" value="2026-12-28"></div>
+          <div class="field"><label for="dueTime">সময় (না দিলে সকাল ১০টা)</label><input class="input" id="dueTime" type="time"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="field"><label for="txDate">তারিখ</label><input class="input" id="txDate" type="date" value="2026-12-27"></div>
+          <div class="field"><label for="txTime">সময়</label><input class="input" id="txTime" type="time" value="22:29"></div>
+        </div>
+        <div class="field"><label for="note">নোট (না দিলেও চলবে)</label><input class="input" id="note" placeholder="যেমন: মাসের বাজার"></div>
+        <button class="btn block" id="addSave">সেভ করুন</button>
+      </div>
+    </section>
+
+    <!-- ================= DHAR ================= -->
+    <section class="screen" id="s-dhar" hidden>
+      <h2 class="st">ধার-দেনা</h2>
+      <div class="grid2 num">
+        <div class="card"><div class="small muted">আমি পাবো</div><div style="font-size:calc(24px * var(--fs,1));font-weight:800" class="pos">৫,০০০ ৳</div></div>
+        <div class="card"><div class="small muted">আমি দেবো</div><div style="font-size:calc(24px * var(--fs,1));font-weight:800" class="neg">৮,০০০ ৳</div></div>
+      </div>
+      <div class="chips" role="group" aria-label="তালিকা">
+        <button class="chip sm" aria-pressed="true">সবাই</button>
+        <button class="chip sm" aria-pressed="false">পাবো</button>
+        <button class="chip sm" aria-pressed="false">দেবো</button>
+        <button class="chip sm" aria-pressed="false">শোধ হয়ে গেছে</button>
+      </div>
+
+      <div class="card person">
+        <div class="person-top">
+          <div class="avatar">র</div>
+          <div style="flex:1;min-width:0"><b>রফিক ভাই</b><div class="small muted">০১৭১১-০০০০০০ · কাল, সকাল ১০:০০</div></div>
+          <div style="text-align:right"><div class="pos" style="font-weight:800">৩,০০০ ৳</div><span class="pill gold">পাবো</span></div>
+        </div>
+        <div class="bar"><i style="width:40%"></i></div>
+        <div class="small muted num">৫,০০০ ৳ দিয়েছিলাম · ২,০০০ ৳ ফেরত পেয়েছি · ৩,০০০ ৳ বাকি</div>
+        <div class="hist list">
+          <div class="li"><div class="ic lend"><svg class="i"><use href="#i-up"/></svg></div><div class="tx"><b>ধার দিলাম</b><small>ক্যাশ · ১০ ডিসেম্বর, বিকাল ৪:১৫</small></div><div class="amt num">৫,০০০ ৳</div></div>
+          <div class="li"><div class="ic in"><svg class="i"><use href="#i-down"/></svg></div><div class="tx"><b>ফেরত পেলাম</b><small>বিকাশ · ব্যক্তিগত · ২০ ডিসেম্বর, সকাল ১১:০২ · TrxID 9KD2X1</small></div><div class="amt num pos">২,০০০ ৳</div></div>
+        </div>
+        <div id="payForm" class="grid2">
+          <div class="field"><label for="payAmt">কত ফেরত পেলেন</label><input class="input num" id="payAmt" inputmode="decimal" placeholder="সর্বোচ্চ ৩,০০০"></div>
+          <div class="field"><label for="payMed">কোন মাধ্যমে</label><select class="input" id="payMed"><option>ক্যাশ</option><option>বিকাশ · ব্যক্তিগত</option><option>ব্যাংক · সঞ্চয়ী হিসাব</option></select></div>
+        </div>
+        <div id="payMsg" class="small" aria-live="polite"></div>
+        <div class="grid2">
+          <button class="btn" id="payBtn">শোধ লিখুন</button>
+          <button class="btn ghost">তারিখ বদলান</button>
+        </div>
+      </div>
+
+      <div class="card person">
+        <div class="person-top">
+          <div class="avatar">সু</div>
+          <div style="flex:1;min-width:0"><b>সুমি আপা</b><div class="small muted">৫ জানুয়ারি, সকাল ১০:০০</div></div>
+          <div style="text-align:right"><div class="pos" style="font-weight:800">২,০০০ ৳</div><span class="pill gold">পাবো</span></div>
+        </div>
+      </div>
+
+      <div class="card person late">
+        <div class="person-top">
+          <div class="avatar">ক</div>
+          <div style="flex:1;min-width:0"><b>করিম স্টোর</b><div class="small neg">২৫ ডিসেম্বর, সন্ধ্যা ৭:০০ · তারিখ পার</div></div>
+          <div style="text-align:right"><div class="neg" style="font-weight:800">৮,০০০ ৳</div><span class="pill red">দেবো</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= AGENT ================= -->
+    <section class="screen" id="s-agent" hidden>
+      <div class="agent" id="agent">
+        <div class="ops" id="agOps" role="group" aria-label="অপারেটর" data-o="2"></div>
+        <div class="sims" id="agSims" role="group" aria-label="সিম" data-o="3"></div>
+        <div class="bal2 num" id="agBal" data-o="4"></div>
+        <div class="entry-card" data-o="6">
+        <div class="seg" id="agMode" role="group" aria-label="ক্যাশ ইন বা ক্যাশ আউট">
+          <button data-m="in" class="on-in" aria-pressed="true"><svg class="i"><use href="#i-down"/></svg>ক্যাশ ইন</button>
+          <button data-m="out" aria-pressed="false"><svg class="i"><use href="#i-up"/></svg>ক্যাশ আউট</button>
+        </div>
+        <div class="entry">
+          <input class="input num" id="agAmt" inputmode="decimal" placeholder="টাকা" aria-label="টাকার অঙ্ক" autocomplete="off">
+          <button class="btn" id="agSave">সেভ</button>
+        </div>
+        </div>
+        <div id="agMsg" aria-live="polite" data-o="7"></div>
+        <div class="card" id="agRecent" data-o="8"></div>
+        <div class="dock" id="agDock" data-o="9">
+          <div class="panel card" id="pnlCom" hidden></div>
+          <div class="panel card" id="pnlDay" hidden></div>
+          <div class="dock-row">
+            <button class="btn ghost" id="btnCom" aria-expanded="false" aria-controls="pnlCom">পাওনা কমিশন</button>
+            <button class="btn ghost" id="btnDay" aria-expanded="false" aria-controls="pnlDay">দিন শেষের হিসাব মেলান</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SHOP ================= -->
+    <section class="screen" id="s-shop" hidden>
+      <h2 class="st">দোকান</h2>
+      <div class="chips" role="group" aria-label="সময়">
+        <button class="chip sm" aria-pressed="true">আজ</button><button class="chip sm" aria-pressed="false">সপ্তাহ</button><button class="chip sm" aria-pressed="false">মাস</button>
+      </div>
+      <div class="card">
+        <div class="stats3 num">
+          <div><span>বিক্রি</span><strong class="pos">১৮,৪০০</strong></div>
+          <div><span>কেনা</span><strong>১১,২০০</strong></div>
+          <div><span>খরচ</span><strong class="neg">১,৩৫০</strong></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+          <div><b>লাভ-ক্ষতি</b> <span class="pill gold">আনুমানিক</span><div class="small muted">বিক্রি − কেনা − খরচ। স্টকের হিসাব নেই বলে আনুমানিক।</div></div>
+          <strong class="num pos" style="font-size:calc(22px * var(--fs,1));white-space:nowrap">৫,৮৫০ ৳</strong>
+        </div>
+      </div>
+      <div class="grid2">
+        <button class="btn" data-quick="sale">বিক্রি লিখুন</button>
+        <button class="btn gold" data-quick="buy">কেনা লিখুন</button>
+      </div>
+      <div class="card">
+        <div class="sec-h"><h3>কাস্টমারের বাকি</h3><span class="pos num" style="font-weight:700" id="custTotal"></span></div>
+        <div id="dueList"></div>
+      </div>
+      <div class="card">
+        <div class="sec-h"><h3>সাপ্লায়ারের বাকি</h3><span class="neg num" style="font-weight:700">৮,০০০ ৳ দেবো</span></div>
+        <div class="list">
+          <div class="li"><div class="avatar" style="width:40px;height:40px;background:var(--err-soft);color:var(--err)">ক</div><div class="tx"><b>করিম স্টোর</b><small class="neg">তারিখ পার, ২৫ ডিসেম্বর</small></div><div class="amt num neg">৮,০০০ ৳</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RECHARGE & CARDS ================= -->
+    <section class="screen" id="s-recharge" hidden>
+      <h2 class="st">রিচার্জ ও কার্ড</h2>
+      <div class="tabs" role="tablist" aria-label="ধরন">
+        <button role="tab" id="tabFlexi" aria-selected="true" aria-controls="pFlexi"><svg class="i"><use href="#i-bolt"/></svg>ফ্লেক্সিলোড</button>
+        <button role="tab" id="tabCard" aria-selected="false" aria-controls="pCard"><svg class="i"><use href="#i-card"/></svg>কার্ড</button>
+      </div>
+
+      <div id="pFlexi" role="tabpanel" aria-labelledby="tabFlexi" class="agent">
+        <div class="rops" id="rOps" role="group" aria-label="অপারেটর"></div>
+        <div class="bal2 num" id="rBal"></div>
+        <div class="entry-card">
+          <div class="seg" id="rMode" role="group" aria-label="রিচার্জ দিলাম বা ব্যালেন্স কিনলাম">
+            <button data-rm="sell" class="on-in" aria-pressed="true"><svg class="i"><use href="#i-up"/></svg>রিচার্জ দিলাম</button>
+            <button data-rm="buy" aria-pressed="false"><svg class="i"><use href="#i-down"/></svg>ব্যালেন্স কিনলাম</button>
+          </div>
+          <input class="input num" id="rPhone" inputmode="tel" placeholder="কাস্টমারের নম্বর (না দিলেও চলবে)" aria-label="কাস্টমারের নম্বর" autocomplete="off">
+          <div class="entry">
+            <input class="input num" id="rAmt" inputmode="decimal" placeholder="টাকা" aria-label="রিচার্জের টাকা" autocomplete="off">
+            <button class="btn" id="rSave">সেভ</button>
+          </div>
+        </div>
+        <div id="rMsg" aria-live="polite"></div>
+        <div class="card" id="rRecent"></div>
+      </div>
+
+      <div id="pCard" role="tabpanel" aria-labelledby="tabCard" class="agent" hidden>
+        <div class="rops" id="cOps" role="group" aria-label="অপারেটর বাছুন"></div>
+        <div class="cards-sum num" id="cSum"></div>
+        <div class="card">
+          <div class="sec-h"><h3>কার্ড বাছুন</h3><button class="link" data-go="settings">ধরন সাজান</button></div>
+          <div class="chips" id="cKind" role="group" aria-label="কার্ডের ধরন" style="margin-bottom:6px">
+            <button class="chip sm" data-k="all" aria-pressed="true">সব</button>
+            <button class="chip sm" data-k="min" aria-pressed="false">মিনিট কার্ড</button>
+            <button class="chip sm" data-k="mb" aria-pressed="false">এমবি কার্ড</button>
+          </div>
+          <div id="cList"></div>
+        </div>
+        <!-- cart bar + message pinned to the bottom, so the + buttons never move -->
+        <div class="cdock" id="cDock"><div id="cMsg" aria-live="polite"></div><div id="cCart"></div></div>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="screen" id="s-settings" hidden>
+      <h2 class="st">সেটিংস</h2>
+
+      <div class="card">
+        <div class="sec-h"><h3>চেহারা ও ভাষা</h3></div>
+        <div class="set-group">
+          <div class="set-row wrap"><div class="tx">ভাষা<small>পুরো অ্যাপের লেখা ও সংখ্যা</small></div>
+            <div class="period" id="langSel" role="group" aria-label="ভাষা" data-notr>
+              <button class="chip sm" data-lang="bn" aria-pressed="true" lang="bn">বাংলা</button><button class="chip sm" data-lang="en" aria-pressed="false" lang="en">English</button>
+            </div></div>
+          <div class="set-row wrap"><div class="tx">থিম<small>সিস্টেম বাছলে ফোন বা PC-র সেটিং মেনে চলবে</small></div>
+            <div class="period" id="themeSel" role="group" aria-label="থিম">
+              <button class="chip sm" data-th="light" aria-pressed="false">লাইট</button><button class="chip sm" data-th="dark" aria-pressed="false">ডার্ক</button><button class="chip sm" data-th="system" aria-pressed="true">সিস্টেম</button>
+            </div></div>
+          <div class="set-row wrap" style="padding-block:12px"><div class="tx">রং<small>অ্যাপের মূল রং</small></div>
+            <div class="swatches" id="accSel" role="radiogroup" aria-label="অ্যাপের রং"><button class="sw-btn" role="radio" data-acc="red" aria-checked="true" style="--c:#9c1c2e;--cd:#5e0d1a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>হালখাতা লাল</button><button class="sw-btn" role="radio" data-acc="green" aria-checked="false" style="--c:#1b6b4c;--cd:#0a3826"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সবুজ</button><button class="sw-btn" role="radio" data-acc="blue" aria-checked="false" style="--c:#1d4f91;--cd:#0c2a55"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নীল</button><button class="sw-btn" role="radio" data-acc="purple" aria-checked="false" style="--c:#5b2a86;--cd:#2f1247"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>বেগুনি</button><button class="sw-btn" role="radio" data-acc="brick" aria-checked="false" style="--c:#a8431c;--cd:#5a200a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>ইটরঙা</button><button class="sw-btn" role="radio" data-acc="charcoal" aria-checked="false" style="--c:#2f3640;--cd:#14181d"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>কালো</button><button class="sw-btn custom" role="radio" data-acc="custom" aria-checked="false" aria-expanded="false" aria-controls="accPad" style="--c:#888;--cd:#444"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নিজের রং</button></div>
+            <div class="acc-note" id="accNote" hidden>লেখা পরিষ্কার পড়ার জন্য রংটা একটু গাঢ় করা হয়েছে।</div>
+            <div class="acc-pad" id="accPad" hidden>
+              <div class="pad-grid" id="padGrid" role="group" aria-label="তৈরি রং"></div>
+              <div class="pad-slider"><label for="padHue">রঙের ধরন</label><input type="range" id="padHue" min="0" max="359" value="170"></div>
+              <div class="pad-slider"><label for="padLight">হালকা-গাঢ়</label><input type="range" id="padLight" min="18" max="62" value="36"></div>
+              <div class="pad-foot"><span class="pad-prev" id="padPrev"></span><input class="input num" id="padHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="রঙের কোড">
+                <div class="pad-btns"><button class="btn ghost" id="padCancel">বাতিল</button><button class="btn" id="padOk">রাখুন</button></div></div>
+            </div></div>
+          <div class="set-row wrap" style="padding-block:12px"><div class="tx">পটভূমির রং<small>পেছনের রং, হালকা রূপে বসবে যেন লেখা পড়া যায়</small></div>
+            <div class="swatches" id="bgSel" role="radiogroup" aria-label="পটভূমির রং"><button class="sw-btn plain" role="radio" data-tint="none" aria-checked="true" style="--c:#ffffff;--cd:#d9d2d0"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সাধারণ</button><button class="sw-btn" role="radio" data-tint="grey" aria-checked="false" style="--c:#7d848e;--cd:#7d848e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>ধূসর</button><button class="sw-btn" role="radio" data-tint="blue" aria-checked="false" style="--c:#3f6fb5;--cd:#3f6fb5"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নীল</button><button class="sw-btn" role="radio" data-tint="green" aria-checked="false" style="--c:#3c8c5a;--cd:#3c8c5a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সবুজ</button><button class="sw-btn" role="radio" data-tint="yellow" aria-checked="false" style="--c:#c99a2e;--cd:#c99a2e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>হলুদ</button><button class="sw-btn" role="radio" data-tint="pink" aria-checked="false" style="--c:#c2577a;--cd:#c2577a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>গোলাপি</button><button class="sw-btn custom" role="radio" data-tint="custom" aria-checked="false" aria-expanded="false" aria-controls="accPad" style="--c:#888;--cd:#444"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নিজের রং</button></div></div>
+          <div class="set-row wrap" style="padding-block:12px"><div class="tx">কার্ডের রং<small>কার্ড ও বক্সের রং</small></div>
+            <div class="swatches" id="cardSel" role="radiogroup" aria-label="কার্ডের রং"><button class="sw-btn plain" role="radio" data-tint="none" aria-checked="true" style="--c:#ffffff;--cd:#d9d2d0"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সাধারণ</button><button class="sw-btn" role="radio" data-tint="grey" aria-checked="false" style="--c:#7d848e;--cd:#7d848e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>ধূসর</button><button class="sw-btn" role="radio" data-tint="blue" aria-checked="false" style="--c:#3f6fb5;--cd:#3f6fb5"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নীল</button><button class="sw-btn" role="radio" data-tint="green" aria-checked="false" style="--c:#3c8c5a;--cd:#3c8c5a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সবুজ</button><button class="sw-btn" role="radio" data-tint="yellow" aria-checked="false" style="--c:#c99a2e;--cd:#c99a2e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>হলুদ</button><button class="sw-btn" role="radio" data-tint="pink" aria-checked="false" style="--c:#c2577a;--cd:#c2577a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>গোলাপি</button><button class="sw-btn custom" role="radio" data-tint="custom" aria-checked="false" aria-expanded="false" aria-controls="accPad" style="--c:#888;--cd:#444"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নিজের রং</button></div></div>
+          <div class="set-row wrap" style="padding-block:12px"><div class="tx">লেখা<small>ফন্ট ও আকার, পুরো অ্যাপে</small></div>
+            <div class="doc-bar" role="toolbar" aria-label="লেখার ফন্ট ও আকার">
+              <div class="dd">
+                <button class="dd-btn" id="fontBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="fontList"><span id="fontName" data-notr>Anek Bangla</span><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="m6 9 6 6 6-6"/></svg></button>
+                <div class="dd-list" id="fontList" role="listbox" aria-label="ফন্ট" hidden></div>
+              </div>
+              <span class="bar-sep" aria-hidden="true"></span>
+              <div class="size-box">
+                <button class="sz-btn" data-step="-1" aria-label="লেখা ছোট করুন">−</button>
+                <div class="dd"><input class="sz-input num" id="sizeInput" inputmode="numeric" maxlength="2" value="১৬" aria-label="লেখার আকার" aria-haspopup="listbox" aria-controls="sizeList" autocomplete="off">
+                  <div class="dd-list sz-list" id="sizeList" role="listbox" aria-label="লেখার আকার" hidden></div></div>
+                <button class="sz-btn" data-step="1" aria-label="লেখা বড় করুন">+</button>
+              </div>
+            </div>
+            <div class="type-preview">হিসাব · আজকের বাজার ১,৮৫০ ৳ · Hisab</div></div>
+        </div>
+      </div>
+
+      <div class="warnbox"><svg class="i"><use href="#i-alert"/></svg><div class="small"><b>হিসাব শুধু এই ডিভাইসে আছে।</b> অ্যাকাউন্ট বা ব্যাকআপ না থাকলে ফোন হারালে হিসাব ফেরত আসবে না।</div></div>
+
+      <div class="card">
+        <div class="sec-h"><h3>শুরুতে কোনটা বাছবেন</h3><span class="small muted">প্রথমবার খুললে আসে</span></div>
+        <div class="onb" id="onb">
+          <button aria-pressed="true" data-p="personal"><svg class="i"><use href="#i-wallet"/></svg><b>ব্যক্তিগত</b><small>আয়, ব্যয়, ধার, বাজেট</small></button>
+          <button aria-pressed="false" data-p="shop"><svg class="i"><use href="#i-shop"/></svg><b>দোকান</b><small>বিক্রি, কেনা, বাকির খাতা</small></button>
+          <button aria-pressed="false" data-p="agent"><svg class="i"><use href="#i-agent"/></svg><b>এজেন্ট</b><small>ক্যাশ ইন/আউট, কমিশন</small></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-h"><h3>খাতা</h3><button class="link">+ নতুন খাতা</button></div>
+        <div class="set-group">
+          <div class="set-row"><svg class="i"><use href="#i-book"/></svg><div class="tx">বাসা<small>৪টা ওয়ালেট</small></div></div>
+          <div class="set-row"><svg class="i"><use href="#i-book"/></svg><div class="tx">দোকান<small>দোকানের ক্যাশ ও এজেন্ট সিম আলাদা</small></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-h"><h3>মাধ্যম ও সার্ভিস</h3><button class="link">+ নিজের সার্ভিস</button></div>
+        <p class="hint" style="margin:0 0 4px">বন্ধ করলে নতুন এন্ট্রিতে দেখাবে না। পুরোনো হিসাব মুছবে না, আর ব্যালেন্স মোট টাকায় ধরা থাকবে।</p>
+        <div class="set-group" id="svcList"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-h"><h3>ফিচার</h3></div>
+        <div class="set-group">
+          <div class="set-row"><div class="tx">এজেন্ট<small>ক্যাশ ইন/আউট ও কমিশন</small></div><label class="sw"><input type="checkbox" data-feat="agent" checked aria-label="এজেন্ট"><span></span></label></div>
+          <div class="set-row"><div class="tx">দোকান<small>বিক্রি, কেনা ও বাকির খাতা</small></div><label class="sw"><input type="checkbox" data-feat="shop" checked aria-label="দোকান"><span></span></label></div>
+          <div class="set-row"><div class="tx">রিচার্জ ও কার্ড<small>ফ্লেক্সিলোড, মিনিট ও এমবি কার্ডের হিসাব</small></div><label class="sw"><input type="checkbox" data-feat="recharge" checked aria-label="রিচার্জ ও কার্ড"><span></span></label></div>
+          <div class="set-row"><div class="tx">বাজেট<small>খাত ধরে মাসের সীমা</small></div><label class="sw"><input type="checkbox" data-feat="budget" checked aria-label="বাজেট"><span></span></label></div>
+        </div>
+      </div>
+
+      <div class="card" data-feature="recharge">
+        <div class="sec-h"><h3>রিচার্জের অপারেটর</h3></div>
+        <p class="hint" style="margin:0 0 4px">যে অপারেটরের রিচার্জ দেন, সেগুলো চালু রাখুন।</p>
+        <div class="set-group" id="rOpList"></div>
+      </div>
+
+      <div class="card" data-feature="recharge">
+        <div class="sec-h"><h3>কার্ডের ধরন (মিনিট ও এমবি)</h3></div>
+        <p class="hint" style="margin:0 0 4px">যে ধরন চালু, শুধু সেগুলোই বিক্রি ও কেনায় দেখাবে। বন্ধ করলে পুরোনো হিসাব থাকবে।</p>
+        <div class="set-group" id="ctList"></div>
+        <div class="ct-add">
+          <select class="input" id="ctOp" aria-label="অপারেটর"></select>
+          <select class="input" id="ctKind" aria-label="ধরন"><option value="min">মিনিট কার্ড</option><option value="mb">এমবি কার্ড</option></select>
+          <input class="input num" id="ctFace" inputmode="numeric" placeholder="কার্ডের দাম ৳" aria-label="কার্ডের দাম">
+          <input class="input" id="ctPack" placeholder="প্যাক, যেমন ১ জিবি" aria-label="এমবি প্যাক" hidden>
+          <button class="btn" id="ctAdd">নতুন ধরন যোগ</button>
+        </div>
+        <div id="ctMsg" class="small" aria-live="polite"></div>
+      </div>
+
+      <div class="card" data-feature="agent">
+        <div class="sec-h"><h3>এজেন্ট পেজের বিন্যাস</h3></div>
+        <p class="hint" style="margin:0 0 8px">"পাওনা কমিশন" ও "দিন শেষ" বোতাম আর শেষ লেনদেন কোথায় থাকবে।</p>
+        <div class="chips" id="layoutSel" role="group" aria-label="বিন্যাস">
+          <button class="chip" data-l="above" aria-pressed="false">উপরে</button>
+          <button class="chip" data-l="below" aria-pressed="true">নিচে</button>
+          <button class="chip" data-l="off" aria-pressed="false">বন্ধ</button>
+        </div>
+      </div>
+
+      <div class="card" data-feature="agent">
+        <div class="sec-h"><h3>কমিশন রেট</h3><span class="small muted">প্রতি হাজারে কত টাকা</span></div>
+        <p class="hint" style="margin:0 0 8px">আপনার আসল রেট বসান। রেট বদলালে পুরোনো লেনদেনের কমিশন বদলাবে না।</p>
+        <div style="overflow-x:auto"><table class="rate-table" id="rateTable"></table></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-h"><h3>অন্যান্য</h3></div>
+        <div class="set-group">
+          <div class="set-row"><div class="tx">পিন লক<small>অ্যাপ খুলতে ৪ সংখ্যার পিন</small></div><label class="sw"><input type="checkbox" aria-label="পিন লক"><span></span></label></div>
+          <div class="set-row"><div class="tx">ব্যাকআপ<small>শেষ ব্যাকআপ: কখনো না</small></div><button class="btn ghost" style="min-height:44px">নামান</button><button class="btn ghost" style="min-height:44px">ফেরান</button></div>
+          <div class="set-row"><div class="tx">ফোন ও PC মেলানো<small>ইমেইল দিয়ে অ্যাকাউন্ট লাগবে</small></div><button class="btn" style="min-height:44px">চালু করুন</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="sheet-bg" id="sheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sec-h"><h3 id="sheetTitle"></h3><button class="link" id="sheetClose">বন্ধ করুন</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+  // ---------- number helpers (money kept as whole taka here; the real app stores paisa integers) ----------
+  const BD = '০১২৩৪৫৬৭৮৯';
+  let LANG = 'bn';
+  try { LANG = localStorage.getItem('hisab-lang') === 'en' ? 'en' : 'bn'; } catch (e) {}
+  const toBn = s => LANG === 'en' ? String(s) : String(s).replace(/[0-9]/g, d => BD[d]);
+  const fromBn = s => String(s).replace(/[০-৯]/g, d => BD.indexOf(d)).replace(/[,\s৳]/g, '');
+  const tk = n => (n < 0 ? '−' : '') + toBn(Math.abs(n).toLocaleString('en-IN')) + ' ৳';
+  const parseAmt = s => { const v = Number(fromBn(s)); return Number.isFinite(v) ? Math.round(v) : NaN; };
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+
+  // ---------- state ----------
+  const S = {
+    feat: { agent: true, shop: true, budget: true, recharge: true },
+    svc: [
+      { id: 'bkash', name: 'বিকাশ', on: true, sims: [{ id: 'b1', name: 'এজেন্ট ১', no: '০১৭০০-০০০০০১', bal: 15000 }, { id: 'b2', name: 'এজেন্ট ২', no: '০১৭০০-০০০০০২', bal: 6200 }] },
+      { id: 'nagad', name: 'নগদ', on: true, sims: [{ id: 'n1', name: 'এজেন্ট', no: '০১৮০০-০০০০০১', bal: 9000 }] },
+      { id: 'rocket', name: 'রকেট', on: true, sims: [{ id: 'r1', name: 'এজেন্ট', no: '০১৯০০-০০০০০১', bal: 4000 }] },
+      { id: 'upay', name: 'উপায়', on: false, sims: [{ id: 'u1', name: 'এজেন্ট', no: '০১৬০০-০০০০০১', bal: 3000 }] },
+      { id: 'bank', name: 'ব্যাংক', on: true, sims: [] }
+    ],
+    rates: {},            // rates[svc][in|out] = taka per 1000; empty until the user sets them
+    ag: { mode: 'in', op: 'bkash', lastSim: { bkash: 'b1' }, cash: 40000, log: [], last: null, layout: 'below', panel: null, pending: {} },
+    add: { type: 'exp', med: 'cash', wal: 0, to: 'bkash' },
+    // flexiload: one balance per operator
+    rops: [
+      { id: 'gp', name: 'জিপি', on: true, bal: 8500 }, { id: 'robi', name: 'রবি', on: true, bal: 4200 },
+      { id: 'bl', name: 'বাংলালিংক', on: true, bal: 3100 }, { id: 'airtel', name: 'এয়ারটেল', on: true, bal: 2600 },
+      { id: 'tt', name: 'টেলিটক', on: true, bal: 900 }
+    ],
+    r: { op: 'gp', mode: 'sell', log: [], last: null },
+    // minute cards: the count on hand is never stored, it is bought − sold from these events
+    // kind: 'min' = minute card, 'mb' = internet (MB) card; pack is the user's own label for an MB card
+    ctypes: [
+      { id: 'gp20', op: 'gp', kind: 'min', face: 20 }, { id: 'robi50', op: 'robi', kind: 'min', face: 50 },
+      { id: 'bl30', op: 'bl', kind: 'min', face: 30 }, { id: 'at10', op: 'airtel', kind: 'min', face: 10 },
+      { id: 'gpmb49', op: 'gp', kind: 'mb', face: 49, pack: '১ জিবি' }, { id: 'robimb29', op: 'robi', kind: 'mb', face: 29, pack: '৫০০ এমবি' }
+    ],
+    cev: [
+      { c: 'gp20', t: 'buy', q: 50, p: 19 }, { c: 'gp20', t: 'sell', q: 38, p: 20, old: 1 }, { c: 'gp20', t: 'sell', q: 4, p: 20 },
+      { c: 'robi50', t: 'buy', q: 20, p: 48 }, { c: 'robi50', t: 'sell', q: 17, p: 50, old: 1 },
+      { c: 'bl30', t: 'buy', q: 30, p: 29 }, { c: 'bl30', t: 'sell', q: 10, p: 30, old: 1 }, { c: 'bl30', t: 'sell', q: 2, p: 30 },
+      { c: 'at10', t: 'buy', q: 40, p: 9 }, { c: 'at10', t: 'sell', q: 39, p: 10, old: 1 },
+      { c: 'gpmb49', t: 'buy', q: 30, p: 47 }, { c: 'gpmb49', t: 'sell', q: 12, p: 49, old: 1 }, { c: 'gpmb49', t: 'sell', q: 3, p: 49 },
+      { c: 'robimb29', t: 'buy', q: 20, p: 28 }, { c: 'robimb29', t: 'sell', q: 16, p: 29, old: 1 }
+    ],
+    cart: {}, cLast: null,
+    hb: { c: 'gp20', q: 10 },
+    // shop customer dues: each payment is its own row, so the remaining due is always total − paid
+    dues: [
+      { id: 'd1', name: 'জসিম মিয়া', total: 3000, when: '৩০ ডিসেম্বর, সকাল ১০:০০', pays: [{ a: 2000, m: 'cash', d: 'আজ, দুপুর ১:১০ · বিক্রির সময়' }] },
+      { id: 'd2', name: 'হাসান স্যার', total: 5000, when: '৫ জানুয়ারি, সকাল ১০:০০', pays: [{ a: 1400, m: 'bkash', d: '২০ ডিসেম্বর, সন্ধ্যা ৭:১২' }] }
+    ],
+    dOpen: null
+  };
+  // payment-medium icon (own glyphs, no company logos)
+  const MED = {
+    cash: { ic: 'cash', name: 'ক্যাশ' }, bank: { ic: 'bank', name: 'ব্যাংক' },
+    bkash: { ic: 'mfs', l: 'বি', le: 'b', name: 'বিকাশ' }, nagad: { ic: 'mfs', l: 'ন', le: 'N', name: 'নগদ' },
+    rocket: { ic: 'mfs', l: 'র', le: 'R', name: 'রকেট' }, upay: { ic: 'mfs', l: 'উ', le: 'U', name: 'উপায়' }
+  };
+  const mi = (id, lg) => { const m = MED[id] || { ic: 'sim', l: '' }; return `<span class="mi mi-${MED[id] ? id : 'tel'}${lg ? ' lg' : ''}"><svg><use href="#i-${m.ic}"/></svg>${m.l ? `<b class="ltr">${LANG === 'en' ? m.le : m.l}</b>` : ''}</span>`; };
+  const initial = name => (LANG === 'en' ? trText(name) : name)[0];
+  const RTINT = { gp: 'bank', robi: 'bkash', bl: 'nagad', airtel: 'rocket', tt: 'upay' };
+  const rmi = o => `<span class="mi mi-${RTINT[o.id] || 'tel'}"><svg><use href="#i-sim"/></svg><b class="ltr">${initial(o.name)}</b></span>`;
+  const svc = id => S.svc.find(s => s.id === id);
+  const agentOps = () => S.svc.filter(s => s.on && s.sims.length);
+  const simOf = () => { const o = svc(S.ag.op); return o.sims.find(x => x.id === S.ag.lastSim[o.id]) || o.sims[0]; };
+
+  // ---------- navigation ----------
+  function go(name) {
+    if (name === 'more') return openMore();
+    $$('.screen').forEach(s => s.hidden = s.id !== 's-' + name);
+    $$('#nav button').forEach(b => b.toggleAttribute('aria-current', false));
+    const b = $(`#nav button[data-go="${name}"]`); if (b) b.setAttribute('aria-current', 'page');
+    if (['shop', 'settings', 'recharge'].includes(name)) $('#nav button[data-go="more"]').setAttribute('aria-current', 'page');
+    $('#main').scrollTop = 0;
+    closeSheet();
+    if (name === 'agent') setTimeout(() => $('#agAmt').focus(), 30);
+    if (name === 'recharge') { renderRecharge(); renderCards(); setTimeout(() => $('#rAmt').focus(), 30); }
+    if (name === 'home') renderCardBuy();
+  }
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); if (g.dataset.tab === 'card') $('#tabCard').click(); }
+  });
+
+  // simple pressed-group behaviour for static chip groups
+  document.addEventListener('click', e => {
+    const c = e.target.closest('.chips > .chip, .period > .chip, .onb > button'); if (!c || c.closest('#addTypes,#addMedia,#addWallets,#addTo,#addCats,#txFilter,#layoutSel')) return;
+    [...c.parentElement.children].forEach(x => x.setAttribute('aria-pressed', x === c));
+  });
+
+  // ---------- sheet & toast ----------
+  function openSheet(title, html) { $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; }
+  function closeSheet() { $('#sheet').hidden = true; }
+  $('#sheetClose').onclick = closeSheet;
+  $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+  function openMore() {
+    openSheet('আরও', `<div class="more-grid">
+      ${S.feat.shop ? '<button data-go="shop"><svg class="i"><use href="#i-shop"/></svg>দোকান</button>' : ''}
+      ${S.feat.recharge ? '<button data-go="recharge"><svg class="i"><use href="#i-bolt"/></svg>রিচার্জ ও কার্ড</button>' : ''}
+      <button data-go="settings"><svg class="i"><use href="#i-gear"/></svg>সেটিংস</button>
+      ${S.feat.budget ? '<button data-go="home"><svg class="i"><use href="#i-pie"/></svg>বাজেট</button>' : ''}
+      <button data-go="home"><svg class="i"><use href="#i-wallet"/></svg>ওয়ালেট</button>
+      <button data-go="settings"><svg class="i"><use href="#i-book"/></svg>খাতা</button></div>`);
+  }
+  $('#bellBtn').onclick = () => openSheet('রিমাইন্ডার', `
+    <div class="alert due"><svg class="i" style="color:var(--gold-text)"><use href="#i-clock"/></svg><div class="tx"><b>রফিক ভাই, ৩,০০০ ৳ পাবেন</b><span class="small muted">কাল সকাল ১০:০০। আজ সকাল ১০:০০-এ জানানো হয়েছে।</span></div></div>
+    <div class="alert late"><svg class="i" style="color:var(--err)"><use href="#i-alert"/></svg><div class="tx"><b>করিম স্টোর, ৮,০০০ ৳ দেবেন</b><span class="small neg">তারিখ পার হয়েছে ২ দিন আগে</span></div></div>
+    <div class="warnbox"><svg class="i"><use href="#i-alert"/></svg><div class="small">ঠিক সময়ে জানানোর অনুমতি (exact alarm) দেওয়া নেই, তাই কয়েক মিনিট আগে-পরে জানানো হতে পারে। <button class="link">অনুমতি দিন</button></div></div>`);
+  let tTimer;
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(tTimer); tTimer = setTimeout(() => el.hidden = true, 2200); }
+
+  // ---------- theme ----------
+  // theme: 'light' | 'dark' | 'system' (system = follow the phone/PC setting)
+  function applyTheme(t) {
+    const r = document.documentElement;
+    if (t === 'system') r.removeAttribute('data-theme'); else r.dataset.theme = t;
+    $$('#themeSel .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.th === t));
+    try { localStorage.setItem('hisab-theme', t); } catch (e) {}
+  }
+  $('#themeBtn').onclick = () => {
+    const r = document.documentElement, cur = r.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  };
+  // custom colour from the colour pad: deepen it until white text on it is readable (contrast 4.5:1),
+  // then derive the deep / dark-mode shades from it
+  const hexToRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const rgbToHex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const mixHex = (h, to, t) => { const a = hexToRgb(h), b = hexToRgb(to); return rgbToHex(a.map((v, i) => v + (b[i] - v) * t)); };
+  const lumOf = h => { const [r, g, b] = hexToRgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+  function setCustomAccent(hex, quiet) {
+    let m = hex, tries = 0;
+    while (1.05 / (lumOf(m) + .05) < 4.5 && tries++ < 40) m = mixHex(m, '#000000', .06);
+    const ld = mixHex(m, '#000000', .45), dm = mixHex(m, '#000000', .12), dd = mixHex(m, '#000000', .65), dt = mixHex(hex, '#ffffff', .45);
+    $('#accCustomCss').textContent = `:root[data-accent="custom"]{--red:${m};--red-deep:${ld};--red-text:${m}}
+      @media (prefers-color-scheme: dark){:root[data-accent="custom"]:not([data-theme="light"]){--red:${dm};--red-deep:${dd};--red-text:${dt}}}
+      :root[data-theme="dark"][data-accent="custom"]{--red:${dm};--red-deep:${dd};--red-text:${dt}}`;
+    const b = $('#accSel .custom'); b.classList.add('has'); b.style.setProperty('--c', m); b.style.setProperty('--cd', ld);
+    $('#accNote').hidden = quiet || m === hex;
+    try { localStorage.setItem('hisab-accent-custom', hex); } catch (e) {}
+  }
+  try { const c = localStorage.getItem('hisab-accent-custom'); if (c) setCustomAccent(c, true); } catch (e) {}
+
+  // background and card colours: the chosen colour goes in as a soft tint, with its own dark-mode shade,
+  // so text keeps its contrast whatever is picked
+  const TINTS = [['none', 'সাধারণ', null], ['grey', 'ধূসর', '#7d848e'], ['blue', 'নীল', '#3f6fb5'], ['green', 'সবুজ', '#3c8c5a'], ['yellow', 'হলুদ', '#c99a2e'], ['pink', 'গোলাপি', '#c2577a']];
+  const tint = { bg: { id: 'none', custom: null }, card: { id: 'none', custom: null } };
+  function tintCss(kind, hex) {
+    if (!hex) return '';
+    const a = kind === 'bg' ? 'data-bgc' : 'data-cardc';
+    const L = kind === 'bg' ? `--bg:${mixHex('#ffffff', hex, .09)};--surface-2:${mixHex('#ffffff', hex, .16)}` : `--surface:${mixHex('#ffffff', hex, .08)};--line-soft:${mixHex('#ffffff', hex, .2)}`;
+    const D = kind === 'bg' ? `--bg:${mixHex('#100e0e', hex, .13)};--surface-2:${mixHex('#1e1c1c', hex, .2)}` : `--surface:${mixHex('#1b1919', hex, .17)};--line-soft:${mixHex('#262323', hex, .22)}`;
+    return `:root[${a}]{${L}}@media (prefers-color-scheme: dark){:root[${a}]:not([data-theme="light"]){${D}}}:root[data-theme="dark"][${a}]{${D}}`;
+  }
+  function applyTint(kind, id, customHex) {
+    const t = tint[kind]; t.id = id; if (customHex) t.custom = customHex;
+    const hex = id === 'custom' ? t.custom : (TINTS.find(x => x[0] === id) || [])[2];
+    $('#' + kind + 'Css').textContent = tintCss(kind, hex);
+    const attr = kind === 'bg' ? 'bgc' : 'cardc';
+    if (hex) document.documentElement.dataset[attr] = '1'; else delete document.documentElement.dataset[attr];
+    $$('#' + kind + 'Sel [data-tint]').forEach(b => b.setAttribute('aria-checked', b.dataset.tint === id));
+    const cb = $('#' + kind + 'Sel .custom');
+    if (t.custom) { cb.classList.add('has'); cb.style.setProperty('--c', t.custom); cb.style.setProperty('--cd', mixHex(t.custom, '#000000', .3)); } else cb.classList.remove('has');
+    try { localStorage.setItem('hisab-' + kind, id); if (t.custom) localStorage.setItem('hisab-' + kind + '-custom', t.custom); else localStorage.removeItem('hisab-' + kind + '-custom'); } catch (e) {}
+  }
+
+  // in-app colour pad: ready colours + hue and light/dark sliders + hex code; changes show live, "বাতিল" puts the old colour back
+  const hslHex = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+    return rgbToHex([0, 8, 4].map(n => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))))); };
+  const hexHsl = hex => { let [r, g, b] = hexToRgb(hex).map(v => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+    let h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
+    return [Math.round(h), Math.round(s * 100), Math.round(l * 100)]; };
+  const PAD = [355, 20, 38, 130, 165, 200, 225, 275].flatMap(h => [hslHex(h, 65, 40)]).concat([350, 15, 45, 150, 180, 210, 245, 300].map(h => hslHex(h, 55, 28)));
+  const pad = { s: 62, before: null, target: 'accent' };
+  function padShow(hex, from) {
+    const [h, , l] = hexHsl(hex);
+    if (from !== 'slider') { $('#padHue').value = h; $('#padLight').value = Math.max(18, Math.min(62, l)); }
+    if (from !== 'hex') $('#padHex').value = hex.toUpperCase();
+    const hue = +$('#padHue').value;
+    $('#padHue').style.setProperty('--track', 'linear-gradient(90deg,' + [0, 60, 120, 180, 240, 300, 360].map(x => hslHex(x % 360, pad.s, 45)).join(',') + ')');
+    $('#padLight').style.setProperty('--track', `linear-gradient(90deg,${hslHex(hue, pad.s, 18)},${hslHex(hue, pad.s, 62)})`);
+    $('#padHue').style.setProperty('--thumb', hex); $('#padLight').style.setProperty('--thumb', hex);
+    $('#padPrev').style.setProperty('--c', hex);
+    $$('#padGrid button').forEach(b => b.setAttribute('aria-pressed', b.dataset.hex === hex.toLowerCase()));
+    PAD_APPLY[pad.target](hex);
+  }
+  const PAD_APPLY = {
+    accent: hex => { setCustomAccent(hex); applyAccent('custom'); },
+    bg: hex => applyTint('bg', 'custom', hex),
+    card: hex => applyTint('card', 'custom', hex)
+  };
+  // the one pad moves under whichever row opened it (main colour, background or card)
+  function padOpen(target, btn) {
+    padClose(); pad.target = target;
+    let start;
+    if (target === 'accent') {
+      let cur = null; try { cur = localStorage.getItem('hisab-accent-custom'); } catch (e) {}
+      pad.before = { acc: document.documentElement.dataset.accent || 'red', hex: cur }; start = cur || '#1f7a68';
+    } else { pad.before = { id: tint[target].id, custom: tint[target].custom }; start = tint[target].custom || '#3f6fb5'; }
+    btn.closest('.set-row').appendChild($('#accPad'));
+    $('#padGrid').innerHTML = PAD.map(h => `<button data-hex="${h}" style="--c:${h}" aria-label="${h}"></button>`).join('');
+    $('#accPad').hidden = false; btn.setAttribute('aria-expanded', 'true');
+    padShow(start);
+  }
+  function padClose() { $('#accPad').hidden = true; $$('.swatches .custom').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+  $('#padGrid').onclick = e => { const b = e.target.closest('[data-hex]'); if (b) { pad.s = 62; padShow(b.dataset.hex); } };
+  $('#padHue').oninput = $('#padLight').oninput = () => padShow(hslHex(+$('#padHue').value, pad.s, +$('#padLight').value), 'slider');
+  $('#padHex').oninput = e => { let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) { pad.s = Math.max(20, hexHsl(v)[1]); padShow(v.toLowerCase(), 'hex'); } };
+  $('#padOk').onclick = padClose;
+  $('#padCancel').onclick = () => {
+    const b = pad.before; padClose();
+    if (pad.target !== 'accent') { tint[pad.target].custom = b.custom; applyTint(pad.target, b.id); return; }
+    if (b.hex) setCustomAccent(b.hex, true);
+    else { $('#accCustomCss').textContent = ''; $('#accSel .custom').classList.remove('has'); try { localStorage.removeItem('hisab-accent-custom'); } catch (e) {} }
+    $('#accNote').hidden = true; applyAccent(b.acc);
+  };
+  function applyAccent(a) {
+    const r = document.documentElement;
+    if (a === 'red') r.removeAttribute('data-accent'); else r.dataset.accent = a;
+    $$('#accSel [data-acc]').forEach(b => b.setAttribute('aria-checked', b.dataset.acc === a));
+    try { localStorage.setItem('hisab-accent', a); } catch (e) {}
+  }
+  // preset swatches apply at once; the custom one opens the colour pad (its label does that) and applies if a colour was picked before
+  $('#accSel').onclick = e => { const b = e.target.closest('[data-acc]'); if (!b) return;
+    if (b.dataset.acc !== 'custom') { $('#accNote').hidden = true; padClose(); applyAccent(b.dataset.acc); }
+    else if ($('#accPad').hidden || pad.target !== 'accent') padOpen('accent', b); else padClose(); };
+  ['bg', 'card'].forEach(kind => {
+    $('#' + kind + 'Sel').onclick = e => { const b = e.target.closest('[data-tint]'); if (!b) return;
+      if (b.dataset.tint !== 'custom') { if (pad.target === kind) padClose(); applyTint(kind, b.dataset.tint); }
+      else if ($('#accPad').hidden || pad.target !== kind) padOpen(kind, b); else padClose(); };
+    let id = 'none', c = null; try { id = localStorage.getItem('hisab-' + kind) || 'none'; c = localStorage.getItem('hisab-' + kind + '-custom'); } catch (e) {}
+    tint[kind].custom = c; applyTint(kind, id === 'custom' && !c ? 'none' : id);
+  });
+
+  // font and text size, set like a document editor: a font list, and a − size + box with ready sizes
+  // [id, family, group]; groups show as headings in the list, like a document editor
+  const FONTS = [['anek', 'Anek Bangla', 'plain'], ['hind', 'Hind Siliguri', 'plain'], ['noto', 'Noto Sans Bengali', 'plain'], ['mina', 'Mina', 'plain'],
+    ['notoserif', 'Noto Serif Bengali', 'serif'], ['tiro', 'Tiro Bangla', 'serif'],
+    ['baloo', 'Baloo Da 2', 'fancy'], ['atma', 'Atma', 'fancy'], ['galada', 'Galada', 'fancy']];
+  const FONT_GROUPS = { plain: 'সাধারণ লেখা', serif: 'সেরিফ (বইয়ের মতো)', fancy: 'সাজানো ও হাতের লেখা' };
+  const SIZES = [10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 26, 28, 32];   // 16 is the normal size; text scales by size / 16
+  const SIZE_MIN = 10, SIZE_MAX = 32;
+  let curSize = 16;
+  $('#fontList').innerHTML = Object.entries(FONT_GROUPS).map(([g, label]) => `<div class="dd-group" role="presentation">${label}</div>` +
+    FONTS.filter(f => f[2] === g).map(([id, name]) => `<button role="option" data-font="${id}" aria-selected="false" style="font-family:'${name}',sans-serif"><span data-notr>${name}</span><span class="smp">হিসাব ১২৩</span></button>`).join('')).join('');
+  $('#sizeList').innerHTML = SIZES.map(n => `<button role="option" data-size="${n}" aria-selected="false">${toBn(n)}</button>`).join('');
+  function applyFont(id) {
+    const f = FONTS.find(x => x[0] === id) || FONTS[0];
+    document.documentElement.style.setProperty('--font', `"${f[1]}","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif`);
+    $('#fontName').textContent = f[1]; $('#fontName').style.fontFamily = `"${f[1]}",sans-serif`;
+    $$('#fontList [data-font]').forEach(b => b.setAttribute('aria-selected', b.dataset.font === f[0]));
+    try { localStorage.setItem('hisab-font', f[0]); } catch (e) {}
+  }
+  function applySize(n) {
+    n = Math.max(SIZE_MIN, Math.min(SIZE_MAX, Math.round(n) || 16)); curSize = n;
+    document.documentElement.style.setProperty('--fs', n / 16);
+    $('#sizeInput').value = toBn(n);
+    $$('#sizeList [data-size]').forEach(b => b.setAttribute('aria-selected', +b.dataset.size === n));
+    $('.sz-btn[data-step="-1"]').disabled = n <= SIZE_MIN; $('.sz-btn[data-step="1"]').disabled = n >= SIZE_MAX;
+    try { localStorage.setItem('hisab-size', n); } catch (e) {}
+  }
+  const ddClose = () => { $('#fontList').hidden = true; $('#sizeList').hidden = true; $('#fontBtn').setAttribute('aria-expanded', 'false'); };
+  $('#fontBtn').onclick = e => { e.stopPropagation(); const open = $('#fontList').hidden; ddClose(); $('#fontList').hidden = !open; $('#fontBtn').setAttribute('aria-expanded', open); };
+  $('#fontList').onclick = e => { const b = e.target.closest('[data-font]'); if (b) { applyFont(b.dataset.font); ddClose(); $('#fontBtn').focus(); } };
+  $('#sizeInput').onclick = e => { e.stopPropagation(); ddClose(); $('#sizeList').hidden = false; $('#sizeInput').select(); };
+  $('#sizeInput').onkeydown = e => { if (e.key === 'Enter') { applySize(parseAmt($('#sizeInput').value)); ddClose(); $('#sizeInput').blur(); } };
+  $('#sizeInput').onchange = () => applySize(parseAmt($('#sizeInput').value));
+  $('#sizeList').onclick = e => { const b = e.target.closest('[data-size]'); if (b) { applySize(+b.dataset.size); ddClose(); } };
+  $$('.sz-btn').forEach(b => b.onclick = () => applySize(curSize + Number(b.dataset.step)));
+  document.addEventListener('click', e => { if (!e.target.closest('.dd')) ddClose(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') ddClose(); });
+  { let f = 'anek', z = '16'; try { f = localStorage.getItem('hisab-font') || 'anek'; z = localStorage.getItem('hisab-size') || '16'; } catch (e) {}
+    applyFont(f); applySize({ s: 14, m: 16, l: 18, xl: 20 }[z] || Number(z) || 16); }
+  { let a = 'red'; try { a = localStorage.getItem('hisab-accent') || 'red'; } catch (e) {} if (a === 'custom' && !$('#accSel .custom.has')) a = 'red'; applyAccent(a); }
+  $('#themeSel').onclick = e => { const b = e.target.closest('[data-th]'); if (b) applyTheme(b.dataset.th); };
+  { let t = 'system'; try { t = localStorage.getItem('hisab-theme') || 'system'; } catch (e) {} applyTheme(t); }
+
+  // ---------- transactions (sample) ----------
+  const TX = [
+    { k: 'out', t: 'বাজার', d: 'বাজার · ক্যাশ', when: 'আজ, রাত ১০:২৯', day: 'আজ', a: -1850 },
+    { k: 'tr', t: 'বিকাশ থেকে ক্যাশে', d: 'টাকা সরানো · চার্জ ১৮ ৳ ব্যয়', when: 'আজ, বিকাল ৫:১০', day: 'আজ', a: 1000 },
+    { k: 'lend', t: 'সুমি আপাকে ধার', d: 'ধার দিলাম · ক্যাশ', when: 'আজ, দুপুর ১২:৪০', day: 'আজ', a: -2000 },
+    { k: 'in', t: 'বেতন', d: 'আয় · ব্যাংক · সঞ্চয়ী হিসাব', when: 'গতকাল, সকাল ৯:০৫', day: 'গতকাল', a: 45000 },
+    { k: 'out', t: 'রিকশা ভাড়া', d: 'যাতায়াত · নগদ (এখন বন্ধ)', when: 'গতকাল, সকাল ৮:৩০', day: 'গতকাল', a: -120 },
+    { k: 'in', t: 'রফিক ভাই ফেরত দিলেন', d: 'ধার ফেরত · বিকাশ', when: '২০ ডিসেম্বর, সকাল ১১:০২', day: '২০ ডিসেম্বর', a: 2000 }
+  ];
+  const icon = k => ({ in: 'down', out: 'up', tr: 'swap', lend: 'hand' })[k];
+  const row = (x, i) => `<div class="li" data-i="${i}" tabindex="0" role="button"><div class="ic ${x.k}"><svg class="i"><use href="#i-${icon(x.k)}"/></svg></div>
+    <div class="tx"><b>${x.t}</b><small>${x.d}</small></div>
+    <div class="amt num ${x.a > 0 && x.k === 'in' ? 'pos' : x.k === 'out' ? 'neg' : ''}">${x.k === 'tr' ? '' : x.a > 0 ? '+' : ''}${tk(x.a)}<small>${x.when}</small></div></div>`;
+  $('#homeRecent').innerHTML = TX.slice(0, 4).map(row).join('');
+  let txF = 'all', txOpen = -1;
+  function renderTx() {
+    const q = $('#txSearch').value.trim();
+    let html = '', lastDay = '';
+    TX.forEach((x, i) => {
+      if (txF !== 'all' && x.k !== txF) return;
+      if (q && !(x.t + x.d + toBn(Math.abs(x.a))).includes(q) && !String(Math.abs(x.a)).includes(fromBn(q))) return;
+      if (x.day !== lastDay) { html += `<div class="day">${x.day}</div>`; lastDay = x.day; }
+      html += row(x, i);
+      if (i === txOpen) html += `<div class="tx-actions"><button class="btn ghost">বদলান</button><button class="btn del">মুছুন</button></div>`;
+    });
+    $('#txList').innerHTML = html || '<p class="muted">কিছু পাওয়া যায়নি।</p>';
+  }
+  $('#txSearch').oninput = renderTx;
+  $('#txFilter').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; txF = c.dataset.f; $$('#txFilter .chip').forEach(x => x.setAttribute('aria-pressed', x === c)); renderTx(); };
+  $('#txList').onclick = e => { const r = e.target.closest('.li'); if (r) { txOpen = txOpen === +r.dataset.i ? -1 : +r.dataset.i; renderTx(); } if (e.target.closest('.del')) toast('মুছে ফেলা হলো (নমুনা)। ব্যালেন্স আবার হিসাব হবে।'); };
+
+  // ---------- add ----------
+  const TYPES = [['exp', 'ব্যয়'], ['inc', 'আয়'], ['tr', 'টাকা সরানো'], ['lend', 'ধার দিলাম'], ['borrow', 'ধার নিলাম'], ['sale', 'বিক্রি', 1], ['buy', 'কেনা', 1]];
+  const CATS = { exp: ['বাজার', 'যাতায়াত', 'বাইরে খাওয়া', 'বিল', 'বাসা ভাড়া', 'অন্যান্য'], inc: ['বেতন', 'ব্যবসা', 'উপহার', 'অন্যান্য'] };
+  const mediaList = () => [{ id: 'cash', name: 'ক্যাশ', w: ['ঘরের ক্যাশ'] }]
+    .concat(S.svc.filter(s => s.on).map(s => ({ id: s.id, name: s.name, w: s.id === 'bank' ? ['সঞ্চয়ী হিসাব'] : ['ব্যক্তিগত'].concat(S.feat.agent ? s.sims.map(x => x.name) : []) })));
+  function chips(el, items, cur, attr) { el.innerHTML = items.map(([v, l, ic]) => `<button class="chip${ic ? ' has-mi' : ''}" data-${attr}="${v}" aria-pressed="${v == cur}">${ic || ''}${l}</button>`).join(''); }
+  function renderAdd() {
+    const a = S.add, types = TYPES.filter(t => !t[2] || S.feat.shop);
+    if (!types.find(t => t[0] === a.type)) a.type = 'exp';
+    chips($('#addTypes'), types.map(t => [t[0], t[1]]), a.type, 't');
+    const ml = mediaList(); if (!ml.find(m => m.id === a.med)) { a.med = 'cash'; a.wal = 0; }
+    chips($('#addMedia'), ml.map(m => [m.id, m.name, mi(m.id)]), a.med, 'm');
+    const m = ml.find(x => x.id === a.med);
+    $('#walLbl').textContent = m.id === 'cash' || m.id === 'bank' ? 'ওয়ালেট' : 'ওয়ালেট বা সিম';
+    chips($('#addWallets'), m.w.map((w, i) => [i, w]), a.wal, 'w');
+    const tr = a.type === 'tr';
+    $('#toBox').hidden = !tr;
+    if (tr) chips($('#addTo'), ml.filter(x => x.id !== a.med).map(x => [x.id, x.name, mi(x.id)]), a.to, 'to');
+    $('#catBox').hidden = !CATS[a.type];
+    if (CATS[a.type]) chips($('#addCats'), CATS[a.type].map(c => [c, c]), CATS[a.type][0], 'c');
+    const person = ['lend', 'borrow', 'sale', 'buy'].includes(a.type);
+    $('#personBox').hidden = !person;
+    $('#pNameLbl').textContent = { lend: 'কাকে দিলেন', borrow: 'কার কাছ থেকে নিলেন', sale: 'কাস্টমার (বাকি থাকলে লাগবে)', buy: 'সাপ্লায়ার (বাকি থাকলে লাগবে)' }[a.type] || '';
+    $('#dueBox').hidden = !['lend', 'borrow'].includes(a.type);
+    $('#saleBox').hidden = !['sale', 'buy'].includes(a.type);
+    $('#saleBox label').textContent = a.type === 'buy' ? 'নগদ দিলাম' : 'নগদ পেলাম';
+    calcSale();
+  }
+  function calcSale() {
+    const t = parseAmt($('#addAmt').value) || 0, p = parseAmt($('#salePaid').value) || 0, due = Math.max(0, t - p);
+    $('#saleDue').textContent = tk(due);
+    if (['sale', 'buy'].includes(S.add.type)) {
+      $('#dueBox').hidden = !(due > 0);
+      $('#dueBox label').textContent = S.add.type === 'sale' ? 'বাকি কবে দেবে' : 'বাকি কবে দেবো';
+    } else $('#dueBox label').textContent = 'পরিশোধের তারিখ';
+  }
+  $('#addAmt').oninput = calcSale; $('#salePaid').oninput = calcSale;
+  $('#s-add').addEventListener('click', e => {
+    const c = e.target.closest('.chip'); if (!c) return;
+    const d = c.dataset;
+    if (d.t) S.add.type = d.t; else if (d.m) { S.add.med = d.m; S.add.wal = 0; } else if (d.w !== undefined) S.add.wal = +d.w; else if (d.to) S.add.to = d.to;
+    else if (d.c) { [...c.parentElement.children].forEach(x => x.setAttribute('aria-pressed', x === c)); return; }
+    renderAdd();
+  });
+  $('#addSave').onclick = () => {
+    const v = parseAmt($('#addAmt').value);
+    if (!(v > 0)) { toast('টাকার অঙ্ক লিখুন'); $('#addAmt').focus(); return; }
+    toast(tk(v) + ' সেভ হলো (নমুনা)'); $('#addAmt').value = ''; $('#salePaid').value = ''; calcSale();
+  };
+  $$('[data-quick]').forEach(b => b.onclick = () => { S.add.type = b.dataset.quick; renderAdd(); go('add'); });
+
+  // ---------- dhar partial payment ----------
+  $('#payBtn').onclick = () => {
+    const v = parseAmt($('#payAmt').value), m = $('#payMsg');
+    if (!(v > 0)) { m.className = 'small neg'; m.textContent = 'কত টাকা ফেরত পেলেন লিখুন।'; return; }
+    if (v > 3000) { m.className = 'small neg'; m.textContent = 'বাকি ৩,০০০ ৳। এর বেশি শোধ লেখা যাবে না।'; return; }
+    m.className = 'small pos'; m.textContent = `${tk(v)} শোধ লেখা হলো। বাকি থাকল ${tk(3000 - v)}।` + (v === 3000 ? ' পুরো শোধ, রিমাইন্ডার বাতিল।' : '');
+  };
+
+  // ---------- agent ----------
+  const agAmt = $('#agAmt');
+  function renderAgent() {
+    const A = S.ag, ops = agentOps();
+    if (!ops.find(o => o.id === A.op)) A.op = ops[0] ? ops[0].id : null;
+    $$('#agMode button').forEach(b => { const on = b.dataset.m === A.mode; b.setAttribute('aria-pressed', on); b.className = on ? 'on-' + b.dataset.m : ''; });
+    $('#agOps').innerHTML = ops.map(o => `<button class="op" data-op="${o.id}" aria-pressed="${o.id === A.op}">${mi(o.id)}${o.name}</button>`).join('');
+    const o = A.op && svc(A.op);
+    // SIM toggle only when the operator has more than one SIM; otherwise a plain label in the same space, so nothing below jumps
+    $('#agSims').innerHTML = !o ? '' : o.sims.length > 1
+      ? o.sims.map(s => `<button class="chip" data-sim="${s.id}" aria-pressed="${s.id === simOf().id}">${s.name}</button>`).join('')
+      : `<span class="sim-one">${o.sims[0].name} · একটাই সিম</span>`;
+    const sim = o && simOf();
+    $('#agBal').innerHTML = `<div class="wal ${A.cash < 0 ? 'low' : ''}"><span>দোকানের ক্যাশ</span><strong>${tk(A.cash)}</strong></div>
+      <div class="wal ${sim && sim.bal < 0 ? 'low' : ''}"><span>${o ? o.name + ' · ' + sim.name : 'সিম'}</span><strong>${sim ? tk(sim.bal) : '—'}</strong></div>`;
+    $('#agSave').className = 'btn';
+    $('#agSave').style.background = A.mode === 'in' ? 'var(--in-fill)' : 'var(--out-fill)';
+    layoutAgent(); renderRecent(); if (A.panel) renderPanel();
+  }
+  function layoutAgent() {
+    const L = S.ag.layout, set = (id, n) => { $(id).style.order = n; };
+    // base order: ops 2, sims 3, balances 4, cash in/out toggle + amount box 6, msg 7
+    $$('#agent > [data-o]').forEach(el => el.style.order = el.dataset.o);
+    const dock = $('#agDock');
+    dock.classList.toggle('top', L === 'above'); dock.classList.toggle('bottom', L !== 'above');
+    set('#agDock', L === 'above' ? 0 : 9);
+    set('#agRecent', L === 'above' ? 5 : 8);
+    $('#agRecent').hidden = L === 'off';
+    // panel opens next to the buttons
+    const row = dock.querySelector('.dock-row');
+    if (L === 'above') dock.prepend(row); else dock.append(row);
+  }
+  function renderRecent() {
+    const L = S.ag.layout; if (L === 'off') return;
+    let items = S.ag.log.slice(0, L === 'above' ? 3 : 5);   // log is newest-first
+    if (L === 'above') items = items.reverse();               // above: newest at the bottom, next to the amount box
+    $('#agRecent').innerHTML = `<div class="sec-h"><h3>শেষ লেনদেন</h3><span class="small muted">${L === 'above' ? 'নতুনটা নিচে' : 'নতুনটা উপরে'}</span></div>` +
+      (items.length ? '<div class="list">' + items.map(x => `<div class="li"><div class="ic ${x.mode === 'in' ? 'in' : 'tr'}"><svg class="i"><use href="#i-${x.mode === 'in' ? 'down' : 'up'}"/></svg></div>
+        <div class="tx"><b>${x.mode === 'in' ? 'ক্যাশ ইন' : 'ক্যাশ আউট'} · ${x.opName}</b><small>${x.simName} · ${x.when}${x.com ? ' · কমিশন ' + tk(x.com) : ''}</small></div>
+        <div class="amt num ${x.mode === 'in' ? 'pos' : 'blue'}">${tk(x.amt)}</div></div>`).join('') + '</div>'
+        : '<p class="muted small" style="margin:0">এখনো কোনো লেনদেন নেই। টাকা লিখে সেভ চাপুন।</p>');
+  }
+  function nowStr() { const d = new Date(), h = d.getHours(), m = d.getMinutes(); const p = h < 5 ? 'রাত' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকাল' : h < 20 ? 'সন্ধ্যা' : 'রাত'; return `আজ, ${p} ${toBn(((h + 11) % 12) + 1)}:${toBn(String(m).padStart(2, '0'))}`; }
+  // success messages (green/blue) close by themselves after 5 seconds; red ones stay until the next action
+  let msgTimer;
+  function hideMsg() {
+    const m = $('#agMsg .msg'); if (!m) return;
+    m.classList.add('leaving'); setTimeout(() => { if (m.isConnected) m.remove(); }, 250);
+  }
+  function showMsg(kind, text, undo) {
+    clearTimeout(msgTimer);
+    if (kind !== 'err') msgTimer = setTimeout(hideMsg, 5000);
+    $('#agMsg').innerHTML = `<div class="msg ${kind}${kind !== 'err' ? ' auto' : ''}"><svg class="i"><use href="#i-${kind === 'err' ? 'alert' : 'check'}"/></svg><div class="tx">${text}</div>${undo ? '<button id="agUndo">ফেরত নিন</button>' : ''}</div>`;
+  }
+  function agSave() {
+    const A = S.ag, v = parseAmt(agAmt.value);
+    if (!A.op) { showMsg('err', 'কোনো অপারেটর চালু নেই। সেটিংসে চালু করুন।'); return; }
+    if (!(v > 0)) { showMsg('err', 'টাকার অঙ্ক লিখুন'); agAmt.focus(); return; }
+    const o = svc(A.op), sim = simOf(), sign = A.mode === 'in' ? 1 : -1;
+    // one atomic change: shop cash and SIM move together
+    A.cash += sign * v; sim.bal -= sign * v;
+    const rate = Number((S.rates[o.id] || {})[A.mode]) || 0;
+    const com = Math.round(v * rate / 1000);             // commission frozen on the entry
+    if (com) A.pending[o.id] = (A.pending[o.id] || 0) + com;
+    const e = { mode: A.mode, amt: v, op: o.id, opName: o.name, sim: sim.id, simName: sim.name, com, when: nowStr() };
+    A.log.unshift(e); A.last = e;
+    agAmt.value = ''; agAmt.focus();
+    const label = (A.mode === 'in' ? 'ক্যাশ ইন ' : 'ক্যাশ আউট ') + tk(v) + ' সেভ হলো · ' + o.name + ' ' + sim.name;
+    if (A.cash < 0 || sim.bal < 0) showMsg('err', label + '। সতর্ক: ' + (sim.bal < 0 ? 'সিমের ব্যালেন্স ' + tk(sim.bal) : 'দোকানের ক্যাশ ' + tk(A.cash)) + ', শূন্যের নিচে।', true);
+    else showMsg(A.mode, label, true);
+    renderAgent();
+  }
+  function agUndo() {
+    const A = S.ag, e = A.last; if (!e) return;
+    const o = svc(e.op), sim = o.sims.find(s => s.id === e.sim), sign = e.mode === 'in' ? 1 : -1;
+    A.cash -= sign * e.amt; sim.bal += sign * e.amt;
+    if (e.com) A.pending[o.id] -= e.com;
+    A.log.splice(A.log.indexOf(e), 1); A.last = null;
+    agAmt.value = toBn(e.amt); agAmt.focus();
+    clearTimeout(msgTimer); $('#agMsg').innerHTML = ''; renderAgent();
+  }
+  $('#agSave').onclick = agSave;
+  agAmt.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); agSave(); } });
+  $('#agent').addEventListener('click', e => {
+    const t = e.target;
+    const m = t.closest('[data-m]'); if (m) { S.ag.mode = m.dataset.m; renderAgent(); agAmt.focus(); return; }
+    const op = t.closest('[data-op]'); if (op) { S.ag.op = op.dataset.op; renderAgent(); agAmt.focus(); return; }
+    const sm = t.closest('[data-sim]'); if (sm) { S.ag.lastSim[S.ag.op] = sm.dataset.sim; renderAgent(); agAmt.focus(); return; }
+    if (t.closest('#agUndo')) { agUndo(); return; }
+    if (t.closest('#btnCom')) { togglePanel('com'); return; }
+    if (t.closest('#btnDay')) { togglePanel('day'); return; }
+    const rc = t.closest('[data-recv]'); if (rc) { receiveCom(rc.dataset.recv); return; }
+    if (t.closest('#daySave')) { $('#dayOut').innerHTML = '<span class="pos">আজকের হিসাব জমা রাখা হলো।</span>'; }
+  });
+  function togglePanel(p) { S.ag.panel = S.ag.panel === p ? null : p; renderPanel(); }
+  function renderPanel() {
+    const p = S.ag.panel;
+    $('#btnCom').setAttribute('aria-expanded', p === 'com'); $('#btnDay').setAttribute('aria-expanded', p === 'day');
+    $('#pnlCom').hidden = p !== 'com'; $('#pnlDay').hidden = p !== 'day';
+    if (p === 'com') {
+      const ops = S.svc.filter(s => s.sims.length), total = ops.reduce((a, o) => a + (S.ag.pending[o.id] || 0), 0);
+      $('#pnlCom').innerHTML = `<div class="sec-h"><h3>পাওনা কমিশন</h3><b class="num">${tk(total)}</b></div>
+        <p class="hint" style="margin:0 0 6px">লেনদেনের দিনই আয় হিসেবে ধরা হয়েছে। নিট অবস্থায় ধরা হয় না। "সিমে পেয়েছি" চাপলে সিমের ব্যালেন্স বাড়বে, আয় আবার গোনা হবে না।</p>
+        <div class="list">${ops.map(o => `<div class="li"><div class="tx"><b>${o.name}</b><small>${(S.rates[o.id] || {}).in || (S.rates[o.id] || {}).out ? 'রেট বসানো আছে' : 'রেট বসানো হয়নি · সেটিংসে দিন'}</small></div>
+          <div class="amt num">${tk(S.ag.pending[o.id] || 0)}</div>
+          <button class="btn ghost" style="min-height:44px;padding:0 12px" data-recv="${o.id}" ${(S.ag.pending[o.id] || 0) > 0 ? '' : 'disabled'}>সিমে পেয়েছি</button></div>`).join('')}</div>`;
+    }
+    if (p === 'day') {
+      const sims = S.svc.filter(s => s.on && s.sims.length).flatMap(o => o.sims.map(s => ({ o, s })));
+      $('#pnlDay').innerHTML = `<div class="sec-h"><h3>দিন শেষের হিসাব</h3><span class="small muted">গোনা টাকা লিখুন</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+        ${[{ key: 'cash', name: 'দোকানের ক্যাশ', bal: S.ag.cash }].concat(sims.map(({ o, s }) => ({ key: s.id, name: o.name + ' · ' + s.name, bal: s.bal })))
+          .map(r => `<div class="day-row"><label for="d-${r.key}">${r.name}<small class="num">অ্যাপে ${tk(r.bal)}</small></label><input class="input num" id="d-${r.key}" data-bal="${r.bal}" inputmode="decimal" placeholder="আসল কত"><div class="diff small" id="dd-${r.key}"></div></div>`).join('')}
+        <button class="btn" id="daySave">আজকের হিসাব জমা রাখুন</button><div id="dayOut" class="small"></div></div>`;
+      $$('#pnlDay input').forEach(inp => inp.oninput = () => {
+        const v = parseAmt(inp.value), out = $('#dd-' + inp.id.slice(2));
+        if (inp.value === '' || isNaN(v)) { out.textContent = ''; return; }
+        const d = v - Number(inp.dataset.bal);
+        out.innerHTML = d === 0 ? '<span class="pos">মিলেছে</span>' : d < 0 ? `<span class="neg">${tk(-d)} কম</span>` : `<span class="blue">${tk(d)} বেশি</span>`;
+      });
+    }
+  }
+  function receiveCom(id) {
+    const o = svc(id), amt = S.ag.pending[id] || 0; if (!amt) return;
+    const sim = o.sims.find(s => s.id === S.ag.lastSim[id]) || o.sims[0];
+    sim.bal += amt; S.ag.pending[id] = 0;
+    showMsg('in', `${tk(amt)} কমিশন ${o.name} ${sim.name}-এ যোগ হলো। মাসের আয় বদলায়নি।`, false);
+    renderAgent();
+  }
+
+  // ---------- shop: customer dues ----------
+  const paid = d => d.pays.reduce((a, p) => a + p.a, 0);
+  function renderDues() {
+    const open = S.dues.filter(d => d.total - paid(d) > 0);
+    $('#custTotal').textContent = tk(open.reduce((a, d) => a + d.total - paid(d), 0)) + ' পাবো';
+    const meds = mediaList();
+    $('#dueList').innerHTML = S.dues.map(d => {
+      const left = d.total - paid(d);
+      return `<div class="due-card"><div class="due-top"><div class="avatar" style="width:40px;height:40px">${initial(d.name)}</div>
+        <div class="tx"><b>${d.name}</b><small>${left > 0 ? 'দেবে বলেছে: ' + d.when : 'পুরো শোধ'}</small></div>
+        <div class="amt num ${left > 0 ? 'pos' : 'muted'}">${tk(left)}<small class="muted">বাকি</small></div></div>
+        <div class="steps num"><div><span>মোট বিক্রি</span><b>${tk(d.total)}</b></div>
+          ${d.pays.map(p => `<div>${mi(p.m)}<span>${p.d}</span><b class="pos">−${tk(p.a)}</b></div>`).join('')}</div>
+        ${left > 0 ? (S.dOpen === d.id
+          ? `<div class="collect"><input class="input num" id="col-${d.id}" inputmode="decimal" placeholder="সর্বোচ্চ ${tk(left)}" aria-label="কত জমা দিল">
+             <select class="input" id="colm-${d.id}" aria-label="মাধ্যম">${meds.map(m => `<option value="${m.id}">${m.name}</option>`).join('')}</select>
+             <button class="btn" data-colsave="${d.id}">জমা লিখুন</button></div><div class="small" id="colmsg-${d.id}"></div>`
+          : `<button class="btn ghost" data-colopen="${d.id}" style="align-self:flex-start;min-height:44px">জমা নিন</button>`) : ''}</div>`;
+    }).join('');
+  }
+  $('#dueList').addEventListener('click', e => {
+    const o = e.target.closest('[data-colopen]'); if (o) { S.dOpen = o.dataset.colopen; renderDues(); setTimeout(() => $('#col-' + S.dOpen).focus(), 20); return; }
+    const sv = e.target.closest('[data-colsave]'); if (!sv) return;
+    const d = S.dues.find(x => x.id === sv.dataset.colsave), left = d.total - paid(d), v = parseAmt($('#col-' + d.id).value), msg = $('#colmsg-' + d.id);
+    if (!(v > 0)) { msg.className = 'small neg'; msg.textContent = 'কত টাকা জমা দিল লিখুন।'; return; }
+    if (v > left) { msg.className = 'small neg'; msg.textContent = `বাকি ${tk(left)}। এর বেশি জমা লেখা যাবে না।`; return; }
+    d.pays.push({ a: v, m: $('#colm-' + d.id).value, d: nowStr() }); S.dOpen = null; renderDues();
+    toast(v === left ? 'পুরো শোধ হলো' : `${tk(v)} জমা হলো, বাকি ${tk(left - v)}`);
+  });
+
+  // ---------- recharge (flexiload) ----------
+  const rop = () => S.rops.find(o => o.id === S.r.op);
+  let rTimer;
+  function renderRecharge() {
+    const ops = S.rops.filter(o => o.on);
+    if (!ops.find(o => o.id === S.r.op)) S.r.op = ops[0] ? ops[0].id : null;
+    $('#rOps').style.gridTemplateColumns = `repeat(${Math.max(ops.length, 1)},minmax(0,1fr))`;
+    $('#rOps').innerHTML = ops.map(o => `<button class="op" data-rop="${o.id}" aria-pressed="${o.id === S.r.op}">${rmi(o)}${o.name}</button>`).join('');
+    const o = rop();
+    $('#rBal').innerHTML = `<div class="wal ${S.ag.cash < 0 ? 'low' : ''}"><span>দোকানের ক্যাশ</span><strong>${tk(S.ag.cash)}</strong></div>
+      <div class="wal ${o && o.bal < 0 ? 'low' : ''}"><span>${o ? o.name + ' রিচার্জ ব্যালেন্স' : 'অপারেটর চালু নেই'}</span><strong>${o ? tk(o.bal) : '—'}</strong></div>`;
+    $$('#rMode button').forEach(b => { const on = b.dataset.rm === S.r.mode; b.setAttribute('aria-pressed', on); b.className = on ? (b.dataset.rm === 'sell' ? 'on-in' : 'on-out') : ''; });
+    $('#rSave').style.background = S.r.mode === 'sell' ? 'var(--in-fill)' : 'var(--out-fill)';
+    $('#rPhone').hidden = S.r.mode !== 'sell';
+    const today = S.r.log.filter(x => x.mode === 'sell').reduce((a, x) => a + x.amt, 0);
+    $('#rRecent').innerHTML = `<div class="sec-h"><h3>আজকের রিচার্জ</h3><b class="num">${tk(today)}</b></div>` + (S.r.log.length
+      ? '<div class="list">' + S.r.log.slice(0, 5).map(x => `<div class="li">${rmi(x.o)}<div class="tx"><b>${x.mode === 'sell' ? 'রিচার্জ দিলাম' : 'ব্যালেন্স কিনলাম'} · ${x.o.name}</b><small>${x.phone ? toBn(x.phone) + ' · ' : ''}${x.when}</small></div><div class="amt num ${x.mode === 'sell' ? 'pos' : 'blue'}">${tk(x.amt)}</div></div>`).join('') + '</div>'
+      : '<p class="muted small" style="margin:0">আজ এখনো কোনো রিচার্জ নেই।</p>');
+  }
+  function rShowMsg(kind, text, undo) {
+    clearTimeout(rTimer); if (kind !== 'err') rTimer = setTimeout(() => { const m = $('#rMsg .msg'); if (m) { m.classList.add('leaving'); setTimeout(() => m.remove(), 250); } }, 5000);
+    $('#rMsg').innerHTML = `<div class="msg ${kind}${kind !== 'err' ? ' auto' : ''}"><svg class="i"><use href="#i-${kind === 'err' ? 'alert' : 'check'}"/></svg><div class="tx">${text}</div>${undo ? '<button id="rUndo">ফেরত নিন</button>' : ''}</div>`;
+  }
+  function rSave() {
+    const o = rop(), v = parseAmt($('#rAmt').value);
+    if (!o) { rShowMsg('err', 'কোনো অপারেটর চালু নেই। সেটিংসে চালু করুন।'); return; }
+    if (!(v > 0)) { rShowMsg('err', 'টাকার অঙ্ক লিখুন'); $('#rAmt').focus(); return; }
+    const sign = S.r.mode === 'sell' ? 1 : -1;       // sell: customer pays cash, operator balance goes down
+    S.ag.cash += sign * v; o.bal -= sign * v;
+    const e = { mode: S.r.mode, amt: v, o, phone: fromBn($('#rPhone').value), when: nowStr() };
+    S.r.log.unshift(e); S.r.last = e;
+    $('#rAmt').value = ''; $('#rPhone').value = ''; $('#rAmt').focus();
+    const label = (S.r.mode === 'sell' ? 'রিচার্জ ' : 'ব্যালেন্স কেনা ') + tk(v) + ' সেভ হলো · ' + o.name;
+    if (o.bal < 0 || S.ag.cash < 0) rShowMsg('err', label + '। সতর্ক: ' + (o.bal < 0 ? o.name + ' ব্যালেন্স ' + tk(o.bal) : 'দোকানের ক্যাশ ' + tk(S.ag.cash)) + ', শূন্যের নিচে।', true);
+    else rShowMsg(S.r.mode === 'sell' ? 'in' : 'out', label, true);
+    renderRecharge(); renderAgent();
+  }
+  function rUndo() {
+    const e = S.r.last; if (!e) return;
+    const sign = e.mode === 'sell' ? 1 : -1;
+    S.ag.cash -= sign * e.amt; e.o.bal += sign * e.amt;
+    S.r.log.splice(S.r.log.indexOf(e), 1); S.r.last = null;
+    $('#rAmt').value = toBn(e.amt); $('#rAmt').focus();
+    clearTimeout(rTimer); $('#rMsg').innerHTML = ''; renderRecharge(); renderAgent();
+  }
+  $('#rSave').onclick = rSave;
+  $('#rAmt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); rSave(); } });
+  $('#pFlexi').addEventListener('click', e => {
+    const b = e.target.closest('[data-rop]'); if (b) { S.r.op = b.dataset.rop; renderRecharge(); $('#rAmt').focus(); return; }
+    const m = e.target.closest('[data-rm]'); if (m) { S.r.mode = m.dataset.rm; renderRecharge(); $('#rAmt').focus(); return; }
+    if (e.target.closest('#rUndo')) rUndo();
+  });
+  $$('.tabs [role=tab]').forEach(t => t.onclick = () => {
+    $$('.tabs [role=tab]').forEach(x => x.setAttribute('aria-selected', x === t));
+    $('#pFlexi').hidden = t.id !== 'tabFlexi'; $('#pCard').hidden = t.id !== 'tabCard';
+  });
+
+  // ---------- minute cards: sold like a cart, bought from the home dashboard ----------
+  const cCount = (id, t, todayOnly) => S.cev.filter(e => e.c === id && e.t === t && (!todayOnly || !e.old)).reduce((a, e) => a + e.q, 0);
+  const cLeft = id => cCount(id, 'buy') - cCount(id, 'sell');
+  const ctOn = () => S.ctypes.filter(c => c.on !== false);
+  const KIND = { min: 'মিনিট', mb: 'এমবি' };
+  const ctName = c => `${S.rops.find(o => o.id === c.op).name} ${KIND[c.kind]} ${tk(c.face)}${c.pack ? ' (' + c.pack + ')' : ''}`;
+  let cKind = 'all', cOp = 'all';   // operator + kind filter on the card page
+  const timers = {};
+  // shared message: green/blue close after 5 seconds, red stays
+  function flash(id, kind, text, undoId) {
+    const box = $('#' + id); clearTimeout(timers[id]);
+    if (kind !== 'err') timers[id] = setTimeout(() => { const m = box.querySelector('.msg'); if (m) { m.classList.add('leaving'); setTimeout(() => m.remove(), 250); } }, 5000);
+    box.innerHTML = `<div class="msg ${kind}${kind !== 'err' ? ' auto' : ''}"><svg class="i"><use href="#i-${kind === 'err' ? 'alert' : 'check'}"/></svg><div class="tx">${text}</div>${undoId ? `<button id="${undoId}">ফেরত নিন</button>` : ''}</div>`;
+  }
+  const unflash = id => { clearTimeout(timers[id]); $('#' + id).innerHTML = ''; };
+  const avgCost = id => { const b = S.cev.filter(e => e.c === id && e.t === 'buy'); const q = b.reduce((a, e) => a + e.q, 0); return q ? b.reduce((a, e) => a + e.q * e.p, 0) / q : 0; };
+
+  function renderCards() {
+    const list = ctOn();
+    Object.keys(S.cart).forEach(id => { if (!list.find(c => c.id === id) || S.cart[id] > cLeft(id)) delete S.cart[id]; });
+    const total = list.reduce((a, c) => a + cLeft(c.id), 0);
+    const soldToday = S.ctypes.reduce((a, c) => a + cCount(c.id, 'sell', true), 0);
+    const profit = Math.round(S.cev.filter(e => e.t === 'sell' && !e.old).reduce((a, e) => a + e.q * (e.p - avgCost(e.c)), 0));
+    $('#cSum').innerHTML = `<div><span>কার্ড আছে</span><strong>${toBn(total)}টা</strong></div><div><span>আজ বিক্রি</span><strong>${toBn(soldToday)}টা</strong></div><div><span>আজ লাভ</span><strong class="pos">${tk(profit)}</strong></div>`;
+    // operator row: "all" plus every operator that has at least one active card type
+    const ops = S.rops.filter(o => list.some(c => c.op === o.id));
+    if (cOp !== 'all' && !ops.find(o => o.id === cOp)) cOp = 'all';
+    $('#cOps').style.gridTemplateColumns = `repeat(${ops.length + 1},minmax(0,1fr))`;
+    $('#cOps').innerHTML = `<button class="op" data-cop="all" aria-pressed="${cOp === 'all'}"><span class="mi mi-tel"><svg><use href="#i-card"/></svg></span>সব</button>` +
+      ops.map(o => `<button class="op" data-cop="${o.id}" aria-pressed="${o.id === cOp}">${rmi(o)}${o.name}</button>`).join('');
+    const shown = list.filter(c => (cKind === 'all' || c.kind === cKind) && (cOp === 'all' || c.op === cOp));
+    $('#cList').innerHTML = shown.length ? shown.map(c => {
+      const left = cLeft(c.id), q = S.cart[c.id] || 0, o = S.rops.find(x => x.id === c.op);
+      return `<div class="ctype2">${rmi(o)}<div class="tx"><b>${ctName(c)}</b>
+        <small class="num${left < 5 ? ' low' : ''}">${left ? toBn(left) + 'টা আছে' : 'শেষ, হোম থেকে কিনুন'}${left && left < 5 ? ' · কম আছে' : ''}</small></div>
+        <div class="stepper num${q ? ' on' : ''}"><button data-cstep="-1" data-id="${c.id}" ${q ? '' : 'disabled'} aria-label="${ctName(c)} এক কম">−</button><span>${toBn(q)}</span><button data-cstep="1" data-id="${c.id}" ${q < left ? '' : 'disabled'} aria-label="${ctName(c)} এক বেশি">+</button></div></div>`;
+    }).join('') : '<p class="muted small" style="margin:0">এই ধরনের কোনো কার্ড চালু নেই। সেটিংসে যোগ করুন।</p>';
+    const items = Object.entries(S.cart).filter(([, q]) => q > 0);
+    const n = items.reduce((a, [, q]) => a + q, 0), sum = items.reduce((a, [id, q]) => a + q * S.ctypes.find(c => c.id === id).face, 0);
+    $('#cCart').innerHTML = n ? `<div class="cartbar num"><div class="tx"><b>${tk(sum)}</b><span>${toBn(n)}টা কার্ড · ${items.map(([id, q]) => ctName(S.ctypes.find(c => c.id === id)) + ' ×' + toBn(q)).join(', ')}</span></div>
+      <button class="clear" data-cclear>খালি</button><button class="btn" data-ccheckout style="background:var(--in-fill)">বিক্রি করুন</button></div>` : '';
+  }
+  $('#pCard').addEventListener('click', e => {
+    const co = e.target.closest('[data-cop]'); if (co) { cOp = co.dataset.cop; renderCards(); return; }
+    const k = e.target.closest('[data-k]'); if (k) { cKind = k.dataset.k; $$('#cKind .chip').forEach(x => x.setAttribute('aria-pressed', x === k)); renderCards(); return; }
+    const st = e.target.closest('[data-cstep]');
+    if (st) { const id = st.dataset.id, q = (S.cart[id] || 0) + Number(st.dataset.cstep); S.cart[id] = Math.max(0, Math.min(q, cLeft(id))); renderCards(); return; }
+    if (e.target.closest('[data-cclear]')) { S.cart = {}; renderCards(); return; }
+    if (e.target.closest('[data-ccheckout]')) {
+      const batch = Object.entries(S.cart).filter(([, q]) => q > 0).map(([id, q]) => ({ c: id, t: 'sell', q, p: S.ctypes.find(c => c.id === id).face }));
+      if (!batch.length) return;
+      const n = batch.reduce((a, x) => a + x.q, 0), sum = batch.reduce((a, x) => a + x.q * x.p, 0);
+      S.cev.push(...batch); S.ag.cash += sum; S.cLast = batch; S.cart = {};
+      flash('cMsg', 'in', `${toBn(n)}টা কার্ড বিক্রি হলো · ${tk(sum)} ক্যাশে যোগ হলো`, 'cUndo');
+      renderCards(); renderCardBuy(); renderAgent(); renderRecharge(); return;
+    }
+    if (e.target.closest('#cUndo')) {
+      const batch = S.cLast; if (!batch) return;
+      batch.forEach(x => { S.cev.splice(S.cev.indexOf(x), 1); S.ag.cash -= x.q * x.p; S.cart[x.c] = x.q; });   // cart comes back, like the amount box
+      S.cLast = null; unflash('cMsg');
+      renderCards(); renderCardBuy(); renderAgent(); renderRecharge();
+    }
+  });
+
+  // home dashboard: stock per card type + "card kinlam"
+  function renderCardBuy() {
+    const list = ctOn();
+    if (!list.find(c => c.id === S.hb.c)) S.hb.c = list[0] ? list[0].id : null;
+    $('#hbStock').innerHTML = list.map(c => `<div class="stock${cLeft(c.id) < 5 ? ' low' : ''}"><span>${ctName(c)}</span><b>${toBn(cLeft(c.id))}টা</b></div>`).join('');
+    $('#hbType').innerHTML = list.map(c => `<option value="${c.id}" ${c.id === S.hb.c ? 'selected' : ''}>${ctName(c)} · ${toBn(cLeft(c.id))}টা আছে</option>`).join('');
+    hbTotal();
+  }
+  function hbTotal() { const q = parseAmt($('#hbQty').value) || 0, p = parseAmt($('#hbPrice').value) || 0; $('#hbTotal').textContent = tk(q * p); }
+  $('#hbType').onchange = e => { S.hb.c = e.target.value; };
+  $('#hbQty').oninput = hbTotal; $('#hbPrice').oninput = hbTotal;
+  $$('[data-hbstep]').forEach(b => b.onclick = () => { const q = Math.max(1, (parseAmt($('#hbQty').value) || 0) + Number(b.dataset.hbstep)); $('#hbQty').value = toBn(q); hbTotal(); });
+  let hbLast = null;
+  $('#hbSave').onclick = () => {
+    const c = S.ctypes.find(x => x.id === S.hb.c), q = parseAmt($('#hbQty').value), pr = parseAmt($('#hbPrice').value);
+    if (!c) { flash('hbMsg', 'err', 'কোনো কার্ডের ধরন চালু নেই। সেটিংসে যোগ করুন।'); return; }
+    if (!(q > 0) || !(pr > 0)) { flash('hbMsg', 'err', 'কয়টা কার্ড আর প্রতিটার কেনা দাম লিখুন।'); return; }
+    const ev = { c: c.id, t: 'buy', q, p: pr }; S.cev.push(ev); S.ag.cash -= q * pr; hbLast = ev;
+    $('#hbPrice').value = '';
+    flash('hbMsg', 'out', `${ctName(c)} ${toBn(q)}টা স্টকে যোগ হলো, ক্যাশ থেকে ${tk(q * pr)} গেল। এখন ${toBn(cLeft(c.id))}টা আছে।`, 'hbUndo');
+    renderCardBuy(); renderCards(); renderAgent(); renderRecharge(); renderSettings();
+  };
+  $('#hbMsg').addEventListener('click', e => {
+    if (!e.target.closest('#hbUndo') || !hbLast) return;
+    S.cev.splice(S.cev.indexOf(hbLast), 1); S.ag.cash += hbLast.q * hbLast.p;
+    $('#hbQty').value = toBn(hbLast.q); $('#hbPrice').value = toBn(hbLast.p); hbLast = null; unflash('hbMsg');
+    renderCardBuy(); renderCards(); renderAgent(); renderRecharge(); renderSettings();
+  });
+
+  // settings: card types
+  function renderCardTypes() {
+    $('#ctList').innerHTML = S.ctypes.map(c => `<div class="set-row">${rmi(S.rops.find(o => o.id === c.op))}<div class="tx"><b>${ctName(c)}</b><small class="num">${toBn(cLeft(c.id))}টা আছে${c.on === false ? ' · বন্ধ' : ''}</small></div>
+      <label class="sw"><input type="checkbox" data-ct-on="${c.id}" ${c.on !== false ? 'checked' : ''} aria-label="${ctName(c)} চালু"><span></span></label></div>`).join('');
+    $('#ctOp').innerHTML = S.rops.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+  }
+  $('#ctKind').onchange = e => { $('#ctPack').hidden = e.target.value !== 'mb'; };
+  $('#ctAdd').onclick = () => {
+    const op = $('#ctOp').value, kind = $('#ctKind').value, pack = kind === 'mb' ? $('#ctPack').value.trim() : '', face = parseAmt($('#ctFace').value), m = $('#ctMsg');
+    if (!(face > 0)) { m.className = 'small neg'; m.textContent = 'কার্ডের দাম লিখুন।'; return; }
+    if (kind === 'mb' && !pack) { m.className = 'small neg'; m.textContent = 'এমবি কার্ডের প্যাক লিখুন, যেমন ১ জিবি।'; return; }
+    if (S.ctypes.find(c => c.op === op && c.kind === kind && c.face === face)) { m.className = 'small neg'; m.textContent = 'এই কার্ড আগে থেকেই আছে। বন্ধ থাকলে চালু করুন।'; return; }
+    const c = { id: op + kind + face + '_' + S.ctypes.length, op, kind, face, pack, on: true };
+    S.ctypes.push(c); $('#ctFace').value = ''; $('#ctPack').value = ''; m.className = 'small pos'; m.textContent = `${ctName(c)} যোগ হলো। হোম থেকে কিনে স্টকে তুলুন।`;
+    renderCardTypes(); renderCards(); renderCardBuy();
+  };
+
+  // ---------- settings ----------
+  function renderSettings() {
+    $('#svcList').innerHTML = S.svc.map(s => `<div class="set-row"><div class="tx"><b>${s.name}</b><small>${s.id === 'bank' ? 'ব্যাংক হিসাব' : s.sims.length + 'টা সিম'}${s.on ? '' : ' · বন্ধ'}</small></div>
+      <label class="sw"><input type="checkbox" data-svc="${s.id}" ${s.on ? 'checked' : ''} aria-label="${s.name} চালু"><span></span></label></div>
+      ${s.id === 'bkash' ? s.sims.map(x => `<div class="simrow"><input class="input" value="${x.name}" aria-label="সিমের নাম"><input class="input num" value="${x.no}" aria-label="নম্বর"><input class="input num" value="${toBn(x.bal)}" aria-label="শুরুর ব্যালেন্স"></div>`).join('') + '<button class="link" style="text-align:left">+ সিম যোগ করুন</button>' : ''}`).join('');
+    $('#rOpList').innerHTML = S.rops.map(o => `<div class="set-row">${rmi(o)}<div class="tx"><b>${o.name}</b><small>ব্যালেন্স ${tk(o.bal)}${o.on ? '' : ' · বন্ধ'}</small></div><label class="sw"><input type="checkbox" data-rop-on="${o.id}" ${o.on ? 'checked' : ''} aria-label="${o.name} চালু"><span></span></label></div>`).join('');
+    if (typeof renderCardTypes === 'function') renderCardTypes();
+    const ops = S.svc.filter(s => s.sims.length);
+    $('#rateTable').innerHTML = '<tr><th>সার্ভিস</th><th>ক্যাশ ইন</th><th>ক্যাশ আউট</th></tr>' + ops.map(o => `<tr><td>${o.name}</td>
+      <td><input class="input num" data-rate="${o.id}:in" inputmode="decimal" placeholder="৳ / ১০০০" value="${(S.rates[o.id] || {}).in || ''}" aria-label="${o.name} ক্যাশ ইন রেট"></td>
+      <td><input class="input num" data-rate="${o.id}:out" inputmode="decimal" placeholder="৳ / ১০০০" value="${(S.rates[o.id] || {}).out || ''}" aria-label="${o.name} ক্যাশ আউট রেট"></td></tr>`).join('');
+  }
+  $('#s-settings').addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.svc) { svc(t.dataset.svc).on = t.checked; renderSettings(); renderAdd(); renderAgent(); toast(t.checked ? 'চালু হলো' : 'বন্ধ হলো। পুরোনো হিসাব থাকবে।'); }
+    if (t.dataset.feat) { S.feat[t.dataset.feat] = t.checked; applyFeatures(); }
+    if (t.dataset.ctOn) { S.ctypes.find(c => c.id === t.dataset.ctOn).on = t.checked; renderCardTypes(); renderCards(); renderCardBuy(); }
+    if (t.dataset.ropOn) { S.rops.find(o => o.id === t.dataset.ropOn).on = t.checked; renderSettings(); renderRecharge(); }
+  });
+  $('#s-settings').addEventListener('input', e => {
+    const r = e.target.dataset.rate; if (!r) return; const [id, m] = r.split(':');
+    (S.rates[id] = S.rates[id] || {})[m] = fromBn(e.target.value);
+  });
+  $('#layoutSel').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; S.ag.layout = c.dataset.l; $$('#layoutSel .chip').forEach(x => x.setAttribute('aria-pressed', x === c)); renderAgent(); toast('এজেন্ট পেজ: ' + c.textContent); };
+  $('#onb').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = b.dataset.p;
+    S.feat = { agent: p === 'agent', shop: p !== 'personal', budget: p === 'personal', recharge: p !== 'personal' };
+    $$('[data-feat]').forEach(i => i.checked = S.feat[i.dataset.feat]); applyFeatures(); toast('ফিচার সাজানো হলো'); };
+  function applyFeatures() {
+    $$('[data-feature]').forEach(el => el.hidden = !S.feat[el.dataset.feature]);
+    renderAdd();
+  }
+
+  // ---------- language: Bangla is the source text; English comes from this phrase list ----------
+  // Rules run first (whole sentences with numbers in them), then phrases longest-first, then times of day.
+  const EN_RULES = [
+    [/(\d[\d,]*)টা স্টকে যোগ হলো, ক্যাশ থেকে ([−\d,]+ ৳) গেল। এখন (\d[\d,]*)টা আছে।/g, '$1 added to stock, $2 paid from cash. Now $3 in stock.'],
+    [/(\d[\d,]*)টা কার্ড বিক্রি হলো · ([\d,]+ ৳) ক্যাশে যোগ হলো/g, '$1 cards sold · $2 added to cash'],
+    [/([\d,]+ ৳) কমিশন (.+?)-এ যোগ হলো। মাসের আয় বদলায়নি।/g, '$1 commission added to $2. Monthly income unchanged.'],
+    [/([\d,]+ ৳) শোধ লেখা হলো। বাকি থাকল ([\d,]+ ৳)।/g, '$1 recorded. $2 still due.'],
+    [/([\d,]+ ৳) জমা হলো, বাকি ([\d,]+ ৳)/g, '$1 received, $2 still due'],
+    [/বাকি ([\d,]+ ৳)। এর বেশি (শোধ|জমা) লেখা যাবে না।/g, '$1 is due. You can\'t record more than that.'],
+    [/আর ([\d,]+ ৳) বাকি/g, '$1 left'],
+    [/([\d,]+ ৳) বেশি খরচ হয়েছে/g, '$1 over budget'],
+    [/আয়ের (\d+)% খরচ হয়েছে/g, '$1% of income spent'],
+    [/(\d+)% আছে/g, '$1% left'],
+    [/সর্বোচ্চ ([\d,]+)/g, 'max $1'],
+    [/(.+?) ([\d,]+ ৳) সেভ হলো/g, '$1 $2 saved']
+  ];
+  const EN_DICT = [
+    ['লেনদেনের দিনই আয় হিসেবে ধরা হয়েছে। নিট অবস্থায় ধরা হয় না। "সিমে পেয়েছি" চাপলে সিমের ব্যালেন্স বাড়বে, আয় আবার গোনা হবে না।', 'Counted as income on the day of the transaction, but not in net position. "Received in SIM" adds it to the SIM balance without counting the income again.'],
+    ['বন্ধ করলে নতুন এন্ট্রিতে দেখাবে না। পুরোনো হিসাব মুছবে না, আর ব্যালেন্স মোট টাকায় ধরা থাকবে।', 'When off, it won\'t appear in new entries. Old records stay, and its balance still counts in total money.'],
+    ['যে ধরন চালু, শুধু সেগুলোই বিক্রি ও কেনায় দেখাবে। বন্ধ করলে পুরোনো হিসাব থাকবে।', 'Only active types appear when selling and buying. Turning one off keeps its old records.'],
+    ['আপনার আসল রেট বসান। রেট বদলালে পুরোনো লেনদেনের কমিশন বদলাবে না।', 'Enter your real rates. Changing a rate doesn\'t change commission on past transactions.'],
+    ['অ্যাকাউন্ট বা ব্যাকআপ না থাকলে ফোন হারালে হিসাব ফেরত আসবে না।', 'Without an account or backup, your records can\'t be recovered if you lose your phone.'],
+    ['"পাওনা কমিশন" ও "দিন শেষ" বোতাম আর শেষ লেনদেন কোথায় থাকবে।', 'Where the "Pending commission" and "Day-end check" buttons and recent transactions appear.'],
+    ['ঠিক সময়ে জানানোর অনুমতি (exact alarm) দেওয়া নেই, তাই কয়েক মিনিট আগে-পরে জানানো হতে পারে।', 'Exact alarm permission isn\'t granted, so reminders may come a few minutes early or late.'],
+    ['চার্জ (থাকলে)। শুধু চার্জটাই ব্যয় হিসেবে ধরা হবে', 'Charge (if any). Only the charge counts as an expense'],
+    ['মুছে ফেলা হলো (নমুনা)। ব্যালেন্স আবার হিসাব হবে।', 'Deleted (sample). Balances will be recalculated.'],
+    ['এই ধরনের কোনো কার্ড চালু নেই। সেটিংসে যোগ করুন।', 'No active cards of this type. Add them in Settings.'],
+    ['কাল সকাল ১০:০০। আজ সকাল ১০:০০-এ জানানো হয়েছে।', 'Tomorrow 10:00 am. You were reminded today at 10:00 am.'],
+    ['এই কার্ড আগে থেকেই আছে। বন্ধ থাকলে চালু করুন।', 'This card already exists. If it\'s off, turn it on.'],
+    ['যে অপারেটরের রিচার্জ দেন, সেগুলো চালু রাখুন।', 'Keep on the operators you sell recharge for.'],
+    ['কোনো কার্ডের ধরন চালু নেই। সেটিংসে যোগ করুন।', 'No card types are active. Add them in Settings.'],
+    ['লেনদেনে চাপ দিলে বদলানো ও মোছার বোতাম আসবে।', 'Tap a transaction to edit or delete it.'],
+    ['এখনো কোনো লেনদেন নেই। টাকা লিখে সেভ চাপুন।', 'No transactions yet. Enter an amount and press Save.'],
+    ['কোনো অপারেটর চালু নেই। সেটিংসে চালু করুন।', 'No operator is on. Turn one on in Settings.'],
+    ['ফ্লেক্সিলোড, মিনিট ও এমবি কার্ডের হিসাব', 'Flexiload, minute and MB card records'],
+    ['কয়টা কার্ড আর প্রতিটার কেনা দাম লিখুন।', 'Enter how many cards and the buying price of each.'],
+    ['এমবি কার্ডের প্যাক লিখুন, যেমন ১ জিবি।', 'Enter the MB pack, e.g. 1 GB.'],
+    ['বিক্রি − কেনা − খরচ। স্টকের হিসাব নেই বলে আনুমানিক।', 'Sales − purchases − expenses. Estimated, since stock isn\'t tracked.'],
+    ['যোগ হলো। হোম থেকে কিনে স্টকে তুলুন।', 'added. Buy from Home to put it in stock.'],
+    ['রিচার্জ দিলাম বা ব্যালেন্স কিনলাম', 'Recharge sold or balance bought'],
+    ['কাস্টমারের নম্বর (না দিলেও চলবে)', 'Customer number (optional)'],
+    ['দোকানের ক্যাশ ও এজেন্ট সিম আলাদা', 'Shop cash and agent SIMs kept separate'],
+    ['সাপ্লায়ার (বাকি থাকলে লাগবে)', 'Supplier (needed if anything is due)'],
+    ['কাস্টমার (বাকি থাকলে লাগবে)', 'Customer (needed if anything is due)'],
+    ['বন্ধ হলো। পুরোনো হিসাব থাকবে।', 'Turned off. Old records stay.'],
+    ['নাম, খাত বা টাকা দিয়ে খুঁজুন', 'Search by name, category or amount'],
+    ['ইমেইল দিয়ে অ্যাকাউন্ট লাগবে', 'Needs an account with email'],
+    ['কার্ডের স্টক (মিনিট ও এমবি)', 'Card stock (minute & MB)'],
+    ['কার্ডের ধরন (মিনিট ও এমবি)', 'Card types (minute & MB)'],
+    ['পুরো শোধ, রিমাইন্ডার বাতিল।', 'Fully paid, reminder cancelled.'],
+    ['হিসাব শুধু এই ডিভাইসে আছে।', 'Your records are only on this device.'],
+    ['তারিখ পার হয়েছে ২ দিন আগে', 'Overdue by 2 days'],
+    ['বিক্রি, কেনা ও বাকির খাতা', 'Sales, purchases and dues ledger'],
+    ['বিক্রি, কেনা, বাকির খাতা', 'Sales, purchases, dues ledger'],
+    ['করিম স্টোর, ৮,০০০ ৳ দেবেন', 'Karim Store, you owe 8,000 ৳'],
+    ['রফিক ভাই, ৩,০০০ ৳ পাবেন', 'Rafiq Bhai owes you 3,000 ৳'],
+    ['কত টাকা ফেরত পেলেন লিখুন।', 'Enter how much was paid back.'],
+    ['আজকের হিসাব জমা রাখা হলো।', 'Today\'s count saved.'],
+    ['আজ এখনো কোনো রিচার্জ নেই।', 'No recharges yet today.'],
+    ['অ্যাপ খুলতে ৪ সংখ্যার পিন', '4-digit PIN to open the app'],
+    ['সময় (না দিলে সকাল ১০টা)', 'Time (10 am if left empty)'],
+    ['সিস্টেম বাছলে ফোন বা PC-র সেটিং মেনে চলবে', 'System follows your phone or PC setting'],
+    ['পুরো অ্যাপের লেখা ও সংখ্যা', 'All text and numbers in the app'],
+    ['আয়, ব্যয়, ধার, বাজেট', 'Income, expenses, loans, budget'],
+    ['কত টাকা জমা দিল লিখুন।', 'Enter how much they paid.'],
+    ['আজকের হিসাব জমা রাখুন', 'Save today\'s count'],
+    ['ক্যাশ ইন বা ক্যাশ আউট', 'Cash in or cash out'],
+    ['দিন শেষের হিসাব মেলান', 'Day-end check'],
+    ['করিম স্টোরকে দিতে হবে', 'Pay Karim Store'],
+    ['এজেন্ট পেজের বিন্যাস', 'Agent page layout'],
+    ['শেষ ব্যাকআপ: কখনো না', 'Last backup: never'],
+    ['ক্যাশ ইন/আউট ও কমিশন', 'Cash in/out and commission'],
+    ['ক্যাশ ইন/আউট, কমিশন', 'Cash in/out, commission'],
+    ['প্রতি হাজারে কত টাকা', 'Taka per thousand'],
+    ['কিছু পাওয়া যায়নি।', 'Nothing found.'],
+    ['নোট (না দিলেও চলবে)', 'Note (optional)'],
+    ['রফিক ভাই ফেরত দেবেন', 'Rafiq Bhai will pay back'],
+    ['রফিক ভাই ফেরত দিলেন', 'Rafiq Bhai paid back'],
+    ['শেষ, হোম থেকে কিনুন', 'Out of stock, buy from Home'],
+    ['শুরুতে কোনটা বাছবেন', 'What to start with'],
+    ['কার্ডের দাম লিখুন।', 'Enter the card price.'],
+    ['কার কাছ থেকে নিলেন', 'Borrowed from'],
+    ['প্রথমবার খুললে আসে', 'Shown on first launch'],
+    ['হিসাব অ্যাপ ডিজাইন', 'Hisab App Design'],
+    ['খাত ধরে মাসের সীমা', 'Monthly limit by category'],
+    ['প্যাক, যেমন ১ জিবি', 'Pack, e.g. 1 GB'],
+    ['ফোন ও PC মেলানো', 'Sync phone & PC'],
+    ['সাপ্লায়ারের বাকি', 'Supplier dues'],
+    ['প্রতিটার কেনা দাম', 'Buying price each'],
+    ['যেমন: মাসের বাজার', 'e.g. monthly groceries'],
+    ['রিচার্জ ব্যালেন্স', 'recharge balance'],
+    ['বিকাশ থেকে ক্যাশে', 'bKash to cash'],
+    ['রিচার্জের অপারেটর', 'Recharge operators'],
+    ['কাস্টমারের নম্বর', 'Customer number'],
+    ['চার্জ ১৮ ৳ ব্যয়', '18 ৳ charge as expense'],
+    ['মাধ্যম ও সার্ভিস', 'Payment methods & services'],
+    ['অপারেটর চালু নেই', 'No operator on'],
+    ['ব্যালেন্স কিনলাম', 'Bought balance'],
+    ['টাকার অঙ্ক লিখুন', 'Enter an amount'],
+    ['ফিচার সাজানো হলো', 'Features set up'],
+    ['সিমের ব্যালেন্স', 'SIM balance'],
+    ['কাস্টমারের বাকি', 'Customer dues'],
+    ['দিন শেষের হিসাব', 'Day-end check'],
+    ['রেট বসানো হয়নি', 'No rate set'],
+    ['শুরুর ব্যালেন্স', 'Opening balance'],
+    ['সেভ হলো (নমুনা)', 'saved (sample)'],
+    ['রিচার্জ ও কার্ড', 'Recharge & Cards'],
+    ['রিমাইন্ডার, ২টা', 'Reminders, 2'],
+    ['গোনা টাকা লিখুন', 'Enter counted amounts'],
+    ['ডার্ক মোড বদলান', 'Toggle dark mode'],
+    ['গত মাসের চেয়ে', 'vs last month'],
+    ['ব্যালেন্স কেনা', 'Balance bought'],
+    ['নগদ (এখন বন্ধ)', 'Nagad (now off)'],
+    ['সুমি আপাকে ধার', 'Loan to Sumi Apa'],
+    ['ওয়ালেট বা সিম', 'Wallet or SIM'],
+    ['স্টকে যোগ করুন', 'Add to stock'],
+    ['ক্যাশে যোগ হলো', 'added to cash'],
+    ['রিচার্জের টাকা', 'Recharge amount'],
+    ['পরিশোধের তারিখ', 'Due date'],
+    ['৳ দিয়েছিলাম', '৳ lent'],
+    ['৳ ফেরত পেয়েছি', '৳ paid back'],
+    ['সঞ্চয়ী হিসাব', 'Savings account'],
+    ['শোধ হয়ে গেছে', 'Settled'],
+    ['বাকি কবে দেবো', 'When I\'ll pay'],
+    ['বাকি কবে দেবে', 'When they\'ll pay'],
+    ['রিচার্জ দিলাম', 'Recharge sold'],
+    ['লেনদেন খুঁজুন', 'Search transactions'],
+    ['আজকের রিচার্জ', 'Today\'s recharges'],
+    ['শূন্যের নিচে', 'below zero'],
+    ['নিজের সার্ভিস', 'Custom service'],
+    ['কার্ডের দাম ৳', 'Card price ৳'],
+    ['রেট বসানো আছে', 'Rate set'],
+    ['দোকানের ক্যাশ', 'Shop cash'],
+    ['ক্যাশ আউট রেট', 'cash-out rate'],
+    ['কত ফেরত পেলেন', 'Amount paid back'],
+    ['অপারেটর বাছুন', 'Choose operator'],
+    ['স্টকে যোগ হবে', 'Goes into stock'],
+    ['ক্যাশ ইন রেট', 'cash-in rate'],
+    ['নতুন ধরন যোগ', 'Add new type'],
+    ['লেনদেনের ধরন', 'Transaction type'],
+    ['বিক্রির সময়', 'at sale'],
+    ['সিমে পেয়েছি', 'Received in SIM'],
+    ['বিক্রি লিখুন', 'Record sale'],
+    ['ব্যাংক হিসাব', 'Bank account'],
+    ['ডিসেম্বর মাস', 'December'],
+    ['সিম যোগ করুন', 'Add SIM'],
+    ['বাইরে খাওয়া', 'Eating out'],
+    ['কার্ড কিনলাম', 'Bought cards'],
+    ['পুরো শোধ হলো', 'Fully paid'],
+    ['কোন মাধ্যমে', 'Via'],
+    ['৪টা ওয়ালেট', '4 wallets'],
+    ['কার্ডের ধরন', 'Card types'],
+    ['নতুন লেনদেন', 'New transaction'],
+    ['ফ্লেক্সিলোড', 'Flexiload'],
+    ['নতুনটা নিচে', 'Newest at bottom'],
+    ['নতুনটা উপরে', 'Newest on top'],
+    ['সেটিংসে দিন', 'set in Settings'],
+    ['নিজের তারিখ', 'Custom'],
+    ['তারিখ বদলান', 'Change date'],
+    ['পাওনা কমিশন', 'Pending commission'],
+    ['কার্ডের দাম', 'Card price'],
+    ['মিনিট কার্ড', 'Minute cards'],
+    ['রিকশা ভাড়া', 'Rickshaw fare'],
+    ['বিক্রি করুন', 'Sell'],
+    ['কোথায় যাবে', 'To'],
+    ['হাসান স্যার', 'Hasan Sir'],
+    ['কার্ড বাছুন', 'Choose cards'],
+    ['টাকা সরানো', 'Transfer'],
+    ['ঘরের ক্যাশ', 'Home cash'],
+    ['খাতা বাছুন', 'Choose ledger'],
+    ['মোট বিক্রি', 'Total sale'],
+    ['জসিম মিয়া', 'Jasim Mia'],
+    ['কত জমা দিল', 'Amount paid'],
+    ['বাসা ভাড়া', 'House rent'],
+    ['দেবে বলেছে', 'Promised'],
+    ['ভাষা ও থিম', 'Language & theme'],
+    ['চেহারা ও ভাষা', 'Appearance & language'],
+    ['পেছনের রং, হালকা রূপে বসবে যেন লেখা পড়া যায়', 'Behind everything, as a soft tint so text stays readable'],
+    ['অ্যাপের সব লেখা এই ফন্টে দেখাবে', 'All text in the app uses this font'],
+    ['শুধু লেখা বড়-ছোট হবে', 'Only text gets bigger or smaller'],
+    ['কার্ড ও বক্সের রং', 'Cards and boxes'],
+    ['লেখার ধরন (ফন্ট)', 'Font'],
+    ['ফন্ট', 'Font'],
+    ['ফন্ট ও আকার, পুরো অ্যাপে', 'Font and size, across the app'],
+    ['লেখার ফন্ট ও আকার', 'Text font and size'],
+    ['লেখা ছোট করুন', 'Decrease text size'],
+    ['সাজানো ও হাতের লেখা', 'Decorative & handwriting'],
+    ['সেরিফ (বইয়ের মতো)', 'Serif (book style)'],
+    ['সাধারণ লেখা', 'Plain'],
+    ['লেখা বড় করুন', 'Increase text size'],
+    ['লেখা', 'Text'],
+    ['পটভূমির রং', 'Background color'],
+    ['কার্ডের রং', 'Card color'],
+    ['লেখার আকার', 'Text size'],
+    ['অনেক বড়', 'Extra large'],
+    ['সাধারণ', 'Default'],
+    ['গোলাপি', 'Pink'],
+    ['ধূসর', 'Grey'],
+    ['হলুদ', 'Yellow'],
+    ['ছোট', 'Small'],
+    ['বড়', 'Large'],
+    ['অ্যাপের মূল রং', 'Main color of the app'],
+    ['লেখা পরিষ্কার পড়ার জন্য রংটা একটু গাঢ় করা হয়েছে।', 'The color was darkened a little so text stays easy to read.'],
+    ['নিজের রং বাছুন', 'Pick your own color'],
+    ['রঙের ধরন', 'Hue'],
+    ['হালকা-গাঢ়', 'Light – dark'],
+    ['রঙের কোড', 'Color code'],
+    ['তৈরি রং', 'Ready colors'],
+    ['বাতিল', 'Cancel'],
+    ['রাখুন', 'Keep'],
+    ['নিজের রং', 'Custom'],
+    ['অ্যাপের রং', 'App color'],
+    ['হালখাতা লাল', 'Halkhata red'],
+    ['বেগুনি', 'Purple'],
+    ['ইটরঙা', 'Brick'],
+    ['সবুজ', 'Green'],
+    ['কালো', 'Charcoal'],
+    ['নীল', 'Blue'],
+    ['রং', 'Color'],
+    ['বন্ধ করুন', 'Close'],
+    ['রিমাইন্ডার', 'Reminders'],
+    ['করিম স্টোর', 'Karim Store'],
+    ['অনুমতি দিন', 'Allow'],
+    ['কাকে দিলেন', 'Lent to'],
+    ['টাকার অঙ্ক', 'Amount'],
+    ['এমবি কার্ড', 'MB cards'],
+    ['ফেরত পেলাম', 'Paid back'],
+    ['১–২৭ তারিখ', '1–27'],
+    ['শেষ লেনদেন', 'Recent transactions'],
+    ['নিট অবস্থা', 'Net position'],
+    ['এজেন্ট পেজ', 'Agent page'],
+    ['এমবি প্যাক', 'MB pack'],
+    ['কেনা লিখুন', 'Record purchase'],
+    ['শোধ লিখুন', 'Record payment'],
+    ['নতুন খাতা', 'New ledger'],
+    ['কোন কার্ড', 'Which card'],
+    ['নাম লিখুন', 'Enter name'],
+    ['কার্ড আছে', 'Cards in stock'],
+    ['ধার দিলাম', 'Lent'],
+    ['ধার নিলাম', 'Borrowed'],
+    ['বাংলালিংক', 'Banglalink'],
+    ['বাকি থাকল', 'Still due'],
+    ['ক্যাশ আউট', 'Cash out'],
+    ['ক্যাশ ইন', 'Cash in'],
+    ['নগদ পেলাম', 'Cash received'],
+    ['নগদ দিলাম', 'Cash paid'],
+    ['তারিখ পার', 'Overdue'],
+    ['চালু করুন', 'Turn on'],
+    ['একটাই সিম', 'only SIM'],
+    ['কমিশন রেট', 'Commission rates'],
+    ['ব্যক্তিগত', 'Personal'],
+    ['জমা লিখুন', 'Record payment'],
+    ['জমা নিন', 'Receive payment'],
+    ['সিমের নাম', 'SIM name'],
+    ['আজ বিক্রি', 'Sold today'],
+    ['আজ লাভ', 'Profit today'],
+    ['ধরন সাজান', 'Manage types'],
+    ['লাভ-ক্ষতি', 'Profit & loss'],
+    ['আমি পাবো', 'I\'ll receive'],
+    ['আমি দেবো', 'I owe'],
+    ['ফেরত নিন', 'Undo'],
+    ['চালু হলো', 'Turned on'],
+    ['অন্যান্য', 'Other'],
+    ['এয়ারটেল', 'Airtel'],
+    ['হাতে আছে', 'Left'],
+    ['সেভ করুন', 'Save'],
+    ['ধার ফেরত', 'Loan repaid'],
+    ['রফিক ভাই', 'Rafiq Bhai'],
+    ['পুরো শোধ', 'Fully paid'],
+    ['সব দেখুন', 'See all'],
+    ['ধার-দেনা', 'Loans'],
+    ['মোট টাকা', 'Total money'],
+    ['সুমি আপা', 'Sumi Apa'],
+    ['টা কার্ড', ' cards'],
+    ['কার কাছে', 'With whom'],
+    ['আনুমানিক', 'estimated'],
+    ['যাতায়াত', 'Transport'],
+    ['বিন্যাস', 'Layout'],
+    ['মোট দাম', 'Total price'],
+    ['টা আছে', ' in stock'],
+    ['এক বেশি', 'one more'],
+    ['এক কম', 'one less'],
+    ['সব খাতা', 'All ledgers'],
+    ['দিন আগে', 'days ago'],
+    ['এই মাস', 'This month'],
+    ['টা সিম', ' SIMs'],
+    ['পিন লক', 'PIN lock'],
+    ['কম আছে', 'running low'],
+    ['আসল কত', 'Actual'],
+    ['আজকের', 'Today\'s'],
+    ['অ্যাপে', 'in app'],
+    ['অপারেটর', 'Operator'],
+    ['রিচার্জ', 'Recharge'],
+    ['ব্যালেন্স', 'balance'],
+    ['ওয়ালেট', 'Wallets'],
+    ['ব্যাকআপ', 'Backup'],
+    ['সেভ হলো', 'saved'],
+    ['সার্ভিস', 'Service'],
+    ['সেটিংস', 'Settings'],
+    ['সিস্টেম', 'System'],
+    ['ডিসেম্বর', 'December'],
+    ['জানুয়ারি', 'January'],
+    ['এজেন্ট', 'Agent'],
+    ['ব্যবসা', 'Business'],
+    ['বিক্রি', 'Sales'],
+    ['ব্যাংক', 'Bank'],
+    ['সপ্তাহ', 'Week'],
+    ['লেনদেন', 'Transactions'],
+    ['মাধ্যম', 'Method'],
+    ['টেলিটক', 'Teletalk'],
+    ['মিলেছে', 'Matches'],
+    ['তালিকা', 'List'],
+    ['গতকাল', 'Yesterday'],
+    ['উপায়', 'Upay'],
+    ['ব্যয়', 'Expense'],
+    ['ফিচার', 'Features'],
+    ['নামান', 'Download'],
+    ['হিসাব', 'Hisab'],
+    ['সাজান', 'Arrange'],
+    ['কয়টা', 'How many'],
+    ['বিকাশ', 'bKash'],
+    ['বদলান', 'Edit'],
+    ['মুছুন', 'Delete'],
+    ['নমুনা', 'Sample'],
+    ['সতর্ক', 'Warning'],
+    ['বাজেট', 'Budget'],
+    ['বাজার', 'Groceries'],
+    ['ক্যাশ', 'Cash'],
+    ['ফেরান', 'Restore'],
+    ['নম্বর', 'Number'],
+    ['দেবেন', 'You owe'],
+    ['পাবেন', 'Owed to you'],
+    ['তারিখ', 'Date'],
+    ['কমিশন', 'commission'],
+    ['মিনিট', 'Minute'],
+    ['উপহার', 'Gift'],
+    ['কার্ড', 'Cards'],
+    ['দোকান', 'Shop'],
+    ['লাইট', 'Light'],
+    ['ডার্ক', 'Dark'],
+    ['থিম', 'Theme'],
+    ['ভাষা', 'Language'],
+    ['খাতা', 'Ledgers'],
+    ['কেনা', 'Purchases'],
+    ['মেনু', 'Menu'],
+    ['বাকি', 'due'],
+    ['টাকা', 'Amount'],
+    ['বন্ধ', 'Off'],
+    ['চালু', 'On'],
+    ['সময়', 'Time'],
+    ['দেবো', 'to pay'],
+    ['পাবো', 'to receive'],
+    ['নিচে', 'Bottom'],
+    ['উপরে', 'Top'],
+    ['বাসা', 'House'],
+    ['এমবি', 'MB'],
+    ['জিবি', 'GB'],
+    ['খালি', 'Clear'],
+    ['রকেট', 'Rocket'],
+    ['সবাই', 'Everyone'],
+    ['বেশি', 'more'],
+    ['বেতন', 'Salary'],
+    ['শেষ', 'Out of stock'],
+    ['জিপি', 'GP'],
+    ['মোট', 'Total'],
+    ['রবি', 'Robi'],
+    ['আরও', 'More'],
+    ['সিম', 'SIM'],
+    ['ধার', 'Loan'],
+    ['খরচ', 'Expenses'],
+    ['বছর', 'Year'],
+    ['আয়', 'Income'],
+    ['ধরন', 'Type'],
+    ['সেভ', 'Save'],
+    ['নগদ', 'Nagad'],
+    ['দিন', 'Day'],
+    ['বিল', 'Bills'],
+    ['খাত', 'Category'],
+    ['হোম', 'Home'],
+    ['আছে', 'left'],
+    ['যোগ', 'Add'],
+    ['মাস', 'Month'],
+    ['আউট', 'out'],
+    ['কাল', 'Tomorrow'],
+    ['আজ', 'Today'],
+    ['কম', 'short'],
+    ['সব', 'All'],
+    ['টা', ''],
+    ['হি', 'H'], ['বি', 'b'], ['সু', 'S'], ['র', 'R'], ['ক', 'K'], ['জ', 'J'], ['ন', 'N'], ['উ', 'U']
+  ];
+  const BNL = '\u0980-\u09FF';
+  const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const latin = x => x.replace(/[০-৯]/g, d => BD.indexOf(d));
+  // a phrase only matches as a whole word: no Bangla letter right before or after it
+  const DICT = EN_DICT.map(([b, e]) => [latin(b), e]).sort((a, b) => b[0].length - a[0].length)
+    .map(([b, e]) => [new RegExp(`(?<![${BNL}])${esc(b)}(?![${BNL}])`, 'g'), e]);
+  const TIME_RE = /(সকাল|দুপুর|বিকাল|সন্ধ্যা|রাত)\s+(\d{1,2}):(\d{2})/g;
+  const PART = [[/সকাল/g, 'morning'], [/দুপুর/g, 'noon'], [/বিকাল/g, 'afternoon'], [/সন্ধ্যা/g, 'evening'], [/রাত/g, 'night']];
+  function trText(t) {
+    if (!/[\u0980-\u09FF]/.test(t)) return t;
+    t = latin(t);
+    for (const [re, r] of EN_RULES) t = t.replace(re, r);
+    for (const [re, r] of DICT) t = t.replace(re, r);
+    t = t.replace(TIME_RE, (m, w, h, mm) => `${h}:${mm} ${w === 'সকাল' || (w === 'রাত' && +h < 5) ? 'am' : 'pm'}`);
+    for (const [re, r] of PART) t = t.replace(re, r);
+    return t.replace(/।/g, '.');
+  }
+  // the page keeps its Bangla source: originals are remembered so switching back restores them exactly
+  const ORIG = new WeakMap();
+  function trNode(n) {
+    const el = n.parentElement;
+    if (!el || el.closest('script,style,[data-notr]')) return;
+    if (LANG === 'en') {
+      const o = ORIG.has(n) ? ORIG.get(n) : n.data, t = trText(o);
+      if (t !== o) { ORIG.set(n, o); n.data = t; }
+    } else if (ORIG.has(n)) { n.data = ORIG.get(n); ORIG.delete(n); }
+  }
+  function trAttrs(el) {
+    if (el.closest('[data-notr]')) return;
+    for (const a of ['placeholder', 'aria-label']) {
+      if (!el.hasAttribute(a)) continue;
+      const k = 'data-bn-' + a;
+      if (LANG === 'en') { const o = el.getAttribute(k) ?? el.getAttribute(a); el.setAttribute(k, o); el.setAttribute(a, trText(o)); }
+      else if (el.hasAttribute(k)) { el.setAttribute(a, el.getAttribute(k)); el.removeAttribute(k); }
+    }
+  }
+  function trTree(root) {
+    if (root.nodeType === 3) return trNode(root);
+    if (root.nodeType !== 1) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) trNode(n);
+    trAttrs(root); root.querySelectorAll('[placeholder],[aria-label]').forEach(trAttrs);
+  }
+  // anything the app draws later (messages, lists, toasts) is translated as it appears
+  new MutationObserver(ms => { if (LANG !== 'en') return; for (const m of ms) m.addedNodes.forEach(trTree); })
+    .observe(document.body, { childList: true, subtree: true });
+  function applyLang(l) {
+    LANG = l;
+    try { localStorage.setItem('hisab-lang', l); } catch (e) {}
+    document.documentElement.lang = l;
+    document.title = l === 'en' ? 'Hisab App Design' : 'হিসাব অ্যাপ ডিজাইন';
+    $$('#langSel .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+    // redraw everything that prints numbers, then translate (or restore) the whole page
+    renderTx(); renderAdd(); renderSettings(); renderAgent(); renderDues(); renderRecharge(); renderCards(); renderCardBuy(); renderCardTypes();
+    $$('input').forEach(i => { i.value = l === 'en' ? latin(i.value) : i.value.replace(/[0-9]/g, d => BD[d]); });
+    trTree(document.body);
+  }
+  $('#langSel').onclick = e => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== LANG) applyLang(b.dataset.lang); };
+
+  renderTx(); renderAdd(); renderSettings(); renderAgent(); renderDues(); renderRecharge(); renderCards(); renderCardBuy(); renderCardTypes(); applyFeatures();
+  if (LANG === 'en') applyLang('en');
+})();
+</script>
+</body>
+</html>
