@@ -493,6 +493,34 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 .set-row.wrap{flex-wrap:wrap}
 .set-row.wrap .tx{flex:1 1 160px}
 
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--surface-2)}
+.seg3 button{min-height:48px;border:0;border-radius:10px;background:transparent;font-weight:600;color:var(--muted);cursor:pointer;line-height:1.2;padding:4px 6px}
+.seg3 button[aria-pressed="true"]{background:var(--red);color:var(--on-red)}
+.cash-tile{cursor:pointer;position:relative}
+.cash-tile:hover{border-color:var(--red-text)}
+.cash-tile .edit{position:absolute;top:10px;right:12px;font-size:12px;font-weight:700;color:var(--red-text)}
+.hrow{border-bottom:1px solid var(--line-soft)}
+.hrow:last-child{border-bottom:0}
+.hbtn{width:100%;border:0!important;background:none;text-align:left;cursor:pointer;color:inherit;padding:10px 8px;border-radius:12px}
+.hbtn:hover,.hrow.open .hbtn{background:var(--surface-2)}
+.hrow.open .hbtn{border-radius:12px 12px 0 0}
+.hbtn .amt small{display:block}
+.hdetail{display:flex;flex-direction:column;gap:12px;padding:4px 12px 14px;background:var(--surface-2);border-radius:0 0 12px 12px;margin-bottom:8px}
+.hdl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 16px;margin:0;padding-top:8px;border-top:1px dashed var(--line)}
+.hdl div{min-width:0}
+.hdl dt{font-size:12px;color:var(--muted)}
+.hdl dd{margin:0;font-weight:600;word-break:break-word}
+.hacts,.hconfirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hacts .btn,.hconfirm .btn{min-height:44px}
+.hconfirm span{flex:1 1 200px;font-size:14px}
+.hdetail .btn.del{background:var(--err-soft);color:var(--err);box-shadow:none}
+.hedit{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;align-items:end}
+.hedit .hacts,.hedit #he-msg{grid-column:1 / -1}
+/* SIM chips: name with the phone number small underneath */
+.sim2{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.2;min-height:48px;padding:5px 16px}
+.sim2 small{font-size:calc(11.5px * var(--fs,1));font-weight:500;opacity:.75;letter-spacing:.2px}
+.ag-head{display:flex;justify-content:flex-end}
+.ag-head .link{min-height:36px}
 .sim-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-soft)}
 .sim-row:last-child{border-bottom:0;padding-bottom:0}
 .sim-row .tx b{display:block;font-weight:600}
@@ -618,6 +646,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     <button data-go="dhar"><svg class="i"><use href="#i-hand"/></svg>ধার-দেনা</button>
     <button data-go="agent" data-feature="agent"><svg class="i"><use href="#i-agent"/></svg>এজেন্ট</button>
     <button data-go="more" class="phone-only"><svg class="i"><use href="#i-more"/></svg>আরও</button>
+    <button data-go="agdash" data-feature="agent" class="side-only"><svg class="i"><use href="#i-pie"/></svg>এজেন্ট ড্যাশবোর্ড</button>
     <button data-go="shop" data-feature="shop" class="side-only"><svg class="i"><use href="#i-shop"/></svg>দোকান</button>
     <button data-go="recharge" data-feature="recharge" class="side-only"><svg class="i"><use href="#i-bolt"/></svg>রিচার্জ ও কার্ড</button>
     <button data-go="settings" class="side-only"><svg class="i"><use href="#i-gear"/></svg>সেটিংস</button>
@@ -841,11 +870,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 
     <!-- ================= AGENT ================= -->
     <section class="screen" id="s-agent" hidden>
-      <div class="tabs" id="agTabs" role="tablist" aria-label="এজেন্ট">
-        <button role="tab" id="agTabTx" aria-selected="true" aria-controls="agent"><svg class="i"><use href="#i-swap"/></svg>লেনদেন</button>
-        <button role="tab" id="agTabDash" aria-selected="false" aria-controls="agDash"><svg class="i"><use href="#i-pie"/></svg>ড্যাশবোর্ড</button>
-      </div>
-      <div class="agent" id="agent" role="tabpanel" aria-labelledby="agTabTx">
+      <div class="agent" id="agent">
+        <div class="ag-head" data-o="-1"><button class="link" data-go="agdash"><svg class="i" style="width:18px;height:18px;vertical-align:-3px"><use href="#i-pie"/></svg> ড্যাশবোর্ড দেখুন →</button></div>
         <div class="ops" id="agOps" role="group" aria-label="অপারেটর" data-o="2"></div>
         <div class="sims" id="agSims" role="group" aria-label="সিম" data-o="3"></div>
         <div class="bal2 num" id="agBal" data-o="4"></div>
@@ -871,9 +897,31 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
         </div>
       </div>
 
+    </section>
+
+    <!-- ================= AGENT DASHBOARD ================= -->
+    <section class="screen" id="s-agdash" hidden>
+      <div class="sec-h" style="margin:0"><h2 class="st">এজেন্ট ড্যাশবোর্ড</h2><button class="link" data-go="agent">ক্যাশ ইন/আউট →</button></div>
       <!-- agent dashboard: every SIM's balance in one place, and topping a SIM up ("balance bought") -->
-      <div class="agent" id="agDash" role="tabpanel" aria-labelledby="agTabDash" hidden>
+      <div class="agent" id="agDash">
         <div class="cards-sum num" id="adSum"></div>
+        <div class="card" id="adCash">
+          <div class="sec-h"><h3>দোকানের ক্যাশ</h3><span class="num" style="font-weight:700" id="acNow"></span></div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="seg3" id="acMode" role="group" aria-label="কী করলেন">
+              <button data-cm="add" aria-pressed="true">ক্যাশ যোগ করলাম</button>
+              <button data-cm="take" aria-pressed="false">ক্যাশ তুললাম</button>
+              <button data-cm="set" aria-pressed="false">গুনে ঠিক করুন</button>
+            </div>
+            <div class="grid2">
+              <div class="field"><label for="acAmt" id="acAmtLbl">কত টাকা</label><input class="input num" id="acAmt" inputmode="decimal" placeholder="টাকা" autocomplete="off"></div>
+              <div class="field"><label for="acNote">নোট (না দিলেও চলবে)</label><input class="input" id="acNote" placeholder="যেমন: বাসা থেকে আনলাম"></div>
+            </div>
+            <p class="hint" id="acHint" style="margin:0"></p>
+            <button class="btn block" id="acSave">সেভ করুন</button>
+            <div id="acMsg" aria-live="polite"></div>
+          </div>
+        </div>
         <div class="card">
           <div class="sec-h"><h3>আজকের হিসাব</h3><span class="small muted">এজেন্ট লেনদেন</span></div>
           <div class="stats3 num" id="adToday"></div>
@@ -893,6 +941,22 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
             </div>
             <button class="btn block" id="adSave">সিমে যোগ করুন</button>
             <div id="adMsg" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="card" id="adHist">
+          <div class="sec-h"><h3>ইতিহাস</h3><span class="small muted num" id="ahCount"></span></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="chips" id="ahFilter" role="group" aria-label="ধরন">
+              <button class="chip sm" data-hf="all" aria-pressed="true">সব</button>
+              <button class="chip sm" data-hf="cashin" aria-pressed="false">ক্যাশ ইন</button>
+              <button class="chip sm" data-hf="cashout" aria-pressed="false">ক্যাশ আউট</button>
+              <button class="chip sm" data-hf="buy" aria-pressed="false">ব্যালেন্স কেনা</button>
+              <button class="chip sm" data-hf="cash" aria-pressed="false">দোকানের ক্যাশ</button>
+              <button class="chip sm" data-hf="comrecv" aria-pressed="false">কমিশন</button>
+            </div>
+            <div class="search"><svg class="i"><use href="#i-search"/></svg><input class="input" id="ahSearch" placeholder="টাকা, সিম বা নোট দিয়ে খুঁজুন" aria-label="ইতিহাসে খুঁজুন"></div>
+            <div id="ahMsg" aria-live="polite"></div>
+            <div id="ahList"></div>
           </div>
         </div>
       </div>
@@ -1206,12 +1270,13 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     $$('.screen').forEach(s => s.hidden = s.id !== 's-' + name);
     $$('#nav button').forEach(b => b.toggleAttribute('aria-current', false));
     const b = $(`#nav button[data-go="${name}"]`); if (b) b.setAttribute('aria-current', 'page');
-    if (['shop', 'settings', 'recharge'].includes(name)) $('#nav button[data-go="more"]').setAttribute('aria-current', 'page');
+    if (['shop', 'settings', 'recharge', 'agdash'].includes(name)) $('#nav button[data-go="more"]').setAttribute('aria-current', 'page');
     $('#main').scrollTop = 0;
     closeSheet();
     if (name === 'agent') setTimeout(() => $('#agAmt').focus(), 30);
     if (name === 'recharge') { renderRecharge(); renderCards(); setTimeout(() => $('#rAmt').focus(), 30); }
     if (name === 'home') renderCardBuy();
+    if (name === 'agdash') renderAgentDash();
   }
   document.addEventListener('click', e => {
     const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); if (g.dataset.tab === 'card') $('#tabCard').click(); }
@@ -1230,6 +1295,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
   function openMore() {
     openSheet('আরও', `<div class="more-grid">
+      ${S.feat.agent ? '<button data-go="agdash"><svg class="i"><use href="#i-pie"/></svg>এজেন্ট ড্যাশবোর্ড</button>' : ''}
       ${S.feat.shop ? '<button data-go="shop"><svg class="i"><use href="#i-shop"/></svg>দোকান</button>' : ''}
       ${S.feat.recharge ? '<button data-go="recharge"><svg class="i"><use href="#i-bolt"/></svg>রিচার্জ ও কার্ড</button>' : ''}
       <button data-go="settings"><svg class="i"><use href="#i-gear"/></svg>সেটিংস</button>
@@ -1509,10 +1575,10 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     const o = A.op && svc(A.op);
     // SIM toggle only when the operator has more than one SIM; otherwise a plain label in the same space, so nothing below jumps
     $('#agSims').innerHTML = !o ? '' : o.sims.length > 1
-      ? o.sims.map(s => `<button class="chip" data-sim="${s.id}" aria-pressed="${s.id === simOf().id}">${s.name}</button>`).join('')
-      : `<span class="sim-one">${o.sims[0].name} · একটাই সিম</span>`;
+      ? o.sims.map(s => `<button class="chip sim2" data-sim="${s.id}" aria-pressed="${s.id === simOf().id}">${s.name}<small class="num">${s.no}</small></button>`).join('')
+      : `<span class="sim-one sim2">${o.sims[0].name} · একটাই সিম<small class="num">${o.sims[0].no}</small></span>`;
     const sim = o && simOf();
-    $('#agBal').innerHTML = `<div class="wal ${A.cash < 0 ? 'low' : ''}"><span>দোকানের ক্যাশ</span><strong>${tk(A.cash)}</strong></div>
+    $('#agBal').innerHTML = `<div class="wal cash-tile ${A.cash < 0 ? 'low' : ''}" data-cashedit role="button" tabindex="0"><b class="edit">বদলান</b><span>দোকানের ক্যাশ</span><strong>${tk(A.cash)}</strong></div>
       <div class="wal ${sim && sim.bal < 0 ? 'low' : ''}"><span>${o ? o.name + ' · ' + sim.name : 'সিম'}</span><strong>${sim ? tk(sim.bal) : '—'}</strong></div>`;
     $('#agSave').className = 'btn';
     $('#agSave').style.background = A.mode === 'in' ? 'var(--in-fill)' : 'var(--out-fill)';
@@ -1558,14 +1624,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     const A = S.ag, v = parseAmt(agAmt.value);
     if (!A.op) { showMsg('err', 'কোনো অপারেটর চালু নেই। সেটিংসে চালু করুন।'); return; }
     if (!(v > 0)) { showMsg('err', 'টাকার অঙ্ক লিখুন'); agAmt.focus(); return; }
-    const o = svc(A.op), sim = simOf(), sign = A.mode === 'in' ? 1 : -1;
-    // one atomic change: shop cash and SIM move together
-    A.cash += sign * v; sim.bal -= sign * v;
-    const rate = Number((S.rates[o.id] || {})[A.mode]) || 0;
-    const com = Math.round(v * rate / 1000);             // commission frozen on the entry
-    if (com) A.pending[o.id] = (A.pending[o.id] || 0) + com;
-    const e = { mode: A.mode, amt: v, op: o.id, opName: o.name, sim: sim.id, simName: sim.name, com, when: nowStr() };
-    A.log.unshift(e); A.last = e;
+    const o = svc(A.op), sim = simOf();
+    A.last = agentApply(A.mode, o, sim, v);
     agAmt.value = ''; agAmt.focus();
     const label = (A.mode === 'in' ? 'ক্যাশ ইন ' : 'ক্যাশ আউট ') + tk(v) + ' সেভ হলো · ' + o.name + ' ' + sim.name;
     if (A.cash < 0 || sim.bal < 0) showMsg('err', label + '। সতর্ক: ' + (sim.bal < 0 ? 'সিমের ব্যালেন্স ' + tk(sim.bal) : 'দোকানের ক্যাশ ' + tk(A.cash)) + ', শূন্যের নিচে।', true);
@@ -1574,10 +1634,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   }
   function agUndo() {
     const A = S.ag, e = A.last; if (!e) return;
-    const o = svc(e.op), sim = o.sims.find(s => s.id === e.sim), sign = e.mode === 'in' ? 1 : -1;
-    A.cash -= sign * e.amt; sim.bal += sign * e.amt;
-    if (e.com) A.pending[o.id] -= e.com;
-    A.log.splice(A.log.indexOf(e), 1); A.last = null;
+    histDrop(e); A.last = null;
     agAmt.value = toBn(e.amt); agAmt.focus();
     clearTimeout(msgTimer); $('#agMsg').innerHTML = ''; renderAgent();
   }
@@ -1625,16 +1682,51 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   function receiveCom(id) {
     const o = svc(id), amt = S.ag.pending[id] || 0; if (!amt) return;
     const sim = o.sims.find(s => s.id === S.ag.lastSim[id]) || o.sims[0];
-    sim.bal += amt; S.ag.pending[id] = 0;
+    fxApply(histAdd({ kind: 'comrecv', amt, op: id, sim: sim.id, cashD: 0, simD: amt, when: nowStr() }));   // pending goes to 0, SIM up
     showMsg('in', `${tk(amt)} কমিশন ${o.name} ${sim.name}-এ যোগ হলো। মাসের আয় বদলায়নি।`, false);
     renderAgent();
   }
+
+  // ---------- agent history: every agent money move, each one editable ----------
+  // Each entry carries its own effect on shop cash (cashD) and on one SIM (simD). Undo, delete and edit only ever
+  // reverse or re-apply that effect, so every balance stays right whatever order things happen in.
+  let histSeq = 0;
+  S.agHist = [];
+  const simFind = (op, sim) => (op && svc(op)) ? svc(op).sims.find(y => y.id === sim) : null;
+  function histAdd(e) { e.id = e.id || 'h' + (++histSeq); S.agHist.unshift(e); return e; }
+  function fxApply(e, dir) {
+    const d = dir || 1, x = simFind(e.op, e.sim);
+    S.ag.cash += d * (e.cashD || 0); if (x) x.bal += d * (e.simD || 0);
+    if (e.com) S.ag.pending[e.op] = (S.ag.pending[e.op] || 0) + d * e.com;
+    if (e.kind === 'comrecv') S.ag.pending[e.op] = (S.ag.pending[e.op] || 0) - d * e.amt;
+    return e;
+  }
+  function histDrop(e) {
+    fxApply(e, -1);
+    const i = S.ag.log.indexOf(e); if (i >= 0) S.ag.log.splice(i, 1);
+    const j = S.agHist.indexOf(e); if (j >= 0) S.agHist.splice(j, 1);
+  }
+  // cash in / cash out: shop cash and the SIM move together; commission is frozen on the entry at today's rate
+  function agentApply(mode, o, sim, v, note, rate) {
+    const sign = mode === 'in' ? 1 : -1;
+    if (rate === undefined) rate = Number((S.rates[o.id] || {})[mode]) || 0;
+    const e = { kind: mode === 'in' ? 'cashin' : 'cashout', mode, amt: v, op: o.id, opName: o.name, sim: sim.id, simName: sim.name,
+      rate, com: Math.round(v * rate / 1000), cashD: sign * v, simD: -sign * v, note: note || '', when: nowStr() };
+    fxApply(e); S.ag.log.unshift(e); histAdd(e);
+    return e;
+  }
+  // sample history: already part of the opening balances, so seeding it changes no balance
+  [{ kind: 'cashout', mode: 'out', amt: 1500, op: 'rocket', sim: 'r1', com: 0, cashD: -1500, simD: 1500, when: 'গতকাল, সন্ধ্যা ৬:৪০', note: '' },
+   { kind: 'cashadd', amt: 20000, cashD: 20000, simD: 0, note: 'বাসা থেকে আনলাম', when: 'আজ, সকাল ৮:৫০' },
+   { kind: 'buy', amt: 10000, op: 'nagad', sim: 'n1', from: 'cash', cashD: -10000, simD: 10000, when: 'আজ, সকাল ৯:০২', note: '' }
+  ].forEach(e => { e.sample = true; histAdd(e); });
 
   // ---------- agent dashboard ----------
   S.ad = { op: 'bkash', sim: null, last: null };
   function renderAgentDash() {
     const all = S.svc.filter(x => x.sims.length), simTotal = all.reduce((a, o) => a + o.sims.reduce((b, x) => b + x.bal, 0), 0);
-    $('#adSum').innerHTML = `<div><span>দোকানের ক্যাশ</span><strong class="${S.ag.cash < 0 ? 'neg' : ''}">${tk(S.ag.cash)}</strong></div>
+    $('#acNow').textContent = tk(S.ag.cash); $('#acNow').className = 'num' + (S.ag.cash < 0 ? ' neg' : '');
+    $('#adSum').innerHTML = `<div class="cash-tile" data-cashedit role="button" tabindex="0"><span>দোকানের ক্যাশ</span><b class="edit">বদলান</b><strong class="${S.ag.cash < 0 ? 'neg' : ''}">${tk(S.ag.cash)}</strong></div>
       <div><span>সিমে মোট</span><strong class="${simTotal < 0 ? 'neg' : ''}">${tk(simTotal)}</strong></div>
       <div><span>ক্যাশ + সিম</span><strong>${tk(S.ag.cash + simTotal)}</strong></div>`;
     const cin = S.ag.log.filter(x => x.mode === 'in').reduce((a, x) => a + x.amt, 0), cout = S.ag.log.filter(x => x.mode === 'out').reduce((a, x) => a + x.amt, 0);
@@ -1653,15 +1745,10 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     const o = S.ad.op && svc(S.ad.op);
     if (o && !o.sims.find(x => x.id === S.ad.sim)) S.ad.sim = o.sims[0].id;
     $('#adSimSel').innerHTML = !o ? '' : o.sims.length > 1
-      ? o.sims.map(x => `<button class="chip" data-adsim="${x.id}" aria-pressed="${x.id === S.ad.sim}">${x.name} · ${tk(x.bal)}</button>`).join('')
-      : `<span class="sim-one">${o.sims[0].name} · ${tk(o.sims[0].bal)}</span>`;
+      ? o.sims.map(x => `<button class="chip sim2" data-adsim="${x.id}" aria-pressed="${x.id === S.ad.sim}">${x.name} · ${tk(x.bal)}<small class="num">${x.no}</small></button>`).join('')
+      : `<span class="sim-one sim2">${o.sims[0].name} · ${tk(o.sims[0].bal)}<small class="num">${o.sims[0].no}</small></span>`;
+    renderHist();
   }
-  $('#agTabs').onclick = e => {
-    const t = e.target.closest('[role=tab]'); if (!t) return;
-    $$('#agTabs [role=tab]').forEach(x => x.setAttribute('aria-selected', x === t));
-    $('#agent').hidden = t.id !== 'agTabTx'; $('#agDash').hidden = t.id !== 'agTabDash';
-    if (t.id === 'agTabTx') $('#agAmt').focus(); else renderAgentDash();
-  };
   $('#agDash').addEventListener('click', e => {
     const pk = e.target.closest('[data-adpick]');
     if (pk) { const [op, sim] = pk.dataset.adpick.split(':'); S.ad.op = op; S.ad.sim = sim; renderAgentDash(); $('#adBuy').scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => $('#adAmt').focus(), 300); return; }
@@ -1669,23 +1756,177 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     const sm = e.target.closest('[data-adsim]'); if (sm) { S.ad.sim = sm.dataset.adsim; renderAgentDash(); $('#adAmt').focus(); return; }
     if (e.target.closest('#adUndo')) {
       const b = S.ad.last; if (!b) return;
-      b.x.bal -= b.amt; if (b.from === 'cash') S.ag.cash += b.amt;
+      histDrop(b.h);
       $('#adAmt').value = toBn(b.amt); S.ad.last = null; unflash('adMsg'); renderAgent(); renderRecharge();
     }
   });
+  // shop cash: bring money in, take money out, or set it to what was counted. None of these is income or expense.
+  const AC = {
+    add: { lbl: 'কত টাকা আনলেন', hint: 'মালিকের, বাসার বা ব্যাংকের টাকা দোকানে আনলেন। আয় হিসেবে ধরা হবে না।' },
+    take: { lbl: 'কত টাকা নিলেন', hint: 'দোকান থেকে টাকা নিয়ে গেলেন (বাসায়, ব্যাংকে)। ব্যয় হিসেবে ধরা হবে না।' },
+    set: { lbl: 'গুনে কত পেলেন', hint: 'ড্রয়ারে গুনে যা পেলেন তা লিখুন। পার্থক্যটা "হিসাব মেলানো" হিসেবে জমা থাকবে।' }
+  };
+  let acMode = 'add', acLast = null;
+  function renderCashForm() {
+    $$('#acMode [data-cm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cm === acMode));
+    $('#acAmtLbl').textContent = AC[acMode].lbl;
+    const v = parseAmt($('#acAmt').value);
+    let hint = AC[acMode].hint;
+    if (acMode === 'set' && v >= 0 && $('#acAmt').value !== '') { const d = v - S.ag.cash; hint = d === 0 ? 'অ্যাপের হিসাবের সাথে মিলেছে।' : `অ্যাপে ${tk(S.ag.cash)} আছে, তাই ${tk(Math.abs(d))} ${d < 0 ? 'কম' : 'বেশি'}।`; }
+    $('#acHint').textContent = hint;
+  }
+  function openCashForm() {
+    if ($('#s-agdash').hidden) go('agdash');
+    setTimeout(() => { $('#adCash').scrollIntoView({ block: 'start', behavior: 'smooth' }); $('#acAmt').focus(); }, 60);
+  }
+  document.addEventListener('click', e => { if (e.target.closest('[data-cashedit]')) openCashForm(); });
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('[data-cashedit]')) { e.preventDefault(); openCashForm(); } });
+  $('#acMode').onclick = e => { const b = e.target.closest('[data-cm]'); if (b) { acMode = b.dataset.cm; renderCashForm(); $('#acAmt').focus(); } };
+  $('#acAmt').oninput = renderCashForm;
+  function acSave() {
+    const v = parseAmt($('#acAmt').value);
+    if (!(v > 0) && !(acMode === 'set' && v === 0)) { flash('acMsg', 'err', 'টাকার অঙ্ক লিখুন'); $('#acAmt').focus(); return; }
+    const before = S.ag.cash;
+    const after = acMode === 'add' ? before + v : acMode === 'take' ? before - v : v;
+    const h = fxApply(histAdd({ kind: 'cash' + acMode, amt: v, cashD: after - before, simD: 0, note: $('#acNote').value.trim(), when: nowStr() }));
+    acLast = { before, typed: v, mode: acMode, h };
+    $('#acAmt').value = ''; $('#acNote').value = '';
+    const d = S.ag.cash - before;
+    const txt = acMode === 'add' ? `দোকানের ক্যাশে ${tk(v)} যোগ হলো।` : acMode === 'take' ? `দোকানের ক্যাশ থেকে ${tk(v)} নেওয়া হলো।`
+      : d === 0 ? 'ক্যাশ মিলেছে, কিছু বদলায়নি।' : `ক্যাশ ঠিক করা হলো: ${tk(Math.abs(d))} ${d < 0 ? 'কম' : 'বেশি'} ছিল।`;
+    flash('acMsg', S.ag.cash < 0 ? 'err' : d >= 0 ? 'in' : 'out', S.ag.cash < 0 ? txt + ' সতর্ক: দোকানের ক্যাশ শূন্যের নিচে।' : txt, 'acUndo');
+    renderAgent(); renderRecharge(); renderCashForm();
+  }
+  $('#acSave').onclick = acSave;
+  $('#acAmt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); acSave(); } });
+  $('#acMsg').addEventListener('click', e => {
+    if (!e.target.closest('#acUndo') || !acLast) return;
+    histDrop(acLast.h); acMode = acLast.mode; $('#acAmt').value = toBn(acLast.typed); acLast = null; unflash('acMsg');
+    renderAgent(); renderRecharge(); renderCashForm();
+  });
+  renderCashForm();
+
   function adSave() {
     const o = S.ad.op && svc(S.ad.op), x = o && o.sims.find(y => y.id === S.ad.sim), v = parseAmt($('#adAmt').value), from = $('#adFrom').value;
     if (!x) { flash('adMsg', 'err', 'কোনো অপারেটর চালু নেই। সেটিংসে চালু করুন।'); return; }
     if (!(v > 0)) { flash('adMsg', 'err', 'টাকার অঙ্ক লিখুন'); $('#adAmt').focus(); return; }
     // a transfer between the shop's own money: not income, not expense
-    x.bal += v; if (from === 'cash') S.ag.cash -= v;
-    S.ad.last = { x, amt: v, from };
+    const h = fxApply(histAdd({ kind: 'buy', amt: v, op: o.id, sim: x.id, from, cashD: from === 'cash' ? -v : 0, simD: v, when: nowStr() }));
+    S.ad.last = { x, amt: v, from, h };
     $('#adAmt').value = '';
     const txt = `${o.name} ${x.name}-এ ${tk(v)} ব্যালেন্স যোগ হলো। ${from === 'cash' ? 'দোকানের ক্যাশ থেকে গেল।' : 'দোকানের ক্যাশ বদলায়নি।'}`;
     flash('adMsg', S.ag.cash < 0 ? 'err' : 'out', S.ag.cash < 0 ? txt + ' সতর্ক: দোকানের ক্যাশ শূন্যের নিচে।' : txt, 'adUndo');
     renderAgent(); renderRecharge();
   }
   $('#adSave').onclick = adSave;
+
+
+  // history list: filter, search, open for details, edit, delete (with undo)
+  const HK = {
+    cashin: ['ক্যাশ ইন', 'in', 'down', 'pos'], cashout: ['ক্যাশ আউট', 'tr', 'up', 'blue'], buy: ['ব্যালেন্স কেনা', 'lend', 'down', ''],
+    cashadd: ['ক্যাশ যোগ', 'in', 'plus', 'pos'], cashtake: ['ক্যাশ তোলা', 'out', 'up', 'neg'], cashset: ['ক্যাশ গুনে ঠিক করা', 'lend', 'check', ''],
+    comrecv: ['কমিশন সিমে পেলাম', 'in', 'down', 'pos']
+  };
+  let hf = 'all', hOpen = null, hEdit = null, hDel = null, hGone = null;
+  const htmlEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const signed = n => n > 0 ? '+' + tk(n) : n < 0 ? tk(n) : tk(0);
+  const hName = e => { if (!e.op) return ''; const x = simFind(e.op, e.sim); return `${svc(e.op).name} · ${x ? x.name : ''}`; };
+  function forgetUndo(e) {   // an entry changed from history can no longer be undone from its old message
+    if (S.ag.last === e) { S.ag.last = null; $('#agMsg').innerHTML = ''; }
+    if (S.ad.last && S.ad.last.h === e) { S.ad.last = null; unflash('adMsg'); }
+    if (acLast && acLast.h === e) { acLast = null; unflash('acMsg'); }
+  }
+  function hDetail(e) {
+    const k = HK[e.kind], rows = [['ধরন', k[0]], ['সময়', e.when + (e.edited ? ' (বদলানো)' : '')]];
+    if (e.op) rows.push(['অপারেটর ও সিম', hName(e)]);
+    rows.push(['টাকা', tk(e.amt)]);
+    if (e.kind === 'cashin' || e.kind === 'cashout') rows.push(['কমিশন', e.com ? tk(e.com) : 'রেট বসানো ছিল না']);
+    if (e.kind === 'buy') rows.push(['টাকা কোথা থেকে', e.from === 'cash' ? 'দোকানের ক্যাশ থেকে' : 'অন্য জায়গা থেকে']);
+    rows.push(['দোকানের ক্যাশে', signed(e.cashD)]);
+    if (e.op) rows.push(['সিমে', signed(e.simD)]);
+    if (e.note) rows.push(['নোট', htmlEsc(e.note)]);
+    const canEdit = ['cashin', 'cashout', 'buy', 'cashadd', 'cashtake'].includes(e.kind);
+    return `<div class="hdetail"><dl class="hdl num">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+      ${hEdit === e.id ? hForm(e) : hDel === e.id
+        ? `<div class="hconfirm"><span>এই লেনদেন মুছবেন? ব্যালেন্স আগের মতো হয়ে যাবে।</span><button class="btn ghost" data-hdelno>না, রাখুন</button><button class="btn del" data-hdelyes="${e.id}">হ্যাঁ, মুছুন</button></div>`
+        : `<div class="hacts">${canEdit ? `<button class="btn ghost" data-hedit="${e.id}">বদলান</button>` : '<span class="small muted">এটা বদলানো যায় না, মুছে আবার লিখুন।</span>'}<button class="btn del" data-hdel="${e.id}">মুছুন</button></div>`}</div>`;
+  }
+  function hForm(e) {
+    const tx = e.kind === 'cashin' || e.kind === 'cashout';
+    const sims = S.svc.filter(o => o.sims.length && (o.on || o.id === e.op)).flatMap(o => o.sims.map(x =>
+      `<option value="${o.id}:${x.id}" ${o.id === e.op && x.id === e.sim ? 'selected' : ''}>${o.name} · ${x.name}</option>`)).join('');
+    return `<div class="hedit">
+      ${tx ? `<div class="field"><label for="he-kind">ধরন</label><select class="input" id="he-kind"><option value="cashin" ${e.kind === 'cashin' ? 'selected' : ''}>ক্যাশ ইন</option><option value="cashout" ${e.kind === 'cashout' ? 'selected' : ''}>ক্যাশ আউট</option></select></div>` : ''}
+      ${e.op ? `<div class="field"><label for="he-sim">সিম</label><select class="input" id="he-sim">${sims}</select></div>` : ''}
+      <div class="field"><label for="he-amt">টাকা</label><input class="input num" id="he-amt" inputmode="decimal" value="${toBn(e.amt)}"></div>
+      ${e.kind === 'buy' ? `<div class="field"><label for="he-from">টাকা কোথা থেকে</label><select class="input" id="he-from"><option value="cash" ${e.from === 'cash' ? 'selected' : ''}>দোকানের ক্যাশ থেকে</option><option value="other" ${e.from !== 'cash' ? 'selected' : ''}>অন্য জায়গা থেকে (ক্যাশ কমবে না)</option></select></div>` : ''}
+      <div class="field"><label for="he-note">নোট</label><input class="input" id="he-note" value="${htmlEsc(e.note || '')}"></div>
+      <div class="hacts"><button class="btn ghost" data-heditno>বাতিল</button><button class="btn" data-hsave="${e.id}">বদল সেভ করুন</button></div>
+      <div class="small" id="he-msg"></div></div>`;
+  }
+  function renderHist() {
+    const raw = $('#ahSearch').value.trim(), ql = fromBn(raw);
+    const list = S.agHist.filter(e => {
+      const okType = hf === 'all' || e.kind === hf || (hf === 'cash' && ['cashadd', 'cashtake', 'cashset'].includes(e.kind));
+      const hay = [HK[e.kind][0], hName(e), e.note || ''].join(' ');
+      return okType && (!raw || hay.includes(raw) || (ql && /^\d+$/.test(ql) && String(e.amt).includes(ql)));
+    });
+    $('#ahCount').textContent = toBn(list.length) + 'টা';
+    $('#ahList').innerHTML = list.length ? list.map(e => {
+      const k = HK[e.kind], open = hOpen === e.id;
+      return `<div class="hrow${open ? ' open' : ''}"><button class="li hbtn" data-hopen="${e.id}" aria-expanded="${open}">
+        ${e.op ? mi(e.op, true) : `<div class="ic ${k[1]}"><svg class="i"><use href="#i-${k[2]}"/></svg></div>`}
+        <div class="tx"><b>${k[0]}${e.op ? ' · ' + hName(e) : ''}</b><small>${e.when}${e.edited ? ' · বদলানো' : ''}${e.note ? ' · ' + htmlEsc(e.note) : ''}</small></div>
+        <div class="amt num ${k[3]}">${tk(e.amt)}${e.sample ? '<small><span class="sample">নমুনা</span></small>' : ''}</div></button>
+        ${open ? hDetail(e) : ''}</div>`;
+    }).join('') : '<p class="muted small" style="margin:0">কিছু পাওয়া যায়নি।</p>';
+  }
+  function hSave(e) {
+    const v = parseAmt($('#he-amt').value), msg = $('#he-msg');
+    if (!(v > 0)) { msg.className = 'small neg'; msg.textContent = 'টাকার অঙ্ক লিখুন'; return; }
+    const note = $('#he-note').value.trim(), kind = $('#he-kind') ? $('#he-kind').value : e.kind;
+    const [op, sim] = e.op ? $('#he-sim').value.split(':') : [null, null];
+    const idx = S.agHist.indexOf(e), li = S.ag.log.indexOf(e);
+    forgetUndo(e); histDrop(e);                 // take the old effect out ...
+    let n;                                      // ... and put the corrected one in, at the same place in the list
+    if (kind === 'cashin' || kind === 'cashout') {
+      n = agentApply(kind === 'cashin' ? 'in' : 'out', svc(op), simFind(op, sim), v, note, op === e.op && kind === e.kind ? e.rate : undefined);
+      S.ag.log.splice(S.ag.log.indexOf(n), 1); if (li >= 0) S.ag.log.splice(li, 0, n);
+    } else {
+      const from = kind === 'buy' ? $('#he-from').value : undefined;
+      n = fxApply(histAdd({ kind, amt: v, op, sim, from, note,
+        cashD: kind === 'buy' ? (from === 'cash' ? -v : 0) : kind === 'cashadd' ? v : -v, simD: kind === 'buy' ? v : 0 }));
+    }
+    S.agHist.splice(S.agHist.indexOf(n), 1); S.agHist.splice(idx, 0, n);
+    Object.assign(n, { id: e.id, when: e.when, edited: true, sample: e.sample });
+    hEdit = null; hOpen = n.id;
+    flash('ahMsg', 'in', 'লেনদেন বদলানো হলো। সব ব্যালেন্স নতুন করে হিসাব হয়েছে।');
+    renderAgent(); renderRecharge();
+  }
+  $('#ahSearch').oninput = renderHist;
+  $('#adHist').addEventListener('click', e => {
+    const t = e.target, find = id => S.agHist.find(x => x.id === id);
+    const f = t.closest('[data-hf]'); if (f) { hf = f.dataset.hf; $$('#ahFilter .chip').forEach(c => c.setAttribute('aria-pressed', c === f)); renderHist(); return; }
+    const o = t.closest('[data-hopen]'); if (o) { hOpen = hOpen === o.dataset.hopen ? null : o.dataset.hopen; hEdit = hDel = null; renderHist(); return; }
+    const ed = t.closest('[data-hedit]'); if (ed) { hEdit = ed.dataset.hedit; hDel = null; renderHist(); setTimeout(() => $('#he-amt') && $('#he-amt').focus(), 20); return; }
+    if (t.closest('[data-heditno]')) { hEdit = null; renderHist(); return; }
+    const sv = t.closest('[data-hsave]'); if (sv) { hSave(find(sv.dataset.hsave)); return; }
+    const dl = t.closest('[data-hdel]'); if (dl) { hDel = dl.dataset.hdel; hEdit = null; renderHist(); return; }
+    if (t.closest('[data-hdelno]')) { hDel = null; renderHist(); return; }
+    const yes = t.closest('[data-hdelyes]');
+    if (yes) {
+      const x = find(yes.dataset.hdelyes); forgetUndo(x);
+      hGone = { e: x, idx: S.agHist.indexOf(x), li: S.ag.log.indexOf(x) };
+      histDrop(x); hDel = hOpen = null;
+      flash('ahMsg', 'out', 'লেনদেন মুছে ফেলা হলো। ব্যালেন্স আগের মতো হয়েছে।', 'ahUndo');
+      renderAgent(); renderRecharge(); return;
+    }
+    if (t.closest('#ahUndo') && hGone) {
+      fxApply(hGone.e); S.agHist.splice(hGone.idx, 0, hGone.e); if (hGone.li >= 0) S.ag.log.splice(hGone.li, 0, hGone.e);
+      hOpen = hGone.e.id; hGone = null; unflash('ahMsg'); renderAgent(); renderRecharge();
+    }
+  });
+  $('#adHist').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id && e.target.id.startsWith('he-') && e.target.tagName === 'INPUT') { const b = $('[data-hsave]'); if (b) b.click(); } });
   $('#adAmt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); adSave(); } });
 
   // ---------- shop: customer dues ----------
@@ -1931,6 +2172,10 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     [/আয়ের (\d+)% খরচ হয়েছে/g, '$1% of income spent'],
     [/(\d+)% আছে/g, '$1% left'],
     [/(.+?)-এ ([\d,]+ ৳) ব্যালেন্স যোগ হলো।/g, '$2 balance added to $1.'],
+    [/দোকানের ক্যাশে ([\d,]+ ৳) যোগ হলো।/g, '$1 added to shop cash.'],
+    [/দোকানের ক্যাশ থেকে ([\d,]+ ৳) নেওয়া হলো।/g, '$1 taken from shop cash.'],
+    [/ক্যাশ ঠিক করা হলো: ([\d,]+ ৳) (কম|বেশি) ছিল।/g, (m, a, w) => `Cash set to the counted amount: it was ${a} ${w === 'কম' ? 'short' : 'over'}.`],
+    [/অ্যাপে ([−\d,]+ ৳) আছে, তাই ([\d,]+ ৳) (কম|বেশি)।/g, (m, a, b, w) => `The app shows ${a}, so it is ${b} ${w === 'কম' ? 'short' : 'over'}.`],
     [/সর্বোচ্চ ([\d,]+)/g, 'max $1'],
     [/(.+?) ([\d,]+ ৳) সেভ হলো/g, '$1 $2 saved']
   ];
@@ -2119,6 +2364,48 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     ['ক্যাশ + সিম', 'Cash + SIMs'],
     ['সিমে মোট', 'Total in SIMs'],
     ['ড্যাশবোর্ড', 'Dashboard'],
+    ['এই লেনদেন মুছবেন? ব্যালেন্স আগের মতো হয়ে যাবে।', 'Delete this transaction? Balances go back to how they were.'],
+    ['লেনদেন বদলানো হলো। সব ব্যালেন্স নতুন করে হিসাব হয়েছে।', 'Transaction updated. All balances recalculated.'],
+    ['লেনদেন মুছে ফেলা হলো। ব্যালেন্স আগের মতো হয়েছে।', 'Transaction deleted. Balances restored.'],
+    ['এটা বদলানো যায় না, মুছে আবার লিখুন।', "This can't be edited. Delete it and record it again."],
+    ['টাকা, সিম বা নোট দিয়ে খুঁজুন', 'Search by amount, SIM or note'],
+    ['ক্যাশ ইন / আউট লিখুন', 'Record cash in / out'],
+    ['এখান থেকেও লেখা যায়', 'You can record it here too'],
+    ['যেমন: কাস্টমারের নাম', 'e.g. customer name'],
+    ['ক্যাশ গুনে ঠিক করা', 'Cash set to counted'],
+    ['কমিশন সিমে পেলাম', 'Commission received in SIM'],
+    ['রেট বসানো ছিল না', 'No rate was set'],
+    ['অন্য জায়গা থেকে', 'Elsewhere'],
+    ['ইতিহাসে খুঁজুন', 'Search history'],
+    ['অপারেটর ও সিম', 'Operator & SIM'],
+    ['টাকা কোথা থেকে', 'Paid from'],
+    ['বদল সেভ করুন', 'Save changes'],
+    ['বাসা থেকে আনলাম', 'brought from home'],
+    ['দোকানের ক্যাশে', 'Shop cash'],
+    ['হ্যাঁ, মুছুন', 'Yes, delete'],
+    ['না, রাখুন', 'No, keep it'],
+    ['ক্যাশ যোগ', 'Cash added'],
+    ['ক্যাশ তোলা', 'Cash taken out'],
+    ['বদলানো', 'edited'],
+    ['ইতিহাস', 'History'],
+    ['সিমে', 'SIM'],
+    ['নোট', 'Note'],
+    ['মালিকের, বাসার বা ব্যাংকের টাকা দোকানে আনলেন। আয় হিসেবে ধরা হবে না।', 'Money brought into the shop from the owner, home or bank. Not counted as income.'],
+    ['দোকান থেকে টাকা নিয়ে গেলেন (বাসায়, ব্যাংকে)। ব্যয় হিসেবে ধরা হবে না।', 'Money taken out of the shop (home, bank). Not counted as an expense.'],
+    ['ড্রয়ারে গুনে যা পেলেন তা লিখুন। পার্থক্যটা "হিসাব মেলানো" হিসেবে জমা থাকবে।', 'Enter what you counted in the drawer. The difference is saved as an adjustment.'],
+    ['অ্যাপের হিসাবের সাথে মিলেছে।', 'Matches the app.'],
+    ['ক্যাশ মিলেছে, কিছু বদলায়নি।', 'Cash matches, nothing changed.'],
+    ['যেমন: বাসা থেকে আনলাম', 'e.g. brought from home'],
+    ['ক্যাশ যোগ করলাম', 'Cash added'],
+    ['গুনে ঠিক করুন', 'Set to counted'],
+    ['কত টাকা আনলেন', 'Amount brought in'],
+    ['কত টাকা নিলেন', 'Amount taken out'],
+    ['গুনে কত পেলেন', 'Amount counted'],
+    ['ক্যাশ তুললাম', 'Cash taken out'],
+    ['কী করলেন', 'What happened'],
+    ['কত টাকা', 'Amount'],
+    ['এজেন্ট ড্যাশবোর্ড', 'Agent dashboard'],
+    ['ড্যাশবোর্ড দেখুন', 'Open dashboard'],
     ['কিনলাম', 'Buy'],
     ['সাজানো ও হাতের লেখা', 'Decorative & handwriting'],
     ['সেরিফ (বইয়ের মতো)', 'Serif (book style)'],
