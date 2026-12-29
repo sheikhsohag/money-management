@@ -98,6 +98,9 @@
 .pad-btns .btn{min-height:48px}
 @media (max-width:420px){.pad-btns{grid-column:1 / -1}.pad-btns .btn{flex:1}}
 .acc-note{flex:1 1 100%;font-size:calc(13px * var(--fs,1));color:var(--muted)}
+/* while the pad is open its own note slot is used, so nothing above the square appears or disappears mid-drag */
+.set-row:has(.acc-pad:not([hidden])) .acc-note{display:none}
+.pad-note{min-height:2.6em;font-size:13px;line-height:1.3;color:var(--muted)}
 .sw-btn.plain i{box-shadow:inset 0 0 0 1.5px var(--line)}
 .sw-btn.plain i svg{stroke:var(--ink)}
 .doc-bar{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--surface);flex-wrap:wrap;max-width:100%}
@@ -1103,6 +1106,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
               <div class="pad-slider"><label for="padHue">রঙের ধরন</label><input type="range" id="padHue" min="0" max="359" value="170"></div>
               <div class="pad-foot"><span class="pad-prev" id="padPrev"></span><input class="input num" id="padHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="রঙের কোড">
                 <div class="pad-btns"><button class="btn ghost" id="padCancel">বাতিল</button><button class="btn" id="padOk">রাখুন</button></div></div>
+              <div class="pad-note" id="padNote" aria-live="polite"></div>
             </div></div>
           <div class="set-row wrap" style="padding-block:12px"><div class="tx">পটভূমির রং<small>পেছনের রং, হালকা রূপে বসবে যেন লেখা পড়া যায়</small></div>
             <div class="swatches" id="bgSel" role="radiogroup" aria-label="পটভূমির রং"><button class="sw-btn plain" role="radio" data-tint="none" aria-checked="true" style="--c:#f8f4f3;--cd:#e9dcda"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সাধারণ</button><button class="sw-btn plain" role="radio" data-tint="white" aria-checked="false" style="--c:#ffffff;--cd:#ffffff"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সাদা</button><button class="sw-btn" role="radio" data-tint="grey" aria-checked="false" style="--c:#7d848e;--cd:#7d848e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>ধূসর</button><button class="sw-btn" role="radio" data-tint="blue" aria-checked="false" style="--c:#3f6fb5;--cd:#3f6fb5"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নীল</button><button class="sw-btn" role="radio" data-tint="green" aria-checked="false" style="--c:#3c8c5a;--cd:#3c8c5a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সবুজ</button><button class="sw-btn" role="radio" data-tint="yellow" aria-checked="false" style="--c:#c99a2e;--cd:#c99a2e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>হলুদ</button><button class="sw-btn" role="radio" data-tint="pink" aria-checked="false" style="--c:#c2577a;--cd:#c2577a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>গোলাপি</button><button class="sw-btn custom" role="radio" data-tint="custom" aria-checked="false" aria-expanded="false" aria-controls="accPad" style="--c:#888;--cd:#444"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নিজের রং</button></div>
@@ -1444,6 +1448,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     $('#padPrev').style.setProperty('--c', hex);
     $$('#padGrid button').forEach(b => b.setAttribute('aria-pressed', b.dataset.hex === hex.toLowerCase()));
     PAD_APPLY[pad.target](hex);
+    const changed = pad.target === 'accent' ? !$('#accNote').hidden : !$('#' + pad.target + 'Note').hidden;
+    $('#padNote').textContent = changed ? (pad.target === 'accent' ? 'লেখা পরিষ্কার পড়ার জন্য রংটা একটু গাঢ় করা হয়েছে।' : 'লেখা পরিষ্কার পড়ার জন্য রংটা একটু হালকা করা হয়েছে।') : '';
   }
   const PAD_APPLY = {
     accent: hex => { setCustomAccent(hex); applyAccent('custom'); },
