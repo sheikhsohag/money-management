@@ -519,6 +519,42 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 /* SIM chips: name with the phone number small underneath */
 .sim2{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.2;min-height:48px;padding:5px 16px}
 .sim2 small{font-size:calc(11.5px * var(--fs,1));font-weight:500;opacity:.75;letter-spacing:.2px}
+/* reminder dropdown under the bell */
+.notif-pop{position:fixed;z-index:45;width:min(380px, calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px -18px rgba(0,0,0,.45)}
+.notif-pop::before{content:"";position:absolute;top:-8px;right:var(--arrow,20px);width:14px;height:14px;background:var(--surface);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.np-body{max-height:min(560px, calc(100vh - 110px));overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.np-head{display:flex;align-items:center;gap:8px}
+.np-head h3{margin:0;font-size:17px;flex:1}
+.np-x{width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer;font-size:22px;line-height:1}
+.np-x:hover{background:var(--surface-2)}
+.np-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line-soft);background:var(--surface);border-radius:14px;padding:12px;cursor:pointer;color:inherit}
+.np-item:hover{border-color:var(--line);background:var(--surface-2)}
+.np-item.late{background:var(--err-soft);border-color:color-mix(in srgb,var(--err) 25%,transparent)}
+.np-item.done{opacity:.7}
+.np-item .dot{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--gold-soft);color:var(--gold-text)}
+.np-item.late .dot{background:var(--err);color:#fff}
+.np-item.done .dot{background:var(--in-soft);color:var(--in)}
+.np-item .tx{flex:1;min-width:0}
+.np-item .tx b{display:block;font-weight:600}
+.np-item .tx small{font-size:13px;color:var(--muted)}
+.np-item.late .tx small{color:var(--err)}
+.np-item .chev{color:var(--muted);font-size:20px}
+.np-back{align-self:flex-start;border:0;background:none;color:var(--red-text);font-weight:600;cursor:pointer;min-height:36px;padding:0}
+.np-status{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
+.np-status.soon{background:var(--gold-soft);color:var(--gold-text)}
+.np-status.late{background:var(--err-soft);color:var(--err)}
+.np-status.done{background:var(--in-soft);color:var(--in)}
+.np-dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0}
+.np-dl dt{font-size:12px;color:var(--muted)}
+.np-dl dd{margin:0;font-weight:600}
+.np-dl .wide{grid-column:1 / -1}
+.np-steps{display:flex;flex-direction:column;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.np-steps div{display:flex;align-items:center;gap:8px;font-size:14px}
+.np-steps span:not(.mi){flex:1;min-width:0}
+.np-acts{display:flex;gap:8px;flex-wrap:wrap}
+.np-acts .btn{min-height:44px;flex:1}
+.np-foot{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:10px;border-radius:12px;background:var(--gold-soft)}
+.np-foot svg{color:var(--gold-text);flex:none;width:18px;height:18px}
 .ag-head{display:flex;justify-content:flex-end}
 .ag-head .link{min-height:36px}
 .sim-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-soft)}
@@ -636,7 +672,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
       <option>বাসা</option><option>দোকান</option><option>সব খাতা</option>
     </select>
     <button class="iconbtn" id="themeBtn" aria-label="ডার্ক মোড বদলান"><svg class="i"><use href="#i-moon"/></svg></button>
-    <button class="iconbtn" id="bellBtn" aria-label="রিমাইন্ডার, ২টা"><svg class="i"><use href="#i-bell"/></svg><span class="badge">২</span></button>
+    <button class="iconbtn" id="bellBtn" aria-label="রিমাইন্ডার" aria-haspopup="dialog" aria-expanded="false" aria-controls="notifPop"><svg class="i"><use href="#i-bell"/></svg><span class="badge" id="bellBadge">২</span></button>
   </header>
 
   <nav class="nav" id="nav" aria-label="মেনু">
@@ -818,7 +854,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     <section class="screen" id="s-dhar" hidden>
       <h2 class="st">ধার-দেনা</h2>
       <div class="grid2 num">
-        <div class="card"><div class="small muted">আমি পাবো</div><div style="font-size:calc(24px * var(--fs,1));font-weight:800" class="pos">৫,০০০ ৳</div></div>
+        <div class="card"><div class="small muted">আমি পাবো</div><div style="font-size:calc(24px * var(--fs,1));font-weight:800" class="pos num" id="dharGet">৫,০০০ ৳</div></div>
         <div class="card"><div class="small muted">আমি দেবো</div><div style="font-size:calc(24px * var(--fs,1));font-weight:800" class="neg">৮,০০০ ৳</div></div>
       </div>
       <div class="chips" role="group" aria-label="তালিকা">
@@ -832,10 +868,10 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
         <div class="person-top">
           <div class="avatar">র</div>
           <div style="flex:1;min-width:0"><b>রফিক ভাই</b><div class="small muted">০১৭১১-০০০০০০ · কাল, সকাল ১০:০০</div></div>
-          <div style="text-align:right"><div class="pos" style="font-weight:800">৩,০০০ ৳</div><span class="pill gold">পাবো</span></div>
+          <div style="text-align:right"><div class="pos num" style="font-weight:800" id="rfLeft">৩,০০০ ৳</div><span class="pill gold">পাবো</span></div>
         </div>
-        <div class="bar"><i style="width:40%"></i></div>
-        <div class="small muted num">৫,০০০ ৳ দিয়েছিলাম · ২,০০০ ৳ ফেরত পেয়েছি · ৩,০০০ ৳ বাকি</div>
+        <div class="bar"><i style="width:40%" id="rfBar"></i></div>
+        <div class="small muted num" id="rfLine">৫,০০০ ৳ দিয়েছিলাম · ২,০০০ ৳ ফেরত পেয়েছি · ৩,০০০ ৳ বাকি</div>
         <div class="hist list">
           <div class="li"><div class="ic lend"><svg class="i"><use href="#i-up"/></svg></div><div class="tx"><b>ধার দিলাম</b><small>ক্যাশ · ১০ ডিসেম্বর, বিকাল ৪:১৫</small></div><div class="amt num">৫,০০০ ৳</div></div>
           <div class="li"><div class="ic in"><svg class="i"><use href="#i-down"/></svg></div><div class="tx"><b>ফেরত পেলাম</b><small>বিকাশ · ব্যক্তিগত · ২০ ডিসেম্বর, সকাল ১১:০২ · TrxID 9KD2X1</small></div><div class="amt num pos">২,০০০ ৳</div></div>
@@ -1175,6 +1211,10 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+<!-- reminders: a dropdown anchored under the bell -->
+<div class="notif-pop" id="notifPop" role="dialog" aria-label="রিমাইন্ডার" hidden>
+  <div class="np-body" id="npBody"></div>
+</div>
 
 <script>
 (() => {
@@ -1303,10 +1343,6 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
       <button data-go="home"><svg class="i"><use href="#i-wallet"/></svg>ওয়ালেট</button>
       <button data-go="settings"><svg class="i"><use href="#i-book"/></svg>খাতা</button></div>`);
   }
-  $('#bellBtn').onclick = () => openSheet('রিমাইন্ডার', `
-    <div class="alert due"><svg class="i" style="color:var(--gold-text)"><use href="#i-clock"/></svg><div class="tx"><b>রফিক ভাই, ৩,০০০ ৳ পাবেন</b><span class="small muted">কাল সকাল ১০:০০। আজ সকাল ১০:০০-এ জানানো হয়েছে।</span></div></div>
-    <div class="alert late"><svg class="i" style="color:var(--err)"><use href="#i-alert"/></svg><div class="tx"><b>করিম স্টোর, ৮,০০০ ৳ দেবেন</b><span class="small neg">তারিখ পার হয়েছে ২ দিন আগে</span></div></div>
-    <div class="warnbox"><svg class="i"><use href="#i-alert"/></svg><div class="small">ঠিক সময়ে জানানোর অনুমতি (exact alarm) দেওয়া নেই, তাই কয়েক মিনিট আগে-পরে জানানো হতে পারে। <button class="link">অনুমতি দিন</button></div></div>`);
   let tTimer;
   function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(tTimer); tTimer = setTimeout(() => el.hidden = true, 2200); }
 
@@ -1557,13 +1593,97 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   };
   $$('[data-quick]').forEach(b => b.onclick = () => { S.add.type = b.dataset.quick; renderAdd(); go('add'); });
 
-  // ---------- dhar partial payment ----------
-  $('#payBtn').onclick = () => {
-    const v = parseAmt($('#payAmt').value), m = $('#payMsg');
-    if (!(v > 0)) { m.className = 'small neg'; m.textContent = 'কত টাকা ফেরত পেলেন লিখুন।'; return; }
-    if (v > 3000) { m.className = 'small neg'; m.textContent = 'বাকি ৩,০০০ ৳। এর বেশি শোধ লেখা যাবে না।'; return; }
-    m.className = 'small pos'; m.textContent = `${tk(v)} শোধ লেখা হলো। বাকি থাকল ${tk(3000 - v)}।` + (v === 3000 ? ' পুরো শোধ, রিমাইন্ডার বাতিল।' : '');
+  // ---------- loans with reminders (the bell shows these, with their live status) ----------
+  S.loans = {
+    rafiq: { name: 'রফিক ভাই', dir: 'get', total: 5000, due: 'কাল, সকাল ১০:০০', state: 'soon', phone: '০১৭১১-০০০০০০',
+      start: { m: 'cash', d: '১০ ডিসেম্বর, বিকাল ৪:১৫' }, pays: [{ a: 2000, m: 'bkash', d: '২০ ডিসেম্বর, সকাল ১১:০২' }],
+      remind: 'আজ সকাল ১০:০০-এ জানানো হয়েছে (পরিশোধের ২৪ ঘণ্টা আগে)' },
+    karim: { name: 'করিম স্টোর', dir: 'give', total: 8000, due: '২৫ ডিসেম্বর, সন্ধ্যা ৭:০০', state: 'late', lateBy: '২ দিন',
+      start: { m: 'cash', d: '১৮ ডিসেম্বর, দুপুর ২:৩০' }, pays: [],
+      remind: '২৪ ডিসেম্বর সন্ধ্যা ৭:০০-এ জানানো হয়েছে, তারিখ পার হওয়ার পর আবার জানানো হয়েছে' }
   };
+  const loanPaid = l => l.pays.reduce((a, p) => a + p.a, 0);
+  const loanLeft = l => l.total - loanPaid(l);
+  function renderRafiq() {
+    const l = S.loans.rafiq, left = loanLeft(l), paid = loanPaid(l);
+    $('#rfLeft').textContent = tk(left);
+    $('#rfBar').style.width = Math.round(paid / l.total * 100) + '%';
+    $('#rfLine').textContent = `${tk(l.total)} দিয়েছিলাম · ${tk(paid)} ফেরত পেয়েছি · ${tk(left)} বাকি`;
+    $('#dharGet').textContent = tk(left + 2000);   // + Sumi Apa's 2,000
+    $('#payAmt').placeholder = left > 0 ? 'সর্বোচ্চ ' + tk(left) : 'পুরো শোধ';
+  }
+  $('#payBtn').onclick = () => {
+    const l = S.loans.rafiq, left = loanLeft(l), v = parseAmt($('#payAmt').value), m = $('#payMsg');
+    if (!(v > 0)) { m.className = 'small neg'; m.textContent = 'কত টাকা ফেরত পেলেন লিখুন।'; return; }
+    if (v > left) { m.className = 'small neg'; m.textContent = `বাকি ${tk(left)}। এর বেশি শোধ লেখা যাবে না।`; return; }
+    l.pays.push({ a: v, m: ['cash', 'bkash', 'bank'][$('#payMed').selectedIndex] || 'cash', d: nowStr() });
+    $('#payAmt').value = '';
+    m.className = 'small pos'; m.textContent = `${tk(v)} শোধ লেখা হলো। বাকি থাকল ${tk(left - v)}।` + (v === left ? ' পুরো শোধ, রিমাইন্ডার বাতিল।' : '');
+    renderRafiq(); renderNotifs();
+  };
+
+  // ---------- reminder dropdown ----------
+  let npView = null;   // null = list, otherwise the loan id being shown
+  const npStatus = l => loanLeft(l) <= 0 ? ['done', 'পুরো শোধ, রিমাইন্ডার বাতিল']
+    : l.state === 'late' ? ['late', 'তারিখ পার, ' + l.lateBy + ' আগে'] : ['soon', '২৪ ঘণ্টার মধ্যে'];
+  const npTitle = l => loanLeft(l) <= 0 ? (l.dir === 'get' ? `${l.name} পুরো ফেরত দিয়েছেন` : `${l.name}কে পুরো শোধ করা হয়েছে`)
+    : l.dir === 'get' ? `${l.name} ফেরত দেবেন` : `${l.name}কে দিতে হবে`;
+  function renderNotifs() {
+    const ids = Object.keys(S.loans), active = ids.filter(id => loanLeft(S.loans[id]) > 0).length;
+    $('#bellBadge').textContent = toBn(active); $('#bellBadge').hidden = !active;
+    $('#bellBtn').setAttribute('aria-label', `রিমাইন্ডার, ${toBn(active)}টা`);
+    if ($('#notifPop').hidden) return;
+    const head = (title, back) => `<div class="np-head">${back ? '<button class="np-back" data-npback>← সব রিমাইন্ডার</button>' : `<h3>${title}</h3>`}<span style="flex:1"></span><button class="np-x" data-npclose aria-label="বন্ধ করুন">×</button></div>`;
+    if (!npView) {
+      $('#npBody').innerHTML = head('রিমাইন্ডার') + ids.map(id => {
+        const l = S.loans[id], [st, stTxt] = npStatus(l), left = loanLeft(l);
+        return `<button class="np-item ${st}" data-npopen="${id}"><span class="dot"><svg class="i"><use href="#i-${st === 'late' ? 'alert' : st === 'done' ? 'check' : 'clock'}"/></svg></span>
+          <span class="tx"><b>${npTitle(l)}</b><small>${st === 'done' ? stTxt : l.due + ' · ' + stTxt}</small></span>
+          <span class="num ${l.dir === 'get' ? 'pos' : 'neg'}" style="font-weight:700;white-space:nowrap">${tk(Math.max(left, 0))}</span><span class="chev">›</span></button>`;
+      }).join('') + `<div class="np-foot"><svg class="i"><use href="#i-alert"/></svg><div>ঠিক সময়ে জানানোর অনুমতি (exact alarm) দেওয়া নেই, তাই কয়েক মিনিট আগে-পরে জানানো হতে পারে। <button class="link" style="min-height:0">অনুমতি দিন</button></div></div>`;
+      return;
+    }
+    const l = S.loans[npView], [st, stTxt] = npStatus(l), paid = loanPaid(l), left = loanLeft(l);
+    $('#npBody').innerHTML = head('', true) + `
+      <div><h3 style="margin:0 0 6px;font-size:18px">${npTitle(l)}</h3><span class="np-status ${st}">${stTxt}</span></div>
+      <dl class="np-dl num">
+        <div><dt>ধরন</dt><dd>${l.dir === 'get' ? 'আমি পাবো' : 'আমি দেবো'}</dd></div>
+        <div><dt>বাকি</dt><dd class="${left > 0 ? (l.dir === 'get' ? 'pos' : 'neg') : 'pos'}">${tk(Math.max(left, 0))}</dd></div>
+        <div><dt>মোট</dt><dd>${tk(l.total)}</dd></div>
+        <div><dt>${l.dir === 'get' ? 'ফেরত পেয়েছি' : 'শোধ করেছি'}</dt><dd>${tk(paid)}</dd></div>
+        <div class="wide"><dt>পরিশোধের তারিখ</dt><dd>${l.due}</dd></div>
+        <div class="wide"><dt>রিমাইন্ডার</dt><dd>${left > 0 ? l.remind : 'বাতিল, পুরো শোধ হয়েছে'}</dd></div>
+        ${l.phone ? `<div class="wide"><dt>ফোন</dt><dd>${l.phone}</dd></div>` : ''}
+      </dl>
+      <div class="bar"><i style="width:${Math.round(paid / l.total * 100)}%"></i></div>
+      <div class="np-steps num">
+        <div>${mi(l.start.m)}<span>${l.dir === 'get' ? 'ধার দিলাম' : 'ধার নিলাম'} · ${l.start.d}</span><b>${tk(l.total)}</b></div>
+        ${l.pays.map(p => `<div>${mi(p.m)}<span>${l.dir === 'get' ? 'ফেরত পেলাম' : 'শোধ করলাম'} · ${p.d}</span><b class="pos">${tk(p.a)}</b></div>`).join('') || '<div><span class="muted">এখনো কিছু শোধ হয়নি।</span></div>'}
+      </div>
+      <div class="np-acts">${left > 0 && npView === 'rafiq' ? '<button class="btn" data-nppay>শোধ লিখুন</button>' : ''}<button class="btn ghost" data-npgo>ধার-দেনায় দেখুন</button></div>`;
+  }
+  function placeNotif() {   // sit right under the bell, arrow pointing at it
+    const r = $('#bellBtn').getBoundingClientRect(), pop = $('#notifPop'), right = Math.max(12, innerWidth - r.right - 4);
+    pop.style.top = (r.bottom + 10) + 'px'; pop.style.right = right + 'px';
+    pop.style.setProperty('--arrow', Math.max(12, innerWidth - right - (r.left + r.width / 2) - 7) + 'px');
+  }
+  function notifOpen(open) {
+    $('#notifPop').hidden = !open; $('#bellBtn').setAttribute('aria-expanded', open);
+    if (open) { npView = null; placeNotif(); renderNotifs(); }
+  }
+  $('#bellBtn').onclick = e => { e.stopPropagation(); notifOpen($('#notifPop').hidden); };
+  $('#notifPop').addEventListener('click', e => {
+    e.stopPropagation();
+    const o = e.target.closest('[data-npopen]'); if (o) { npView = o.dataset.npopen; renderNotifs(); return; }
+    if (e.target.closest('[data-npback]')) { npView = null; renderNotifs(); return; }
+    if (e.target.closest('[data-npclose]')) { notifOpen(false); $('#bellBtn').focus(); return; }
+    if (e.target.closest('[data-nppay]')) { notifOpen(false); go('dhar'); setTimeout(() => { $('#payAmt').scrollIntoView({ block: 'center' }); $('#payAmt').focus(); }, 60); return; }
+    if (e.target.closest('[data-npgo]')) { notifOpen(false); go('dhar'); }
+  });
+  document.addEventListener('click', () => { if (!$('#notifPop').hidden) notifOpen(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#notifPop').hidden) { notifOpen(false); $('#bellBtn').focus(); } });
+  addEventListener('resize', () => { if (!$('#notifPop').hidden) placeNotif(); });
+  renderRafiq(); renderNotifs();
 
   // ---------- agent ----------
   const agAmt = $('#agAmt');
@@ -2171,6 +2291,11 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     [/([\d,]+ ৳) বেশি খরচ হয়েছে/g, '$1 over budget'],
     [/আয়ের (\d+)% খরচ হয়েছে/g, '$1% of income spent'],
     [/(\d+)% আছে/g, '$1% left'],
+    [/(.+?) ফেরত দেবেন/g, '$1 will pay back'],
+    [/(.+?) পুরো ফেরত দিয়েছেন/g, '$1 paid back in full'],
+    [/(.+?)কে পুরো শোধ করা হয়েছে/g, 'Paid $1 in full'],
+    [/(.+?)কে দিতে হবে/g, 'Pay $1'],
+    [/তারিখ পার, (\d+) দিন আগে/g, 'Overdue, $1 days ago'],
     [/(.+?)-এ ([\d,]+ ৳) ব্যালেন্স যোগ হলো।/g, '$2 balance added to $1.'],
     [/দোকানের ক্যাশে ([\d,]+ ৳) যোগ হলো।/g, '$1 added to shop cash.'],
     [/দোকানের ক্যাশ থেকে ([\d,]+ ৳) নেওয়া হলো।/g, '$1 taken from shop cash.'],
@@ -2364,6 +2489,18 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     ['ক্যাশ + সিম', 'Cash + SIMs'],
     ['সিমে মোট', 'Total in SIMs'],
     ['ড্যাশবোর্ড', 'Dashboard'],
+    ['২৪ ডিসেম্বর সন্ধ্যা ৭:০০-এ জানানো হয়েছে, তারিখ পার হওয়ার পর আবার জানানো হয়েছে', 'Reminded on 24 December at 7:00 pm, and again after the date passed'],
+    ['আজ সকাল ১০:০০-এ জানানো হয়েছে (পরিশোধের ২৪ ঘণ্টা আগে)', 'Reminded today at 10:00 am (24 hours before the due time)'],
+    ['বাতিল, পুরো শোধ হয়েছে', 'Cancelled, fully paid'],
+    ['পুরো শোধ, রিমাইন্ডার বাতিল', 'Fully paid, reminder cancelled'],
+    ['এখনো কিছু শোধ হয়নি।', 'Nothing paid yet.'],
+    ['২৪ ঘণ্টার মধ্যে', 'Within 24 hours'],
+    ['← সব রিমাইন্ডার', '← All reminders'],
+    ['ধার-দেনায় দেখুন', 'Open in Loans'],
+    ['শোধ করেছি', 'Paid so far'],
+    ['শোধ করলাম', 'Paid'],
+    ['ফেরত পেয়েছি', 'Received back'],
+    ['ফোন', 'Phone'],
     ['এই লেনদেন মুছবেন? ব্যালেন্স আগের মতো হয়ে যাবে।', 'Delete this transaction? Balances go back to how they were.'],
     ['লেনদেন বদলানো হলো। সব ব্যালেন্স নতুন করে হিসাব হয়েছে।', 'Transaction updated. All balances recalculated.'],
     ['লেনদেন মুছে ফেলা হলো। ব্যালেন্স আগের মতো হয়েছে।', 'Transaction deleted. Balances restored.'],
