@@ -70,7 +70,7 @@
 :root[data-theme="dark"][data-accent="brick"]{--red:#9a3f1b;--red-deep:#3d1607;--red-text:#f3a07a}
 @media (prefers-color-scheme: dark){:root[data-accent="charcoal"]:not([data-theme="light"]){--red:#3a424d;--red-deep:#15191e;--red-text:#c7cfd9}}
 :root[data-theme="dark"][data-accent="charcoal"]{--red:#3a424d;--red-deep:#15191e;--red-text:#c7cfd9}
-.swatches{flex:1 1 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:470px}
+.swatches{flex:1 1 100%;min-width:0;width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px;max-width:520px}
 .sw-btn.custom i{background:conic-gradient(from 0deg,#e53935,#fb8c00,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935)}
 .sw-btn.custom.has i{background:linear-gradient(145deg,var(--c),var(--cd))}
 .sw-btn.custom:not(.has) i svg{display:none}
@@ -78,7 +78,12 @@
 .sw-btn.custom:not(.has)[aria-checked="true"] i::after{content:none}
 .acc-pad{flex:1 1 100%;max-width:470px;margin-left:auto;display:flex;flex-direction:column;gap:14px;padding:14px;border-radius:16px;background:var(--surface-2);margin-top:4px}
 .pad-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
-.pad-grid button{aspect-ratio:1;border-radius:10px;border:0;cursor:pointer;background:var(--c);min-width:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.pad-grid button{aspect-ratio:1;border-radius:10px;border:0;cursor:pointer;background:var(--c);min-width:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.pad-sv{position:relative;height:170px;border-radius:12px;cursor:crosshair;touch-action:none;
+  background:linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,var(--hue,#f00));box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.pad-sv:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.pad-knob{position:absolute;left:50%;top:50%;width:24px;height:24px;border-radius:50%;background:var(--c,#888);border:3px solid #fff;
+  box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.4);transform:translate(-50%,-50%);pointer-events:none}
 .pad-grid button[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
 .pad-slider{display:flex;flex-direction:column;gap:8px}
 .pad-slider label{font-size:calc(13px * var(--fs,1));color:var(--muted)}
@@ -1094,15 +1099,17 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
             <div class="acc-note" id="accNote" hidden>লেখা পরিষ্কার পড়ার জন্য রংটা একটু গাঢ় করা হয়েছে।</div>
             <div class="acc-pad" id="accPad" hidden>
               <div class="pad-grid" id="padGrid" role="group" aria-label="তৈরি রং"></div>
+              <div class="pad-sv" id="padSV" role="slider" tabindex="0" aria-label="রঙের উজ্জ্বলতা ও গাঢ়ত্ব" aria-valuetext=""><span class="pad-knob" id="padKnob"></span></div>
               <div class="pad-slider"><label for="padHue">রঙের ধরন</label><input type="range" id="padHue" min="0" max="359" value="170"></div>
-              <div class="pad-slider"><label for="padLight">হালকা-গাঢ়</label><input type="range" id="padLight" min="18" max="62" value="36"></div>
               <div class="pad-foot"><span class="pad-prev" id="padPrev"></span><input class="input num" id="padHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="রঙের কোড">
                 <div class="pad-btns"><button class="btn ghost" id="padCancel">বাতিল</button><button class="btn" id="padOk">রাখুন</button></div></div>
             </div></div>
           <div class="set-row wrap" style="padding-block:12px"><div class="tx">পটভূমির রং<small>পেছনের রং, হালকা রূপে বসবে যেন লেখা পড়া যায়</small></div>
-            <div class="swatches" id="bgSel" role="radiogroup" aria-label="পটভূমির রং"><button class="sw-btn plain" role="radio" data-tint="none" aria-checked="true" style="--c:#ffffff;--cd:#d9d2d0"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সাধারণ</button><button class="sw-btn" role="radio" data-tint="grey" aria-checked="false" style="--c:#7d848e;--cd:#7d848e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>ধূসর</button><button class="sw-btn" role="radio" data-tint="blue" aria-checked="false" style="--c:#3f6fb5;--cd:#3f6fb5"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নীল</button><button class="sw-btn" role="radio" data-tint="green" aria-checked="false" style="--c:#3c8c5a;--cd:#3c8c5a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সবুজ</button><button class="sw-btn" role="radio" data-tint="yellow" aria-checked="false" style="--c:#c99a2e;--cd:#c99a2e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>হলুদ</button><button class="sw-btn" role="radio" data-tint="pink" aria-checked="false" style="--c:#c2577a;--cd:#c2577a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>গোলাপি</button><button class="sw-btn custom" role="radio" data-tint="custom" aria-checked="false" aria-expanded="false" aria-controls="accPad" style="--c:#888;--cd:#444"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নিজের রং</button></div></div>
+            <div class="swatches" id="bgSel" role="radiogroup" aria-label="পটভূমির রং"><button class="sw-btn plain" role="radio" data-tint="none" aria-checked="true" style="--c:#f8f4f3;--cd:#e9dcda"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সাধারণ</button><button class="sw-btn plain" role="radio" data-tint="white" aria-checked="false" style="--c:#ffffff;--cd:#ffffff"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সাদা</button><button class="sw-btn" role="radio" data-tint="grey" aria-checked="false" style="--c:#7d848e;--cd:#7d848e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>ধূসর</button><button class="sw-btn" role="radio" data-tint="blue" aria-checked="false" style="--c:#3f6fb5;--cd:#3f6fb5"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নীল</button><button class="sw-btn" role="radio" data-tint="green" aria-checked="false" style="--c:#3c8c5a;--cd:#3c8c5a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সবুজ</button><button class="sw-btn" role="radio" data-tint="yellow" aria-checked="false" style="--c:#c99a2e;--cd:#c99a2e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>হলুদ</button><button class="sw-btn" role="radio" data-tint="pink" aria-checked="false" style="--c:#c2577a;--cd:#c2577a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>গোলাপি</button><button class="sw-btn custom" role="radio" data-tint="custom" aria-checked="false" aria-expanded="false" aria-controls="accPad" style="--c:#888;--cd:#444"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নিজের রং</button></div>
+            <div class="acc-note" id="bgNote" hidden>লেখা পরিষ্কার পড়ার জন্য রংটা একটু হালকা করা হয়েছে।</div></div>
           <div class="set-row wrap" style="padding-block:12px"><div class="tx">কার্ডের রং<small>কার্ড ও বক্সের রং</small></div>
-            <div class="swatches" id="cardSel" role="radiogroup" aria-label="কার্ডের রং"><button class="sw-btn plain" role="radio" data-tint="none" aria-checked="true" style="--c:#ffffff;--cd:#d9d2d0"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সাধারণ</button><button class="sw-btn" role="radio" data-tint="grey" aria-checked="false" style="--c:#7d848e;--cd:#7d848e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>ধূসর</button><button class="sw-btn" role="radio" data-tint="blue" aria-checked="false" style="--c:#3f6fb5;--cd:#3f6fb5"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নীল</button><button class="sw-btn" role="radio" data-tint="green" aria-checked="false" style="--c:#3c8c5a;--cd:#3c8c5a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সবুজ</button><button class="sw-btn" role="radio" data-tint="yellow" aria-checked="false" style="--c:#c99a2e;--cd:#c99a2e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>হলুদ</button><button class="sw-btn" role="radio" data-tint="pink" aria-checked="false" style="--c:#c2577a;--cd:#c2577a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>গোলাপি</button><button class="sw-btn custom" role="radio" data-tint="custom" aria-checked="false" aria-expanded="false" aria-controls="accPad" style="--c:#888;--cd:#444"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নিজের রং</button></div></div>
+            <div class="swatches" id="cardSel" role="radiogroup" aria-label="কার্ডের রং"><button class="sw-btn plain" role="radio" data-tint="none" aria-checked="true" style="--c:#f8f4f3;--cd:#e9dcda"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সাধারণ</button><button class="sw-btn plain" role="radio" data-tint="white" aria-checked="false" style="--c:#ffffff;--cd:#ffffff"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সাদা</button><button class="sw-btn" role="radio" data-tint="grey" aria-checked="false" style="--c:#7d848e;--cd:#7d848e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>ধূসর</button><button class="sw-btn" role="radio" data-tint="blue" aria-checked="false" style="--c:#3f6fb5;--cd:#3f6fb5"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নীল</button><button class="sw-btn" role="radio" data-tint="green" aria-checked="false" style="--c:#3c8c5a;--cd:#3c8c5a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>সবুজ</button><button class="sw-btn" role="radio" data-tint="yellow" aria-checked="false" style="--c:#c99a2e;--cd:#c99a2e"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>হলুদ</button><button class="sw-btn" role="radio" data-tint="pink" aria-checked="false" style="--c:#c2577a;--cd:#c2577a"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>গোলাপি</button><button class="sw-btn custom" role="radio" data-tint="custom" aria-checked="false" aria-expanded="false" aria-controls="accPad" style="--c:#888;--cd:#444"><i><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg></i>নিজের রং</button></div>
+            <div class="acc-note" id="cardNote" hidden>লেখা পরিষ্কার পড়ার জন্য রংটা একটু হালকা করা হয়েছে।</div></div>
           <div class="set-row wrap" style="padding-block:12px"><div class="tx">লেখা<small>ফন্ট ও আকার, পুরো অ্যাপে</small></div>
             <div class="doc-bar" role="toolbar" aria-label="লেখার ফন্ট ও আকার">
               <div class="dd">
@@ -1379,11 +1386,21 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 
   // background and card colours: the chosen colour goes in as a soft tint, with its own dark-mode shade,
   // so text keeps its contrast whatever is picked
-  const TINTS = [['none', 'সাধারণ', null], ['grey', 'ধূসর', '#7d848e'], ['blue', 'নীল', '#3f6fb5'], ['green', 'সবুজ', '#3c8c5a'], ['yellow', 'হলুদ', '#c99a2e'], ['pink', 'গোলাপি', '#c2577a']];
+  const TINTS = [['none', 'সাধারণ', null], ['white', 'সাদা', '#ffffff'], ['grey', 'ধূসর', '#7d848e'], ['blue', 'নীল', '#3f6fb5'], ['green', 'সবুজ', '#3c8c5a'], ['yellow', 'হলুদ', '#c99a2e'], ['pink', 'গোলাপি', '#c2577a']];
   const tint = { bg: { id: 'none', custom: null }, card: { id: 'none', custom: null } };
-  function tintCss(kind, hex) {
+  // presets (grey, blue ...) go in as a soft tint; white and custom colours go in as picked,
+  // only lightened when dark text would be hard to read on them
+  const readable = hex => { let c = hex, n = 0; while (lumOf(c) < 0.5 && n++ < 60) c = mixHex(c, '#ffffff', .05); return c; };
+  function tintCss(kind, hex, exact) {
     if (!hex) return '';
     const a = kind === 'bg' ? 'data-bgc' : 'data-cardc';
+    if (exact) {
+      const c = readable(hex), white = hex.toLowerCase() === '#ffffff';
+      const L = kind === 'bg' ? `--bg:${c};--surface-2:${mixHex(c, '#000000', .05)}` : `--surface:${c};--line-soft:${mixHex(c, '#000000', .08)}`;
+      const D = kind === 'bg' ? `--bg:${mixHex('#100e0e', hex, .16)};--surface-2:${mixHex('#1e1c1c', hex, .24)}` : `--surface:${mixHex('#1b1919', hex, .2)};--line-soft:${mixHex('#262323', hex, .26)}`;
+      // white is a light-mode choice: dark mode keeps its own dark colours
+      return `:root[${a}]{${L}}` + (white ? '' : `@media (prefers-color-scheme: dark){:root[${a}]:not([data-theme="light"]){${D}}}:root[data-theme="dark"][${a}]{${D}}`);
+    }
     const L = kind === 'bg' ? `--bg:${mixHex('#ffffff', hex, .09)};--surface-2:${mixHex('#ffffff', hex, .16)}` : `--surface:${mixHex('#ffffff', hex, .08)};--line-soft:${mixHex('#ffffff', hex, .2)}`;
     const D = kind === 'bg' ? `--bg:${mixHex('#100e0e', hex, .13)};--surface-2:${mixHex('#1e1c1c', hex, .2)}` : `--surface:${mixHex('#1b1919', hex, .17)};--line-soft:${mixHex('#262323', hex, .22)}`;
     return `:root[${a}]{${L}}@media (prefers-color-scheme: dark){:root[${a}]:not([data-theme="light"]){${D}}}:root[data-theme="dark"][${a}]{${D}}`;
@@ -1391,7 +1408,9 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   function applyTint(kind, id, customHex) {
     const t = tint[kind]; t.id = id; if (customHex) t.custom = customHex;
     const hex = id === 'custom' ? t.custom : (TINTS.find(x => x[0] === id) || [])[2];
-    $('#' + kind + 'Css').textContent = tintCss(kind, hex);
+    const exact = id === 'custom' || id === 'white';
+    $('#' + kind + 'Css').textContent = tintCss(kind, hex, exact);
+    $('#' + kind + 'Note').hidden = !(exact && hex && readable(hex) !== hex);
     const attr = kind === 'bg' ? 'bgc' : 'cardc';
     if (hex) document.documentElement.dataset[attr] = '1'; else delete document.documentElement.dataset[attr];
     $$('#' + kind + 'Sel [data-tint]').forEach(b => b.setAttribute('aria-checked', b.dataset.tint === id));
@@ -1400,22 +1419,28 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     try { localStorage.setItem('hisab-' + kind, id); if (t.custom) localStorage.setItem('hisab-' + kind + '-custom', t.custom); else localStorage.removeItem('hisab-' + kind + '-custom'); } catch (e) {}
   }
 
-  // in-app colour pad: ready colours + hue and light/dark sliders + hex code; changes show live, "বাতিল" puts the old colour back
+  // in-app colour pad: 32 ready colours (white, greys, black, pastels, bright, deep), a shade/brightness square,
+  // a hue slider and a hex box. Changes show live; "বাতিল" puts the old colour back.
   const hslHex = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
     return rgbToHex([0, 8, 4].map(n => 255 * (l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)))))); };
-  const hexHsl = hex => { let [r, g, b] = hexToRgb(hex).map(v => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
-    let h = 0, s = 0; if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
-    return [Math.round(h), Math.round(s * 100), Math.round(l * 100)]; };
-  const PAD = [355, 20, 38, 130, 165, 200, 225, 275].flatMap(h => [hslHex(h, 65, 40)]).concat([350, 15, 45, 150, 180, 210, 245, 300].map(h => hslHex(h, 55, 28)));
-  const pad = { s: 62, before: null, target: 'accent' };
+  const hsvHex = (h, s, v) => { s /= 100; v /= 100; const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+    return rgbToHex([f(5), f(3), f(1)].map(x => x * 255)); };
+  const hexHsv = hex => { const [r, g, b] = hexToRgb(hex).map(x => x / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let h = 0; if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [Math.round((h * 60 + 360) % 360), mx ? Math.round(d / mx * 100) : 0, Math.round(mx * 100)]; };
+  const PAD = ['#ffffff', '#f5f5f5', '#e0e0e0', '#bdbdbd', '#9e9e9e', '#616161', '#424242', '#000000',
+    '#ffcdd2', '#ffe0b2', '#fff9c4', '#c8e6c9', '#b2dfdb', '#bbdefb', '#d1c4e9', '#f8bbd0',
+    '#e53935', '#fb8c00', '#fdd835', '#43a047', '#00897b', '#1e88e5', '#5e35b1', '#d81b60',
+    '#8e1c1c', '#a84300', '#8d6e00', '#1b5e20', '#004d40', '#0d47a1', '#311b92', '#880e4f'];
+  const pad = { h: 170, s: 60, v: 50, before: null, target: 'accent' };
   function padShow(hex, from) {
-    const [h, , l] = hexHsl(hex);
-    if (from !== 'slider') { $('#padHue').value = h; $('#padLight').value = Math.max(18, Math.min(62, l)); }
+    if (from !== 'sv' && from !== 'hue') { const [h, sat, val] = hexHsv(hex); if (sat > 0) pad.h = h; pad.s = sat; pad.v = val; $('#padHue').value = pad.h; }
     if (from !== 'hex') $('#padHex').value = hex.toUpperCase();
-    const hue = +$('#padHue').value;
-    $('#padHue').style.setProperty('--track', 'linear-gradient(90deg,' + [0, 60, 120, 180, 240, 300, 360].map(x => hslHex(x % 360, pad.s, 45)).join(',') + ')');
-    $('#padLight').style.setProperty('--track', `linear-gradient(90deg,${hslHex(hue, pad.s, 18)},${hslHex(hue, pad.s, 62)})`);
-    $('#padHue').style.setProperty('--thumb', hex); $('#padLight').style.setProperty('--thumb', hex);
+    $('#padSV').style.setProperty('--hue', hsvHex(pad.h, 100, 100));
+    const k = $('#padKnob'); k.style.left = pad.s + '%'; k.style.top = (100 - pad.v) + '%'; k.style.setProperty('--c', hex);
+    $('#padSV').setAttribute('aria-valuetext', hex.toUpperCase());
+    $('#padHue').style.setProperty('--track', 'linear-gradient(90deg,' + [0, 60, 120, 180, 240, 300, 360].map(x => hsvHex(x % 360, 100, 100)).join(',') + ')');
+    $('#padHue').style.setProperty('--thumb', hsvHex(pad.h, 100, 100));
     $('#padPrev').style.setProperty('--c', hex);
     $$('#padGrid button').forEach(b => b.setAttribute('aria-pressed', b.dataset.hex === hex.toLowerCase()));
     PAD_APPLY[pad.target](hex);
@@ -1439,9 +1464,22 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     padShow(start);
   }
   function padClose() { $('#accPad').hidden = true; $$('.swatches .custom').forEach(b => b.setAttribute('aria-expanded', 'false')); }
-  $('#padGrid').onclick = e => { const b = e.target.closest('[data-hex]'); if (b) { pad.s = 62; padShow(b.dataset.hex); } };
-  $('#padHue').oninput = $('#padLight').oninput = () => padShow(hslHex(+$('#padHue').value, pad.s, +$('#padLight').value), 'slider');
-  $('#padHex').oninput = e => { let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) { pad.s = Math.max(20, hexHsl(v)[1]); padShow(v.toLowerCase(), 'hex'); } };
+  $('#padGrid').onclick = e => { const b = e.target.closest('[data-hex]'); if (b) padShow(b.dataset.hex); };
+  $('#padHue').oninput = () => { pad.h = +$('#padHue').value; padShow(hsvHex(pad.h, pad.s, pad.v), 'hue'); };
+  // drag (mouse or finger) on the square: left-right = how strong the colour is, up-down = how bright
+  function svFrom(e) {
+    const r = $('#padSV').getBoundingClientRect(), cl = x => Math.max(0, Math.min(1, x));
+    pad.s = Math.round(cl((e.clientX - r.left) / r.width) * 100); pad.v = Math.round((1 - cl((e.clientY - r.top) / r.height)) * 100);
+    padShow(hsvHex(pad.h, pad.s, pad.v), 'sv');
+  }
+  $('#padSV').addEventListener('pointerdown', e => { e.preventDefault(); $('#padSV').focus(); $('#padSV').setPointerCapture(e.pointerId); svFrom(e); });
+  $('#padSV').addEventListener('pointermove', e => { if (e.buttons) svFrom(e); });
+  $('#padSV').addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, 2], ArrowDown: [0, -2] }[e.key]; if (!d) return;
+    e.preventDefault(); pad.s = Math.max(0, Math.min(100, pad.s + d[0])); pad.v = Math.max(0, Math.min(100, pad.v + d[1]));
+    padShow(hsvHex(pad.h, pad.s, pad.v), 'sv');
+  });
+  $('#padHex').oninput = e => { let v = e.target.value.trim(); if (!v.startsWith('#')) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) padShow(v.toLowerCase(), 'hex'); };
   $('#padOk').onclick = padClose;
   $('#padCancel').onclick = () => {
     const b = pad.before; padClose();
@@ -2489,6 +2527,9 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     ['ক্যাশ + সিম', 'Cash + SIMs'],
     ['সিমে মোট', 'Total in SIMs'],
     ['ড্যাশবোর্ড', 'Dashboard'],
+    ['লেখা পরিষ্কার পড়ার জন্য রংটা একটু হালকা করা হয়েছে।', 'The color was lightened a little so text stays easy to read.'],
+    ['রঙের উজ্জ্বলতা ও গাঢ়ত্ব', 'Color strength and brightness'],
+    ['সাদা', 'White'],
     ['২৪ ডিসেম্বর সন্ধ্যা ৭:০০-এ জানানো হয়েছে, তারিখ পার হওয়ার পর আবার জানানো হয়েছে', 'Reminded on 24 December at 7:00 pm, and again after the date passed'],
     ['আজ সকাল ১০:০০-এ জানানো হয়েছে (পরিশোধের ২৪ ঘণ্টা আগে)', 'Reminded today at 10:00 am (24 hours before the due time)'],
     ['বাতিল, পুরো শোধ হয়েছে', 'Cancelled, fully paid'],
