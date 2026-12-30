@@ -575,6 +575,59 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 .sim-row .btn{min-height:40px;padding:0 12px;font-size:14px}
 @media (max-width:420px){.sim-row{grid-template-columns:auto minmax(0,1fr) auto}.sim-row .btn{grid-column:2 / -1;justify-self:start}}
 
+/* ---------- personal ledger ---------- */
+.quick3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.quick3 .btn{min-height:48px;padding:0 8px;font-size:15px;gap:6px}
+.quick3 .btn svg{width:18px;height:18px}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.mnav{display:flex;align-items:center;gap:6px}
+.mnav b{min-width:120px;text-align:center}
+.mnav button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:20px;color:var(--ink)}
+.cs-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.cs-top strong{display:block;font-size:calc(28px * min(var(--fs,1), 1.3));font-weight:800;line-height:1.15}
+.bar.big{height:12px;margin-top:12px}
+.cs-status{margin-top:8px;font-weight:600}
+.cs-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:var(--muted)}
+.cs-meta b{color:var(--ink)}
+.ct-in .input{min-height:38px;width:120px;text-align:right}
+.ct-new{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:12px}
+.chip.wchip{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;min-height:52px}
+.chip.wchip > span:last-child{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+.chip.wchip small{font-size:12px;opacity:.75}
+.rem-list{display:flex;flex-direction:column;gap:6px}
+.rem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+.rem .tx{flex:1;min-width:0}
+.rem .tx b{display:block;font-size:14px}
+.rem .tx small{font-size:12.5px;color:var(--muted)}
+.rem-dot{width:10px;height:10px;border-radius:50%;background:var(--muted-2);flex:none}
+.rem.sent .rem-dot{background:var(--in)}
+.rem.wait .rem-dot{background:var(--gold)}
+.rem-st{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.rem.sent .rem-st{color:var(--in)}
+.rem.wait .rem-st{color:var(--gold-text)}
+.ln-top{width:100%;border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
+.ln-sec{display:flex;flex-direction:column;gap:8px}
+.ln-sec > .lbl{font-size:13px;font-weight:700;color:var(--muted)}
+.ln-pay{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.ln-form{display:flex;flex-direction:column;gap:12px}
+.btn.del{background:var(--err-soft);color:var(--err);box-shadow:none}
+.link.xs{min-height:0;font-size:12.5px;padding:0 0 0 6px}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.mw-fix{flex:1 1 100%;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;padding:10px;border-radius:12px;background:var(--surface-2)}
+.mw-fix .small{grid-column:1 / -1}
+.mw-new{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.mw-new .hacts,.mw-new .small{grid-column:1 / -1}
+.np-status.later{background:var(--surface-2);color:var(--muted)}
+.np-item.later .dot{background:var(--surface-2);color:var(--muted)}
+.hrow .hbtn.static{cursor:pointer}
+@media (max-width:420px){
+  .ln-pay{grid-template-columns:1fr 1fr}.ln-pay .btn{grid-column:1 / -1}
+  .mw-new{grid-template-columns:1fr 1fr}.mw-new .field:first-child{grid-column:1 / -1}
+  .ct-new{grid-template-columns:1fr 1fr}.ct-new .btn{grid-column:1 / -1}
+  .mw-fix{grid-template-columns:1fr 1fr}.mw-fix .field{grid-column:1 / -1}
+  .quick3 .btn{font-size:13.5px}
+}
+
 /* settings */
 .set-group{display:flex;flex-direction:column}
 .set-row{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line);padding:6px 0}
@@ -686,6 +739,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   <nav class="nav" id="nav" aria-label="মেনু">
     <button data-go="home" aria-current="page"><svg class="i"><use href="#i-home"/></svg>হোম</button>
     <button data-go="tx"><svg class="i"><use href="#i-list"/></svg>লেনদেন</button>
+    <button data-go="cost" class="side-only"><svg class="i"><use href="#i-pie"/></svg>খরচ</button>
+    <button data-go="money" class="side-only"><svg class="i"><use href="#i-wallet"/></svg>আমার টাকা</button>
     <button data-go="add" class="add-tab"><span class="plus"><svg class="i"><use href="#i-plus"/></svg></span>যোগ</button>
     <button data-go="dhar"><svg class="i"><use href="#i-hand"/></svg>ধার-দেনা</button>
     <button data-go="agent" data-feature="agent"><svg class="i"><use href="#i-agent"/></svg>এজেন্ট</button>
@@ -712,50 +767,38 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
       <div class="home-col">
       <div class="hero">
         <div class="k">নিট অবস্থা <span class="sample">নমুনা</span></div>
-        <div class="big num">৬৮,৫০০<span class="cur">৳</span></div>
-        <div class="delta">গত মাসের চেয়ে <b>+১৬,৩৫০ ৳</b> বেশি</div>
+        <div class="big num" id="hNet"></div>
+        <div class="delta" id="hDelta"></div>
         <div class="row num">
-          <div><span>মোট টাকা</span><strong>৭১,৫০০ ৳</strong></div>
-          <div><span>পাবেন</span><strong>৫,০০০ ৳</strong></div>
-          <div><span>দেবেন</span><strong>৮,০০০ ৳</strong></div>
+          <div><span>মোট টাকা</span><strong id="hTot"></strong></div>
+          <div><span>পাবেন</span><strong id="hGet"></strong></div>
+          <div><span>দেবেন</span><strong id="hGive"></strong></div>
         </div>
       </div>
-
-      <div class="alerts">
-        <div class="alert due">
-          <div class="dot"><svg class="i"><use href="#i-clock"/></svg></div>
-          <div class="tx"><b>রফিক ভাই ফেরত দেবেন</b><span class="small muted">কাল, সকাল ১০:০০</span></div>
-          <div class="amt num pos">৩,০০০ ৳<small class="muted">পাবেন</small></div>
-        </div>
-        <div class="alert late">
-          <div class="dot"><svg class="i"><use href="#i-alert"/></svg></div>
-          <div class="tx"><b>করিম স্টোরকে দিতে হবে</b><span class="small neg">তারিখ পার, ২ দিন আগে</span></div>
-          <div class="amt num neg">৮,০০০ ৳<small>দেবেন</small></div>
-        </div>
+      <div class="quick3">
+        <button class="btn" data-go="cost" data-focus="caAmt"><svg class="i"><use href="#i-up"/></svg>খরচ লিখুন</button>
+        <button class="btn ghost" data-go="money" data-focus="mvAmt"><svg class="i"><use href="#i-swap"/></svg>টাকা সরান</button>
+        <button class="btn ghost" data-go="dhar" data-lnnew="1"><svg class="i"><use href="#i-hand"/></svg>ধার লিখুন</button>
       </div>
-
+      <div class="alerts" id="hAlerts"></div>
       <div class="card">
-        <div class="sec-h"><h3>ওয়ালেট</h3><button class="link" data-go="settings">সাজান</button></div>
-        <div class="wallets num">
-          <div class="wal-row"><span class="mi lg mi-cash"><svg><use href="#i-cash"/></svg></span><div class="tx"><b>ক্যাশ</b><small>ঘরের ক্যাশ</small></div><div class="amt">১২,৫০০ ৳</div></div>
-          <div class="wal-row"><span class="mi lg mi-bkash" data-logo="bkash"><svg><use href="#i-mfs"/></svg><b class="ltr">বি</b></span><div class="tx"><b>বিকাশ</b><small>ব্যক্তিগত</small></div><div class="amt">৮,২০০ ৳</div></div>
-          <div class="wal-row"><span class="mi lg mi-nagad" data-logo="nagad"><svg><use href="#i-mfs"/></svg><b class="ltr">ন</b></span><div class="tx"><b>নগদ</b><small>ব্যক্তিগত</small></div><div class="amt">৩,৮০০ ৳</div></div>
-          <div class="wal-row"><span class="mi lg mi-bank"><svg><use href="#i-bank"/></svg></span><div class="tx"><b>ব্যাংক</b><small>সঞ্চয়ী হিসাব</small></div><div class="amt">৪৭,০০০ ৳</div></div>
-        </div>
-        <div class="wal-total num"><span>মোট</span><span>৭১,৫০০ ৳</span></div>
+        <div class="sec-h"><h3>কোথায় কত আছে</h3><button class="link" data-go="money">বদলান</button></div>
+        <div class="wallets num" id="hWallets"></div>
+        <div class="wal-total num"><span>মোট</span><span id="hWTotal"></span></div>
       </div>
       </div>
 
       <div class="home-col">
       <div class="card">
-        <div class="sec-h"><h3>ডিসেম্বর মাস</h3><span class="small muted">১–২৭ তারিখ</span></div>
-        <div class="stats3 num">
-          <div class="s-in"><span>আয়</span><strong class="pos">৪৫,০০০</strong></div>
-          <div class="s-out"><span>ব্যয়</span><strong class="neg">২৮,৬৫০</strong></div>
-          <div class="s-left"><span>হাতে আছে</span><strong>১৬,৩৫০</strong></div>
-        </div>
-        <div class="split" aria-hidden="true"><i style="width:64%;background:var(--err)"></i><i style="width:36%;background:var(--gold)"></i></div>
-        <div class="split-cap num"><span>আয়ের ৬৪% খরচ হয়েছে</span><span>৩৬% আছে</span></div>
+        <div class="sec-h"><h3 id="hMonthT"></h3><span class="small muted num" id="hMonthS"></span></div>
+        <div class="stats3 num" id="hStats"></div>
+        <div class="split" id="hSplit" aria-hidden="true"></div>
+        <div class="split-cap num" id="hSplitCap"></div>
+      </div>
+
+      <div class="card" data-feature="budget">
+        <div class="sec-h"><h3>খরচ বনাম লক্ষ্য</h3><button class="link" data-go="cost">সব খাত</button></div>
+        <div id="hBudget"></div>
       </div>
 
       <div class="card" data-feature="recharge">
@@ -777,13 +820,6 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
         </div>
       </div>
 
-      <div class="card" data-feature="budget">
-        <div class="sec-h"><h3>বাজেট</h3><span class="small muted">এই মাস</span></div>
-        <div class="budget-row"><div class="t"><b>বাজার</b><span class="num">৮,২০০ <span class="muted">/ ১০,০০০ ৳</span></span></div><div class="bar"><i style="width:82%"></i></div></div>
-        <div class="budget-row"><div class="t"><b>যাতায়াত</b><span class="num">২,৯০০ <span class="muted">/ ৩,০০০ ৳</span></span></div><div class="bar"><i class="warn" style="width:97%"></i></div><span class="small" style="color:var(--gold-text)">আর ১০০ ৳ বাকি</span></div>
-        <div class="budget-row"><div class="t"><b>বাইরে খাওয়া</b><span class="num neg">২,৪০০ <span class="muted">/ ২,০০০ ৳</span></span></div><div class="bar"><i class="over" style="width:100%"></i></div><span class="small neg">৪০০ ৳ বেশি খরচ হয়েছে</span></div>
-      </div>
-
       <div class="card">
         <div class="sec-h"><h3>শেষ লেনদেন</h3><button class="link" data-go="tx">সব দেখুন</button></div>
         <div class="list" id="homeRecent"></div>
@@ -803,8 +839,85 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
         <button class="chip sm" data-f="tr" aria-pressed="false">টাকা সরানো</button>
         <button class="chip sm" data-f="lend" aria-pressed="false">ধার</button>
       </div>
+      <div id="txMsg" aria-live="polite"></div>
       <div class="card" id="txList"></div>
-      <p class="hint">লেনদেনে চাপ দিলে বদলানো ও মোছার বোতাম আসবে।</p>
+      <p class="hint">কোনো লেনদেনে চাপ দিলে পুরো বিবরণ, বদলানো ও মোছার বোতাম আসবে।</p>
+    </section>
+
+    <!-- ================= COST (household expenses) ================= -->
+    <section class="screen" id="s-cost" hidden>
+      <div class="sec-h" style="margin:0"><h2 class="st">খরচ</h2>
+        <div class="mnav"><button data-mshift="-1" aria-label="আগের মাস">‹</button><b id="csMonthT"></b><button data-mshift="1" aria-label="পরের মাস">›</button></div></div>
+      <div class="card" id="csSum"></div>
+      <div class="card" id="caCard">
+        <div class="sec-h"><h3>খরচ লিখুন</h3><span class="small muted">কী, কোন খাতে, কোন মাধ্যমে</span></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="amount-box"><input id="caAmt" inputmode="decimal" placeholder="০" aria-label="খরচের টাকা" autocomplete="off"><span>৳</span></div>
+          <div class="lbl">খাত</div><div class="chips wrap" id="caCats" role="group" aria-label="খাত"></div>
+          <div class="lbl">কোন মাধ্যমে</div><div class="chips" id="caW" role="group" aria-label="মাধ্যম"></div>
+          <div class="grid2"><div class="field"><label for="caDate">তারিখ</label><input class="input" type="date" id="caDate"></div><div class="field"><label for="caTime">সময়</label><input class="input" type="time" id="caTime"></div></div>
+          <div class="field"><label for="caNote">নোট (না দিলেও চলবে)</label><input class="input" id="caNote" placeholder="যেমন: মাছ, সবজি"></div>
+          <button class="btn block" id="caSave">সেভ করুন</button>
+          <div id="caMsg" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-h"><h3>খাত ধরে খরচ বনাম লক্ষ্য</h3><button class="link" id="ctEditBtn">লক্ষ্য বদলান</button></div>
+        <div id="csCats"></div>
+        <div class="ct-new" id="ctNew" hidden><input class="input" id="ctNewName" placeholder="নতুন খাতের নাম" aria-label="নতুন খাতের নাম"><input class="input num" id="ctNewTgt" inputmode="numeric" placeholder="লক্ষ্য ৳" aria-label="নতুন খাতের লক্ষ্য"><button class="btn" id="ctNewAdd">যোগ</button></div>
+      </div>
+      <div class="card">
+        <div class="sec-h"><h3>এই মাসের খরচ</h3><span class="small muted num" id="clCount"></span></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="chips" id="clFilter" role="group" aria-label="খাত"></div>
+          <div class="search"><svg class="i"><use href="#i-search"/></svg><input class="input" id="clSearch" placeholder="নোট, খাত বা টাকা দিয়ে খুঁজুন" aria-label="খরচ খুঁজুন"></div>
+          <div id="costMsg" aria-live="polite"></div>
+          <div id="csList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MY MONEY (wallets, withdraw, transfer) ================= -->
+    <section class="screen" id="s-money" hidden>
+      <h2 class="st">আমার টাকা</h2>
+      <div class="cards-sum num" id="mSumTiles"></div>
+      <div class="card">
+        <div class="sec-h"><h3>কোথায় কত আছে</h3><button class="link" id="mwNewBtn">+ নতুন ওয়ালেট</button></div>
+        <div class="wallets num" id="mWallets"></div>
+        <div class="mw-new" id="mwNew" hidden>
+          <div class="field"><label for="mwMed">মাধ্যম</label><select class="input" id="mwMed"><option value="cash">ক্যাশ</option><option value="bkash">বিকাশ</option><option value="nagad">নগদ</option><option value="rocket">রকেট</option><option value="upay">উপায়</option><option value="bank">ব্যাংক</option></select></div>
+          <div class="field"><label for="mwName">নাম</label><input class="input" id="mwName" placeholder="যেমন: মানিব্যাগ, ডাচ-বাংলা"></div>
+          <div class="field"><label for="mwOpen">এখন কত আছে</label><input class="input num" id="mwOpen" inputmode="decimal" placeholder="০"></div>
+          <div class="hacts"><button class="btn ghost" id="mwCancel">বাতিল</button><button class="btn" id="mwSave">যোগ করুন</button></div>
+          <div class="small" id="mwMsg"></div>
+        </div>
+      </div>
+      <div class="card" id="mMove">
+        <div class="sec-h"><h3>টাকা সরান বা তুলুন</h3><span class="small muted">আয় বা খরচ না</span></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="chips" id="mvPre" role="group" aria-label="সাধারণ কাজ">
+            <button class="chip sm" data-mvpre="bank:cash">ব্যাংক থেকে তুললাম</button>
+            <button class="chip sm" data-mvpre="bkash:cash">বিকাশ থেকে ক্যাশ আউট</button>
+            <button class="chip sm" data-mvpre="cash:bkash">ক্যাশ থেকে বিকাশে</button>
+            <button class="chip sm" data-mvpre="cash:out">হিসাবের বাইরে দিলাম</button>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="mvFrom">কোথা থেকে</label><select class="input" id="mvFrom"></select></div>
+            <div class="field"><label for="mvTo">কোথায়</label><select class="input" id="mvTo"></select></div>
+            <div class="field"><label for="mvAmt">টাকা</label><input class="input num" id="mvAmt" inputmode="decimal" placeholder="টাকা" autocomplete="off"></div>
+            <div class="field"><label for="mvCh">চার্জ (থাকলে)</label><input class="input num" id="mvCh" inputmode="decimal" placeholder="০"></div>
+          </div>
+          <div class="field"><label for="mvNote">নোট (না দিলেও চলবে)</label><input class="input" id="mvNote" placeholder="যেমন: এটিএম থেকে"></div>
+          <p class="hint" style="margin:0">টাকা সরানো আয় বা খরচ না, শুধু চার্জটা খরচে ধরা হয়। "হিসাবের বাইরে" বাছলে টাকা কোনো ওয়ালেটে যোগ হবে না।</p>
+          <button class="btn block" id="mvSave">সেভ করুন</button>
+          <div id="mvMsg" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sec-h"><h3>টাকা সরানো, আয় ও ঠিক করার ইতিহাস</h3></div>
+        <div id="moneyMsg" aria-live="polite"></div>
+        <div id="mList"></div>
+      </div>
     </section>
 
     <!-- ================= ADD ================= -->
@@ -860,56 +973,20 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 
     <!-- ================= DHAR ================= -->
     <section class="screen" id="s-dhar" hidden>
-      <h2 class="st">ধার-দেনা</h2>
+      <div class="sec-h" style="margin:0"><h2 class="st">ধার-দেনা</h2><button class="btn sm" id="lnNewBtn">+ নতুন ধার</button></div>
       <div class="grid2 num">
-        <div class="card"><div class="small muted">আমি পাবো</div><div style="font-size:calc(24px * var(--fs,1));font-weight:800" class="pos num" id="dharGet">৫,০০০ ৳</div></div>
-        <div class="card"><div class="small muted">আমি দেবো</div><div style="font-size:calc(24px * var(--fs,1));font-weight:800" class="neg">৮,০০০ ৳</div></div>
+        <div class="card"><div class="small muted">আমি পাবো</div><div style="font-size:calc(24px * var(--fs,1));font-weight:800" class="pos num" id="lnGet"></div></div>
+        <div class="card"><div class="small muted">আমি দেবো</div><div style="font-size:calc(24px * var(--fs,1));font-weight:800" class="neg num" id="lnGive"></div></div>
       </div>
-      <div class="chips" role="group" aria-label="তালিকা">
-        <button class="chip sm" aria-pressed="true">সবাই</button>
-        <button class="chip sm" aria-pressed="false">পাবো</button>
-        <button class="chip sm" aria-pressed="false">দেবো</button>
-        <button class="chip sm" aria-pressed="false">শোধ হয়ে গেছে</button>
+      <div class="card" id="lnForm" hidden></div>
+      <div class="chips" id="lnFilter" role="group" aria-label="তালিকা">
+        <button class="chip sm" data-lnf="all" aria-pressed="true">সবাই</button>
+        <button class="chip sm" data-lnf="get" aria-pressed="false">পাবো</button>
+        <button class="chip sm" data-lnf="give" aria-pressed="false">দেবো</button>
+        <button class="chip sm" data-lnf="done" aria-pressed="false">শোধ হয়ে গেছে</button>
       </div>
-
-      <div class="card person">
-        <div class="person-top">
-          <div class="avatar">র</div>
-          <div style="flex:1;min-width:0"><b>রফিক ভাই</b><div class="small muted">০১৭১১-০০০০০০ · কাল, সকাল ১০:০০</div></div>
-          <div style="text-align:right"><div class="pos num" style="font-weight:800" id="rfLeft">৩,০০০ ৳</div><span class="pill gold">পাবো</span></div>
-        </div>
-        <div class="bar"><i style="width:40%" id="rfBar"></i></div>
-        <div class="small muted num" id="rfLine">৫,০০০ ৳ দিয়েছিলাম · ২,০০০ ৳ ফেরত পেয়েছি · ৩,০০০ ৳ বাকি</div>
-        <div class="hist list">
-          <div class="li"><div class="ic lend"><svg class="i"><use href="#i-up"/></svg></div><div class="tx"><b>ধার দিলাম</b><small>ক্যাশ · ১০ ডিসেম্বর, বিকাল ৪:১৫</small></div><div class="amt num">৫,০০০ ৳</div></div>
-          <div class="li"><div class="ic in"><svg class="i"><use href="#i-down"/></svg></div><div class="tx"><b>ফেরত পেলাম</b><small>বিকাশ · ব্যক্তিগত · ২০ ডিসেম্বর, সকাল ১১:০২ · TrxID 9KD2X1</small></div><div class="amt num pos">২,০০০ ৳</div></div>
-        </div>
-        <div id="payForm" class="grid2">
-          <div class="field"><label for="payAmt">কত ফেরত পেলেন</label><input class="input num" id="payAmt" inputmode="decimal" placeholder="সর্বোচ্চ ৩,০০০"></div>
-          <div class="field"><label for="payMed">কোন মাধ্যমে</label><select class="input" id="payMed"><option>ক্যাশ</option><option>বিকাশ · ব্যক্তিগত</option><option>ব্যাংক · সঞ্চয়ী হিসাব</option></select></div>
-        </div>
-        <div id="payMsg" class="small" aria-live="polite"></div>
-        <div class="grid2">
-          <button class="btn" id="payBtn">শোধ লিখুন</button>
-          <button class="btn ghost">তারিখ বদলান</button>
-        </div>
-      </div>
-
-      <div class="card person">
-        <div class="person-top">
-          <div class="avatar">সু</div>
-          <div style="flex:1;min-width:0"><b>সুমি আপা</b><div class="small muted">৫ জানুয়ারি, সকাল ১০:০০</div></div>
-          <div style="text-align:right"><div class="pos" style="font-weight:800">২,০০০ ৳</div><span class="pill gold">পাবো</span></div>
-        </div>
-      </div>
-
-      <div class="card person late">
-        <div class="person-top">
-          <div class="avatar">ক</div>
-          <div style="flex:1;min-width:0"><b>করিম স্টোর</b><div class="small neg">২৫ ডিসেম্বর, সন্ধ্যা ৭:০০ · তারিখ পার</div></div>
-          <div style="text-align:right"><div class="neg" style="font-weight:800">৮,০০০ ৳</div><span class="pill red">দেবো</span></div>
-        </div>
-      </div>
+      <div id="lnMsg" aria-live="polite"></div>
+      <div id="lnList" style="display:flex;flex-direction:column;gap:12px"></div>
     </section>
 
     <!-- ================= AGENT ================= -->
@@ -1132,6 +1209,12 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
         </div>
       </div>
 
+      <div class="card">
+        <div class="sec-h"><h3>ধার-দেনার রিমাইন্ডার</h3></div>
+        <p class="hint" style="margin:0 0 4px">শেষ সময়ের কত আগে নোটিফিকেশন আসবে। শব্দ করে স্ক্রিনের উপরে ভাসবে, ইন্টারনেট লাগবে না।</p>
+        <div class="set-group" id="remSet"></div>
+      </div>
+
       <div class="warnbox"><svg class="i"><use href="#i-alert"/></svg><div class="small"><b>হিসাব শুধু এই ডিভাইসে আছে।</b> অ্যাকাউন্ট বা ব্যাকআপ না থাকলে ফোন হারালে হিসাব ফেরত আসবে না।</div></div>
 
       <div class="card">
@@ -1321,16 +1404,22 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     $$('.screen').forEach(s => s.hidden = s.id !== 's-' + name);
     $$('#nav button').forEach(b => b.toggleAttribute('aria-current', false));
     const b = $(`#nav button[data-go="${name}"]`); if (b) b.setAttribute('aria-current', 'page');
-    if (['shop', 'settings', 'recharge', 'agdash'].includes(name)) $('#nav button[data-go="more"]').setAttribute('aria-current', 'page');
+    if (['shop', 'settings', 'recharge', 'agdash', 'cost', 'money'].includes(name)) $('#nav button[data-go="more"]').setAttribute('aria-current', 'page');
     $('#main').scrollTop = 0;
     closeSheet();
     if (name === 'agent') setTimeout(() => $('#agAmt').focus(), 30);
     if (name === 'recharge') { renderRecharge(); renderCards(); setTimeout(() => $('#rAmt').focus(), 30); }
     if (name === 'home') renderCardBuy();
     if (name === 'agdash') renderAgentDash();
+    if (name === 'cost') renderCost();
+    if (name === 'money') renderMoney();
+    if (name === 'dhar') renderLoans();
+    if (name === 'tx') renderTx();
   }
   document.addEventListener('click', e => {
-    const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); if (g.dataset.tab === 'card') $('#tabCard').click(); }
+    const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); if (g.dataset.tab === 'card') $('#tabCard').click();
+      if (g.dataset.focus) setTimeout(() => { const f = $('#' + g.dataset.focus); if (f) { f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); } }, 80);
+      if (g.dataset.lnnew) { lnNew = true; lnNewDir = 'get'; $('#lnForm').innerHTML = ''; renderLoans(); setTimeout(() => $('#lf-name-new').focus(), 80); } }
   });
 
   // simple pressed-group behaviour for static chip groups
@@ -1350,8 +1439,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
       ${S.feat.shop ? '<button data-go="shop"><svg class="i"><use href="#i-shop"/></svg>দোকান</button>' : ''}
       ${S.feat.recharge ? '<button data-go="recharge"><svg class="i"><use href="#i-bolt"/></svg>রিচার্জ ও কার্ড</button>' : ''}
       <button data-go="settings"><svg class="i"><use href="#i-gear"/></svg>সেটিংস</button>
-      ${S.feat.budget ? '<button data-go="home"><svg class="i"><use href="#i-pie"/></svg>বাজেট</button>' : ''}
-      <button data-go="home"><svg class="i"><use href="#i-wallet"/></svg>ওয়ালেট</button>
+      <button data-go="cost"><svg class="i"><use href="#i-pie"/></svg>খরচ</button>
+      <button data-go="money"><svg class="i"><use href="#i-wallet"/></svg>আমার টাকা</button>
       <button data-go="settings"><svg class="i"><use href="#i-book"/></svg>খাতা</button></div>`);
   }
   let tTimer;
@@ -1555,42 +1644,435 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   $('#themeSel').onclick = e => { const b = e.target.closest('[data-th]'); if (b) applyTheme(b.dataset.th); };
   { let t = 'system'; try { t = localStorage.getItem('hisab-theme') || 'system'; } catch (e) {} applyTheme(t); }
 
-  // ---------- transactions (sample) ----------
-  const TX = [
-    { k: 'out', t: 'বাজার', d: 'বাজার · ক্যাশ', when: 'আজ, রাত ১০:২৯', day: 'আজ', a: -1850 },
-    { k: 'tr', t: 'বিকাশ থেকে ক্যাশে', d: 'টাকা সরানো · চার্জ ১৮ ৳ ব্যয়', when: 'আজ, বিকাল ৫:১০', day: 'আজ', a: 1000 },
-    { k: 'lend', t: 'সুমি আপাকে ধার', d: 'ধার দিলাম · ক্যাশ', when: 'আজ, দুপুর ১২:৪০', day: 'আজ', a: -2000 },
-    { k: 'in', t: 'বেতন', d: 'আয় · ব্যাংক · সঞ্চয়ী হিসাব', when: 'গতকাল, সকাল ৯:০৫', day: 'গতকাল', a: 45000 },
-    { k: 'out', t: 'রিকশা ভাড়া', d: 'যাতায়াত · নগদ (এখন বন্ধ)', when: 'গতকাল, সকাল ৮:৩০', day: 'গতকাল', a: -120 },
-    { k: 'in', t: 'রফিক ভাই ফেরত দিলেন', d: 'ধার ফেরত · বিকাশ', when: '২০ ডিসেম্বর, সকাল ১১:০২', day: '২০ ডিসেম্বর', a: 2000 }
+  // ---------- personal ledger: wallets, transactions, loans ----------
+  // Balances are never stored: a wallet's balance = its opening balance + every transaction and loan that touches it.
+  // So editing or deleting anything keeps every balance right.
+  const pad2 = n => String(n).padStart(2, '0');
+  const dkey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  const NOWD = new Date();
+  const dayOff = n => { const d = new Date(NOWD); d.setDate(d.getDate() + n); return dkey(d); };          // n days from today
+  const mday = n => { const d = new Date(NOWD); d.setDate(Math.min(n, NOWD.getDate())); return dkey(d); };  // day n of this month, never in the future
+  const pmday = n => { const d = new Date(NOWD.getFullYear(), NOWD.getMonth() - 1, n); return dkey(d); };   // day n of last month
+  const nowHM = () => { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+  const MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+  const partDay = h => h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকাল' : h < 20 ? 'সন্ধ্যা' : 'রাত';
+  const fmtTime = t => { const [h, m] = (t || '10:00').split(':').map(Number); return `${partDay(h)} ${toBn(((h + 11) % 12) + 1)}:${toBn(pad2(m))}`; };
+  function dayLabel(k) {
+    const diff = Math.round((new Date(k + 'T00:00') - new Date(dkey(new Date()) + 'T00:00')) / 864e5);
+    if (diff === 0) return 'আজ'; if (diff === -1) return 'গতকাল'; if (diff === 1) return 'কাল';
+    const [y, m, d] = k.split('-').map(Number); return `${toBn(d)} ${MONTHS[m - 1]}${y !== new Date().getFullYear() ? ' ' + toBn(y) : ''}`;
+  }
+  const fmtWhen = (k, t) => `${dayLabel(k)}, ${fmtTime(t)}`;
+  const pEsc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const barCls = p => p > 100 ? 'over' : p >= 80 ? 'warn' : '';
+  const spendCls = (sp, t) => !t ? (sp ? 'over' : '') : sp > t ? 'over' : sp * 100 >= 80 * t ? 'warn' : '';
+  const spendPct = (sp, t) => t ? Math.min(100, Math.floor(sp * 100 / t)) : (sp ? 100 : 0);
+
+  S.pw = [
+    { id: 'cash', med: 'cash', name: 'ঘরের ক্যাশ', open: 18000 },
+    { id: 'bkash', med: 'bkash', name: 'ব্যক্তিগত', open: 12000 },
+    { id: 'nagad', med: 'nagad', name: 'ব্যক্তিগত', open: 6500 },
+    { id: 'bank', med: 'bank', name: 'সঞ্চয়ী হিসাব', open: 22000 }
   ];
-  const icon = k => ({ in: 'down', out: 'up', tr: 'swap', lend: 'hand' })[k];
-  const row = (x, i) => `<div class="li" data-i="${i}" tabindex="0" role="button"><div class="ic ${x.k}"><svg class="i"><use href="#i-${icon(x.k)}"/></svg></div>
-    <div class="tx"><b>${x.t}</b><small>${x.d}</small></div>
-    <div class="amt num ${x.a > 0 && x.k === 'in' ? 'pos' : x.k === 'out' ? 'neg' : ''}">${x.k === 'tr' ? '' : x.a > 0 ? '+' : ''}${tk(x.a)}<small>${x.when}</small></div></div>`;
-  $('#homeRecent').innerHTML = TX.slice(0, 4).map(row).join('');
-  let txF = 'all', txOpen = -1;
-  function renderTx() {
-    const q = $('#txSearch').value.trim();
-    let html = '', lastDay = '';
-    TX.forEach((x, i) => {
-      if (txF !== 'all' && x.k !== txF) return;
-      if (q && !(x.t + x.d + toBn(Math.abs(x.a))).includes(q) && !String(Math.abs(x.a)).includes(fromBn(q))) return;
-      if (x.day !== lastDay) { html += `<div class="day">${x.day}</div>`; lastDay = x.day; }
-      html += row(x, i);
-      if (i === txOpen) html += `<div class="tx-actions"><button class="btn ghost">বদলান</button><button class="btn del">মুছুন</button></div>`;
+  S.cats = ['বাজার', 'যাতায়াত', 'বাইরে খাওয়া', 'বিল', 'বাসা ভাড়া', 'শিক্ষা', 'চিকিৎসা', 'অন্যান্য'];
+  S.target = { 'বাজার': 10000, 'যাতায়াত': 3000, 'বাইরে খাওয়া': 2000, 'বিল': 4000, 'বাসা ভাড়া': 15000, 'শিক্ষা': 3000, 'চিকিৎসা': 2000, 'অন্যান্য': 3000 };
+  let pSeq = 0; const pid = () => 'p' + (++pSeq);
+  S.ptx = [
+    { kind: 'inc', amt: 45000, cat: 'বেতন', w: 'bank', date: mday(1), time: '09:05' },
+    { kind: 'exp', amt: 15000, cat: 'বাসা ভাড়া', w: 'bank', date: mday(2), time: '10:00' },
+    { kind: 'exp', amt: 2850, cat: 'বিল', w: 'bkash', date: mday(5), time: '20:15', note: 'বিদ্যুৎ বিল' },
+    { kind: 'exp', amt: 3200, cat: 'বাজার', w: 'cash', date: mday(6), time: '18:40' },
+    { kind: 'exp', amt: 1400, cat: 'যাতায়াত', w: 'cash', date: mday(10), time: '08:30' },
+    { kind: 'exp', amt: 2500, cat: 'বাজার', w: 'cash', date: mday(13), time: '19:05' },
+    { kind: 'exp', amt: 1300, cat: 'বাইরে খাওয়া', w: 'bkash', date: mday(15), time: '21:10' },
+    { kind: 'exp', amt: 650, cat: 'চিকিৎসা', w: 'cash', date: mday(17), time: '12:20', note: 'ওষুধ' },
+    { kind: 'exp', amt: 1500, cat: 'যাতায়াত', w: 'nagad', date: mday(18), time: '09:45' },
+    { kind: 'exp', amt: 2500, cat: 'বাজার', w: 'cash', date: mday(20), time: '18:55' },
+    { kind: 'exp', amt: 1100, cat: 'বাইরে খাওয়া', w: 'cash', date: mday(22), time: '20:30' },
+    { kind: 'tr', amt: 5000, w: 'bank', to: 'cash', charge: 0, date: mday(24), time: '11:00', note: 'এটিএম থেকে তুললাম' },
+    { kind: 'tr', amt: 1000, w: 'bkash', to: 'cash', charge: 18, date: dayOff(0), time: '08:10' },
+    { kind: 'exp', amt: 1850, cat: 'বাজার', w: 'cash', date: dayOff(0), time: '09:29' },
+    { kind: 'inc', amt: 45000, cat: 'বেতন', w: 'bank', date: pmday(1), time: '09:00' },
+    { kind: 'exp', amt: 15000, cat: 'বাসা ভাড়া', w: 'bank', date: pmday(2), time: '10:00' },
+    { kind: 'exp', amt: 7200, cat: 'বাজার', w: 'cash', date: pmday(12), time: '18:00' },
+    { kind: 'exp', amt: 2600, cat: 'বিল', w: 'bkash', date: pmday(6), time: '20:00' },
+    { kind: 'exp', amt: 2400, cat: 'যাতায়াত', w: 'cash', date: pmday(15), time: '09:00' }
+  ].map(e => Object.assign({ id: pid(), note: '' }, e));
+  const CATS_INC = ['বেতন', 'ব্যবসা', 'উপহার', 'অন্যান্য'];
+
+  // loans: what was given / taken, every part payment, and the due time the reminders count back from
+  S.loans = {
+    rafiq: { name: 'রফিক ভাই', phone: '০১৭১১-০০০০০০', dir: 'get', total: 5000, start: { w: 'cash', date: dayOff(-20), time: '16:15' },
+      pays: [{ id: 'lp1', a: 2000, w: 'bkash', date: dayOff(-10), time: '11:02', note: 'TrxID 9KD2X1' }], due: { date: dayOff(1), time: '10:00' }, note: '' },
+    sumi: { name: 'সুমি আপা', phone: '', dir: 'get', total: 2000, start: { w: 'cash', date: dayOff(0), time: '07:40' }, pays: [], due: { date: dayOff(6), time: '10:00' }, note: '' },
+    karim: { name: 'করিম স্টোর', phone: '০১৮১২-০০০০০০', dir: 'give', total: 8000, start: { w: 'cash', date: dayOff(-12), time: '14:30' }, pays: [], due: { date: dayOff(-2), time: '19:00' }, note: 'দোকানের মাল' }
+  };
+  Object.entries(S.loans).forEach(([k, l]) => { l.id = k; });
+  let lnSeq = 10;
+  S.remOn = { 24: true, 6: true, 2: true, 1: true };   // hours before the due time
+  S.remDaily = true;                                   // after the due time: once a day at 10 am
+
+  // money effects: [[walletId, change], ...]
+  function pFx(e) {
+    if (e.kind === 'exp') return [[e.w, -e.amt]];
+    if (e.kind === 'inc' || e.kind === 'adj') return [[e.w, e.amt]];
+    if (e.kind === 'tr') return [[e.w, -(e.amt + (e.charge || 0))]].concat(e.to !== 'out' ? [[e.to, e.amt]] : []);
+    return [];
+  }
+  function loanFx(l) { const sg = l.dir === 'get' ? -1 : 1; return [[l.start.w, sg * l.total]].concat(l.pays.map(x => [x.w, -sg * x.a])); }
+  function pwBal(id) {
+    const w = S.pw.find(x => x.id === id); let b = w ? w.open : 0;
+    S.ptx.forEach(e => pFx(e).forEach(([x, d]) => { if (x === id) b += d; }));
+    Object.values(S.loans).forEach(l => loanFx(l).forEach(([x, d]) => { if (x === id) b += d; }));
+    return b;
+  }
+  const pwTotal = () => S.pw.reduce((a, w) => a + pwBal(w.id), 0);
+  const pwOf = id => S.pw.find(x => x.id === id);
+  const wShort = id => { const w = pwOf(id); return w ? (MED[w.med] ? MED[w.med].name : w.name) : ''; };
+  const pwName = id => { const w = pwOf(id); return w ? `${wShort(id)} · ${w.name}` : ''; };
+  const miW = id => { const w = pwOf(id); return mi(w ? w.med : 'cash'); };
+
+  // months
+  const ymOf = k => k.slice(0, 7);
+  let pMonth = ymOf(dkey(NOWD));
+  const monthShift = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); };
+  const monthName = ym => { const [y, m] = ym.split('-').map(Number); return MONTHS[m - 1] + ' ' + toBn(y); };
+  function monthCost(ym) {
+    const by = {}; let total = 0;
+    S.ptx.forEach(e => {
+      if (ymOf(e.date) !== ym) return;
+      if (e.kind === 'exp') { by[e.cat] = (by[e.cat] || 0) + e.amt; total += e.amt; }
+      if (e.kind === 'tr' && e.charge) { by['চার্জ'] = (by['চার্জ'] || 0) + e.charge; total += e.charge; }   // only the charge of a transfer is a cost
     });
-    $('#txList').innerHTML = html || '<p class="muted">কিছু পাওয়া যায়নি।</p>';
+    return { by, total };
+  }
+  const monthIncome = ym => S.ptx.filter(e => e.kind === 'inc' && ymOf(e.date) === ym).reduce((a, e) => a + e.amt, 0);
+  const targetTotal = () => S.cats.reduce((a, c) => a + (S.target[c] || 0), 0);
+
+  // loans: status and reminders
+  const loanPaid = l => l.pays.reduce((a, x) => a + x.a, 0);
+  const loanLeft = l => l.total - loanPaid(l);
+  const dueAt = l => new Date(`${l.due.date}T${l.due.time || '10:00'}:00`);
+  function loanState(l) { if (loanLeft(l) <= 0) return 'done'; const ms = dueAt(l) - Date.now(); return ms < 0 ? 'late' : ms <= 864e5 ? 'soon' : 'later'; }
+  function lateText(l) { const ms = Date.now() - dueAt(l), d = Math.floor(ms / 864e5); return d >= 1 ? `তারিখ পার, ${toBn(d)} দিন আগে` : `তারিখ পার, ${toBn(Math.max(1, Math.floor(ms / 36e5)))} ঘণ্টা আগে`; }
+  function leftText(l) { const h = Math.max(0, Math.floor((dueAt(l) - Date.now()) / 36e5)); return h < 24 ? `আর ${toBn(h)} ঘণ্টা` : `আর ${toBn(Math.floor(h / 24))} দিন`; }
+  function stateLabel(l) { const st = loanState(l); return st === 'done' ? 'পুরো শোধ' : st === 'late' ? lateText(l) : st === 'soon' ? '২৪ ঘণ্টার মধ্যে · ' + leftText(l) : leftText(l) + ' বাকি'; }
+  function remList(l) {
+    const st = loanState(l), due = dueAt(l);
+    const rows = [24, 6, 2, 1].filter(h => S.remOn[h]).map(h => {
+      const at = new Date(due - h * 36e5), sent = at <= Date.now();
+      return { label: `${toBn(h)} ঘণ্টা আগে`, when: fmtWhen(dkey(at), pad2(at.getHours()) + ':' + pad2(at.getMinutes())),
+        status: sent ? 'জানানো হয়েছে' : st === 'done' ? 'বাতিল' : 'জানাবে', cls: sent ? 'sent' : st === 'done' ? 'off' : 'wait' };
+    });
+    if (st === 'late' && S.remDaily) rows.push({ label: 'তারিখ পার হওয়ার পর', when: 'প্রতিদিন সকাল ১০:০০', status: 'চালু', cls: 'wait' });
+    if (!rows.length) rows.push({ label: 'কোনো রিমাইন্ডার চালু নেই', when: 'সেটিংসে চালু করুন', status: '', cls: 'off' });
+    return rows;
+  }
+  const remHtml = l => `<div class="rem-list">${remList(l).map(r => `<div class="rem ${r.cls}"><span class="rem-dot"></span><span class="tx"><b>${r.label}</b><small>${r.when}</small></span><span class="rem-st">${r.status}</span></div>`).join('')}</div>`;
+  const loanTitle = l => loanLeft(l) <= 0 ? (l.dir === 'get' ? `${l.name} পুরো ফেরত দিয়েছেন` : `${l.name}কে পুরো শোধ করা হয়েছে`)
+    : l.dir === 'get' ? `${l.name} ফেরত দেবেন` : `${l.name}কে দিতে হবে`;
+  function loanTotals() { let get = 0, give = 0; Object.values(S.loans).forEach(l => { const x = Math.max(loanLeft(l), 0); if (l.dir === 'get') get += x; else give += x; }); return { get, give }; }
+
+  // ---------- one list for everything (transactions page, cost list, money history) ----------
+  const KINDP = { exp: 'খরচ', inc: 'আয়', tr: 'টাকা সরানো', adj: 'ব্যালেন্স ঠিক করা' };
+  const LS = { tx: { open: null, edit: null, del: null }, cost: { open: null, edit: null, del: null }, money: { open: null, edit: null, del: null } };
+  let pGone = null;
+  function allEntries() {
+    const out = S.ptx.map(e => ({ src: 'p', e, date: e.date, time: e.time }));
+    Object.values(S.loans).forEach(l => { out.push({ src: 'ls', l, date: l.start.date, time: l.start.time }); l.pays.forEach(x => out.push({ src: 'lp', l, p: x, date: x.date, time: x.time })); });
+    return out.sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  }
+  const icn = (c, i) => `<div class="ic ${c}"><svg class="i"><use href="#i-${i}"/></svg></div>`;
+  function entryView(x) {
+    if (x.src === 'p') {
+      const e = x.e;
+      if (e.kind === 'exp') return { key: e.id, icon: icn('out', 'up'), title: pEsc(e.note || e.cat), sub: `${e.cat} · ${pwName(e.w)}`, cls: 'neg', amtTxt: tk(-e.amt), amt: e.amt };
+      if (e.kind === 'inc') return { key: e.id, icon: icn('in', 'down'), title: pEsc(e.note || e.cat), sub: `আয় · ${e.cat} · ${pwName(e.w)}`, cls: 'pos', amtTxt: '+' + tk(e.amt), amt: e.amt };
+      if (e.kind === 'tr') return { key: e.id, icon: icn('tr', 'swap'), title: `${wShort(e.w)} থেকে ${e.to === 'out' ? 'হিসাবের বাইরে' : wShort(e.to)}`,
+        sub: `টাকা সরানো${e.charge ? ' · চার্জ ' + tk(e.charge) + ' খরচ' : ''}${e.note ? ' · ' + pEsc(e.note) : ''}`, cls: '', amtTxt: tk(e.amt), amt: e.amt };
+      return { key: e.id, icon: icn('lend', 'check'), title: `${wShort(e.w)}-এর ব্যালেন্স ঠিক করা`, sub: pEsc(e.note || 'গুনে ঠিক করা'), cls: e.amt < 0 ? 'neg' : 'pos', amtTxt: (e.amt > 0 ? '+' : '') + tk(e.amt), amt: e.amt };
+    }
+    const l = x.l, get = l.dir === 'get';
+    if (x.src === 'ls') return { key: 'ls:' + l.id, icon: icn('lend', 'hand'), title: get ? `${pEsc(l.name)}কে ধার দিলাম` : `${pEsc(l.name)}-এর কাছ থেকে ধার নিলাম`,
+      sub: `ধার-দেনা · ${pwName(l.start.w)}`, cls: get ? 'neg' : 'pos', amtTxt: get ? tk(-l.total) : '+' + tk(l.total), amt: l.total };
+    return { key: `lp:${l.id}:${x.p.id}`, icon: icn(get ? 'in' : 'out', get ? 'down' : 'up'), title: get ? `${pEsc(l.name)} ফেরত দিলেন` : `${pEsc(l.name)}কে শোধ করলাম`,
+      sub: `ধার ফেরত · ${pwName(x.p.w)}`, cls: get ? 'pos' : 'neg', amtTxt: get ? '+' + tk(x.p.a) : tk(-x.p.a), amt: x.p.a };
+  }
+  function pForm(e, key) {
+    const id = f => `pe-${key}-${f}`;
+    const wsel = (f, val, extra) => `<select class="input" id="${id(f)}">${S.pw.map(w => `<option value="${w.id}" ${w.id === val ? 'selected' : ''}>${pwName(w.id)}</option>`).join('')}${extra || ''}</select>`;
+    const cats = e.kind === 'exp' ? S.cats : CATS_INC;
+    return `<div class="hedit">
+      <div class="field"><label for="${id('amt')}">টাকা</label><input class="input num" id="${id('amt')}" inputmode="decimal" value="${toBn(e.amt)}"></div>
+      ${e.kind === 'tr' ? `<div class="field"><label for="${id('w')}">কোথা থেকে</label>${wsel('w', e.w)}</div>
+        <div class="field"><label for="${id('to')}">কোথায়</label>${wsel('to', e.to, `<option value="out" ${e.to === 'out' ? 'selected' : ''}>হিসাবের বাইরে</option>`)}</div>
+        <div class="field"><label for="${id('ch')}">চার্জ</label><input class="input num" id="${id('ch')}" inputmode="decimal" value="${toBn(e.charge || 0)}"></div>`
+      : `<div class="field"><label for="${id('cat')}">খাত</label><select class="input" id="${id('cat')}">${cats.map(c => `<option value="${c}" ${c === e.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+        <div class="field"><label for="${id('w')}">মাধ্যম</label>${wsel('w', e.w)}</div>`}
+      <div class="field"><label for="${id('date')}">তারিখ</label><input class="input" type="date" id="${id('date')}" value="${e.date}"></div>
+      <div class="field"><label for="${id('time')}">সময়</label><input class="input" type="time" id="${id('time')}" value="${e.time}"></div>
+      <div class="field"><label for="${id('note')}">নোট</label><input class="input" id="${id('note')}" value="${pEsc(e.note || '')}"></div>
+      <div class="hacts"><button class="btn ghost" data-pecancel="${key}">বাতিল</button><button class="btn" data-pesave="${key}:${e.id}">বদল সেভ করুন</button></div>
+      <div class="small" id="${id('msg')}"></div></div>`;
+  }
+  function entryDetail(x, key) {
+    const st = LS[key];
+    if (x.src !== 'p') {
+      const l = x.l;
+      return `<div class="hdetail"><dl class="hdl num"><div><dt>ধরন</dt><dd>ধার-দেনা</dd></div><div><dt>নাম</dt><dd>${pEsc(l.name)}</dd></div>
+        <div><dt>বাকি</dt><dd>${tk(Math.max(loanLeft(l), 0))}</dd></div><div><dt>শেষ সময়</dt><dd>${fmtWhen(l.due.date, l.due.time)}</dd></div></dl>
+        <div class="hacts"><button class="btn ghost" data-goloan="${l.id}">ধার-দেনায় দেখুন, বদলান</button></div></div>`;
+    }
+    const e = x.e, rows = [['ধরন', KINDP[e.kind]], ['সময়', fmtWhen(e.date, e.time) + (e.edited ? ' (বদলানো)' : '')]];
+    if (e.cat) rows.push(['খাত', e.cat]);
+    if (e.kind === 'tr') rows.push(['কোথা থেকে', pwName(e.w)], ['কোথায়', e.to === 'out' ? 'হিসাবের বাইরে' : pwName(e.to)], ['চার্জ (খরচ)', tk(e.charge || 0)]);
+    else rows.push(['মাধ্যম', pwName(e.w)]);
+    rows.push(['টাকা', tk(Math.abs(e.amt))]);
+    pFx(e).forEach(([w, d]) => rows.push([wShort(w) + '-এ', (d > 0 ? '+' : '') + tk(d)]));
+    if (e.note) rows.push(['নোট', pEsc(e.note)]);
+    return `<div class="hdetail"><dl class="hdl num">${rows.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+      ${st.edit === e.id ? pForm(e, key) : st.del === e.id
+        ? `<div class="hconfirm"><span>এই লেনদেন মুছবেন? ব্যালেন্স আগের মতো হয়ে যাবে।</span><button class="btn ghost" data-pedelno="${key}">না, রাখুন</button><button class="btn del" data-pedelyes="${key}:${e.id}">হ্যাঁ, মুছুন</button></div>`
+        : `<div class="hacts">${e.kind !== 'adj' ? `<button class="btn ghost" data-peedit="${key}:${e.id}">বদলান</button>` : '<span class="small muted">এটা বদলানো যায় না, মুছে আবার লিখুন।</span>'}<button class="btn del" data-pedel="${key}:${e.id}">মুছুন</button></div>`}</div>`;
+  }
+  function entryRow(x, key) {
+    const v = entryView(x), open = LS[key].open === v.key;
+    return `<div class="hrow${open ? ' open' : ''}"><button class="li hbtn" data-peopen="${key}:${v.key}" aria-expanded="${open}">${v.icon}
+      <div class="tx"><b>${v.title}</b><small>${v.sub}</small></div><div class="amt num ${v.cls}">${v.amtTxt}<small>${fmtWhen(x.date, x.time)}</small></div></button>${open ? entryDetail(x, key) : ''}</div>`;
+  }
+  function listHtml(items, key) {
+    let html = '', last = '';
+    items.forEach(x => { if (x.date !== last) { html += `<div class="day">${dayLabel(x.date)}</div>`; last = x.date; } html += entryRow(x, key); });
+    return html || '<p class="muted small" style="margin:0">কিছু পাওয়া যায়নি।</p>';
+  }
+  const splitKey = v => { const i = v.indexOf(':'); return [v.slice(0, i), v.slice(i + 1)]; };
+  function pSave(key, e) {
+    const g = f => $(`#pe-${key}-${f}`), msg = g('msg'), v = parseAmt(g('amt').value);
+    if (!(v > 0)) { msg.className = 'small neg'; msg.textContent = 'টাকার অঙ্ক লিখুন'; return; }
+    if (e.kind === 'tr') {
+      const w = g('w').value, to = g('to').value;
+      if (w === to) { msg.className = 'small neg'; msg.textContent = 'যেখান থেকে আর যেখানে, দুটো আলাদা হতে হবে।'; return; }
+      Object.assign(e, { w, to, charge: parseAmt(g('ch').value) || 0 });
+    } else Object.assign(e, { cat: g('cat').value, w: g('w').value });
+    Object.assign(e, { amt: v, date: g('date').value || e.date, time: g('time').value || e.time, note: g('note').value.trim(), edited: true });
+    LS[key].edit = null;
+    flash(key + 'Msg', 'in', 'লেনদেন বদলানো হলো। সব ব্যালেন্স নতুন করে হিসাব হয়েছে।');
+    refreshPersonal();
+  }
+  function listClick(ev) {
+    const t = ev.target, q = sel => t.closest(sel);
+    let b;
+    if ((b = q('[data-peopen]'))) { const [k, id] = splitKey(b.dataset.peopen); LS[k].open = LS[k].open === id ? null : id; LS[k].edit = LS[k].del = null; refreshPersonal(); return; }
+    if ((b = q('[data-peedit]'))) { const [k, id] = splitKey(b.dataset.peedit); LS[k].edit = id; LS[k].del = null; refreshPersonal(); setTimeout(() => { const f = $(`#pe-${k}-amt`); if (f) f.focus(); }, 30); return; }
+    if ((b = q('[data-pecancel]'))) { LS[b.dataset.pecancel].edit = null; refreshPersonal(); return; }
+    if ((b = q('[data-pesave]'))) { const [k, id] = splitKey(b.dataset.pesave); pSave(k, S.ptx.find(e => e.id === id)); return; }
+    if ((b = q('[data-pedel]'))) { const [k, id] = splitKey(b.dataset.pedel); LS[k].del = id; LS[k].edit = null; refreshPersonal(); return; }
+    if ((b = q('[data-pedelno]'))) { LS[b.dataset.pedelno].del = null; refreshPersonal(); return; }
+    if ((b = q('[data-pedelyes]'))) {
+      const [k, id] = splitKey(b.dataset.pedelyes), i = S.ptx.findIndex(e => e.id === id);
+      pGone = { e: S.ptx[i], i, k }; S.ptx.splice(i, 1); LS[k].del = LS[k].open = null;
+      flash(k + 'Msg', 'out', 'লেনদেন মুছে ফেলা হলো। ব্যালেন্স আগের মতো হয়েছে।', k + 'Undo'); refreshPersonal(); return;
+    }
+    if (q('#txUndo,#costUndo,#moneyUndo') && pGone) { S.ptx.splice(pGone.i, 0, pGone.e); LS[pGone.k].open = pGone.e.id; unflash(pGone.k + 'Msg'); pGone = null; refreshPersonal(); }
+  }
+
+  // ---------- transactions page ----------
+  let txF = 'all';
+  function renderTx() {
+    const q = $('#txSearch').value.trim(), ql = fromBn(q);
+    const items = allEntries().filter(x => {
+      const kind = x.src === 'p' ? x.e.kind : x.src;
+      const ok = txF === 'all' || (txF === 'in' && (kind === 'inc' || (x.src === 'lp' && x.l.dir === 'get'))) || (txF === 'out' && kind === 'exp')
+        || (txF === 'tr' && (kind === 'tr' || kind === 'adj')) || (txF === 'lend' && (x.src === 'ls' || x.src === 'lp'));
+      if (!ok) return false;
+      if (!q) return true;
+      const v = entryView(x);
+      return (v.title + ' ' + v.sub).includes(q) || (/^\d+$/.test(ql) && String(v.amt).includes(ql));
+    });
+    $('#txList').innerHTML = listHtml(items, 'tx');
   }
   $('#txSearch').oninput = renderTx;
   $('#txFilter').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; txF = c.dataset.f; $$('#txFilter .chip').forEach(x => x.setAttribute('aria-pressed', x === c)); renderTx(); };
-  $('#txList').onclick = e => { const r = e.target.closest('.li'); if (r) { txOpen = txOpen === +r.dataset.i ? -1 : +r.dataset.i; renderTx(); } if (e.target.closest('.del')) toast('মুছে ফেলা হলো (নমুনা)। ব্যালেন্স আবার হিসাব হবে।'); };
+  ['#txList', '#csList', '#mList'].forEach(sel => $(sel).addEventListener('click', listClick));
+  ['#txMsg', '#costMsg', '#moneyMsg'].forEach(sel => $(sel).addEventListener('click', listClick));
+  document.addEventListener('click', e => { const g = e.target.closest('[data-goloan]'); if (g) openLoan(g.dataset.goloan); });
+
+  // ---------- home ----------
+  function renderHome() {
+    const tot = pwTotal(), t = loanTotals(), net = tot + t.get - t.give, ym = ymOf(dkey(new Date()));
+    $('#hNet').innerHTML = `${tk(net).replace(/\s*৳$/, '')}<span class="cur">৳</span>`;
+    const mc = monthCost(ym), tg = targetTotal();
+    $('#hDelta').innerHTML = `এই মাসে খরচ <b>${tk(mc.total)}</b>, লক্ষ্যের ${toBn(tg ? Math.round(mc.total / tg * 100) : 0)}%`;
+    $('#hTot').textContent = tk(tot); $('#hGet').textContent = tk(t.get); $('#hGive').textContent = tk(t.give);
+    const urgent = Object.values(S.loans).filter(l => ['late', 'soon'].includes(loanState(l))).sort((a, b) => dueAt(a) - dueAt(b));
+    $('#hAlerts').innerHTML = urgent.map(l => { const late = loanState(l) === 'late';
+      return `<button class="alert ${late ? 'late' : 'due'}" data-goloan="${l.id}" style="width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit">
+        <div class="dot"><svg class="i"><use href="#i-${late ? 'alert' : 'clock'}"/></svg></div>
+        <div class="tx"><b>${loanTitle(l)}</b><span class="small ${late ? 'neg' : 'muted'}">${fmtWhen(l.due.date, l.due.time)} · ${stateLabel(l)}</span></div>
+        <div class="amt num ${l.dir === 'get' ? 'pos' : 'neg'}">${tk(loanLeft(l))}<small class="muted">${l.dir === 'get' ? 'পাবেন' : 'দেবেন'}</small></div></button>`; }).join('');
+    $('#hWallets').innerHTML = S.pw.map(w => { const b = pwBal(w.id);
+      return `<div class="wal-row">${mi(w.med, true)}<div class="tx"><b>${wShort(w.id)}</b><small>${pEsc(w.name)}</small></div><div class="amt ${b < 0 ? 'neg' : ''}">${tk(b)}</div></div>`; }).join('');
+    $('#hWTotal').textContent = tk(tot);
+    const inc = monthIncome(ym), left = inc - mc.total, ratio = inc ? Math.min(100, Math.round(mc.total / inc * 100)) : 100;
+    $('#hMonthT').textContent = monthName(ym);
+    $('#hMonthS').textContent = `১–${toBn(new Date().getDate())} তারিখ`;
+    $('#hStats').innerHTML = `<div class="s-in"><span>আয়</span><strong class="pos">${tk(inc).replace(/\s*৳$/, '')}</strong></div>
+      <div class="s-out"><span>খরচ</span><strong class="neg">${tk(mc.total).replace(/\s*৳$/, '')}</strong></div>
+      <div class="s-left"><span>হাতে আছে</span><strong class="${left < 0 ? 'neg' : ''}">${tk(left).replace(/\s*৳$/, '')}</strong></div>`;
+    $('#hSplit').innerHTML = `<i style="width:${ratio}%;background:var(--err)"></i><i style="width:${100 - ratio}%;background:var(--gold)"></i>`;
+    $('#hSplitCap').innerHTML = `<span>আয়ের ${toBn(ratio)}% খরচ হয়েছে</span><span>${toBn(100 - ratio)}% আছে</span>`;
+    const pct = tg ? Math.round(mc.total / tg * 100) : 0;
+    const top = S.cats.filter(c => S.target[c]).map(c => ({ c, sp: mc.by[c] || 0, t: S.target[c] })).sort((a, b) => b.sp / b.t - a.sp / a.t).slice(0, 3);
+    $('#hBudget').innerHTML = `<div class="budget-row"><div class="t"><b>মোট খরচ</b><span class="num ${mc.total > tg ? 'neg' : ''}">${tk(mc.total)} <span class="muted">/ ${tk(tg)}</span></span></div><div class="bar"><i class="${spendCls(mc.total, tg)}" style="width:${spendPct(mc.total, tg)}%"></i></div></div>`
+      + top.map(x => { return `<div class="budget-row"><div class="t"><b>${x.c}</b><span class="num ${x.sp > x.t ? 'neg' : ''}">${tk(x.sp)} <span class="muted">/ ${tk(x.t)}</span></span></div><div class="bar"><i class="${spendCls(x.sp, x.t)}" style="width:${spendPct(x.sp, x.t)}%"></i></div>${x.sp > x.t ? `<span class="small neg">${tk(x.sp - x.t)} বেশি খরচ হয়েছে</span>` : ''}</div>`; }).join('');
+    $('#homeRecent').innerHTML = allEntries().slice(0, 4).map(x => { const v = entryView(x);
+      return `<button class="li hbtn static" data-go="tx">${v.icon}<div class="tx"><b>${v.title}</b><small>${v.sub}</small></div><div class="amt num ${v.cls}">${v.amtTxt}<small>${fmtWhen(x.date, x.time)}</small></div></button>`; }).join('');
+  }
+
+  // ---------- cost (household expenses) ----------
+  S.ca = { cat: 'বাজার', w: 'cash' };
+  let ctEdit = false, clF = 'all', caLast = null;
+  function renderCost() {
+    const ym = pMonth, mc = monthCost(ym), tg = targetTotal(), pct = tg ? Math.round(mc.total / tg * 100) : 0, isNow = ym === ymOf(dkey(new Date()));
+    $('#csMonthT').textContent = monthName(ym);
+    const prev = monthCost(monthShift(ym, -1)).total;
+    let meta;
+    if (isNow) {
+      const day = new Date().getDate(), days = new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate(), avg = Math.round(mc.total / day), proj = avg * days;
+      meta = `<span>দিনে গড়ে <b>${tk(avg)}</b></span><span>এভাবে চললে মাস শেষে প্রায় <b class="${proj > tg ? 'neg' : ''}">${tk(proj)}</b></span><span>গত মাসে মোট <b>${tk(prev)}</b></span>`;
+    } else meta = `<span>আগের মাসে মোট <b>${tk(prev)}</b></span>`;
+    $('#csSum').innerHTML = `<div class="cs-top num"><div><span class="small muted">মোট খরচ</span><strong class="${mc.total > tg ? 'neg' : ''}">${tk(mc.total)}</strong></div>
+      <div style="text-align:right"><span class="small muted">লক্ষ্য</span><strong>${tk(tg)}</strong></div></div>
+      <div class="bar big"><i class="${spendCls(mc.total, tg)}" style="width:${spendPct(mc.total, tg)}%"></i></div>
+      <div class="cs-status num ${mc.total > tg ? 'neg' : 'pos'}">${mc.total > tg ? `লক্ষ্যের চেয়ে ${tk(mc.total - tg)} বেশি খরচ হয়েছে` : `লক্ষ্যের ${toBn(pct)}% খরচ হয়েছে, আর ${tk(tg - mc.total)} খরচ করা যাবে`}</div>
+      <div class="cs-meta num">${meta}</div>`;
+    const cats = S.cats.concat(mc.by['চার্জ'] && !S.cats.includes('চার্জ') ? ['চার্জ'] : []);
+    $('#csCats').innerHTML = cats.map(c => {
+      const sp = mc.by[c] || 0, t = S.target[c] || 0, p2 = t ? Math.round(sp / t * 100) : (sp ? 101 : 0), editable = ctEdit && c !== 'চার্জ';
+      return `<div class="budget-row"><div class="t"><b>${c}</b>${editable ? `<span class="ct-in"><input class="input num" data-tgt="${c}" inputmode="numeric" value="${toBn(t)}" aria-label="লক্ষ্য: ${c}"></span>`
+        : `<span class="num ${t && sp > t ? 'neg' : ''}">${tk(sp)} <span class="muted">/ ${t ? tk(t) : 'লক্ষ্য নেই'}</span></span>`}</div>
+        <div class="bar"><i class="${spendCls(sp, t)}" style="width:${spendPct(sp, t)}%"></i></div>
+        ${ctEdit || !t ? '' : sp > t ? `<span class="small neg">${tk(sp - t)} বেশি</span>` : sp === t ? '<span class="small" style="color:var(--gold-text)">লক্ষ্যের পুরো টাকা খরচ হয়েছে</span>' : sp * 100 >= 80 * t ? `<span class="small" style="color:var(--gold-text)">আর ${tk(t - sp)} বাকি</span>` : ''}</div>`;
+    }).join('');
+    $('#ctEditBtn').textContent = ctEdit ? 'লক্ষ্য সেভ করুন' : 'লক্ষ্য বদলান';
+    $('#ctNew').hidden = !ctEdit;
+    // entry form
+    if (!S.cats.includes(S.ca.cat)) S.ca.cat = S.cats[0];
+    if (!pwOf(S.ca.w)) S.ca.w = S.pw[0].id;
+    $('#caCats').innerHTML = S.cats.map(c => `<button class="chip sm" data-cacat="${c}" aria-pressed="${c === S.ca.cat}">${c}</button>`).join('');
+    $('#caW').innerHTML = S.pw.map(w => `<button class="chip wchip" data-caw="${w.id}" aria-pressed="${w.id === S.ca.w}">${mi(w.med)}<span>${pwName(w.id)}<small class="num">${tk(pwBal(w.id))}</small></span></button>`).join('');
+    if (!$('#caDate').value) $('#caDate').value = dkey(new Date());
+    if (!$('#caTime').value) $('#caTime').value = nowHM();
+    // list
+    $('#clFilter').innerHTML = `<button class="chip sm" data-clf="all" aria-pressed="${clF === 'all'}">সব</button>` + Object.keys(mc.by).filter(c => c !== 'চার্জ').map(c => `<button class="chip sm" data-clf="${c}" aria-pressed="${clF === c}">${c}</button>`).join('');
+    const q = $('#clSearch').value.trim(), ql = fromBn(q);
+    const items = S.ptx.filter(e => e.kind === 'exp' && ymOf(e.date) === ym && (clF === 'all' || e.cat === clF)
+      && (!q || (e.cat + ' ' + (e.note || '') + ' ' + pwName(e.w)).includes(q) || (/^\d+$/.test(ql) && String(e.amt).includes(ql))))
+      .map(e => ({ src: 'p', e, date: e.date, time: e.time })).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+    $('#clCount').textContent = `${toBn(items.length)}টা · ${tk(items.reduce((a, x) => a + x.e.amt, 0))}`;
+    $('#csList').innerHTML = listHtml(items, 'cost');
+  }
+  function caSave() {
+    const v = parseAmt($('#caAmt').value);
+    if (!(v > 0)) { flash('caMsg', 'err', 'টাকার অঙ্ক লিখুন'); $('#caAmt').focus(); return; }
+    const e = { id: pid(), kind: 'exp', amt: v, cat: S.ca.cat, w: S.ca.w, date: $('#caDate').value || dkey(new Date()), time: $('#caTime').value || nowHM(), note: $('#caNote').value.trim() };
+    S.ptx.push(e); caLast = e;
+    $('#caAmt').value = ''; $('#caNote').value = ''; $('#caTime').value = nowHM(); $('#caAmt').focus();
+    const bal = pwBal(e.w), mc = monthCost(ymOf(e.date)), over = S.target[e.cat] && mc.by[e.cat] > S.target[e.cat];
+    const txt = `${e.cat}-এ ${tk(v)} খরচ লেখা হলো · ${pwName(e.w)}`;
+    flash('caMsg', bal < 0 ? 'err' : 'out', bal < 0 ? txt + '। সতর্ক: এই মাধ্যমের টাকা শূন্যের নিচে।' : over ? txt + '। এই খাতের লক্ষ্য পার হয়ে গেছে।' : txt, 'caUndo');
+    refreshPersonal();
+  }
+  $('#caSave').onclick = caSave;
+  $('#caAmt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); caSave(); } });
+  $('#s-cost').addEventListener('click', e => {
+    const t = e.target; let b;
+    if ((b = t.closest('[data-mshift]'))) { pMonth = monthShift(pMonth, +b.dataset.mshift); LS.cost.open = null; renderCost(); return; }
+    if ((b = t.closest('[data-cacat]'))) { S.ca.cat = b.dataset.cacat; renderCost(); $('#caAmt').focus(); return; }
+    if ((b = t.closest('[data-caw]'))) { S.ca.w = b.dataset.caw; renderCost(); $('#caAmt').focus(); return; }
+    if ((b = t.closest('[data-clf]'))) { clF = b.dataset.clf; renderCost(); return; }
+    if (t.closest('#caUndo') && caLast) { const i = S.ptx.indexOf(caLast); if (i >= 0) S.ptx.splice(i, 1); $('#caAmt').value = toBn(caLast.amt); caLast = null; unflash('caMsg'); refreshPersonal(); return; }
+    if (t.closest('#ctEditBtn')) {
+      if (ctEdit) $$('#csCats [data-tgt]').forEach(i => { const v = parseAmt(i.value); S.target[i.dataset.tgt] = v > 0 ? v : 0; });
+      ctEdit = !ctEdit; refreshPersonal(); return;
+    }
+    if (t.closest('#ctNewAdd')) {
+      const n = $('#ctNewName').value.trim(), v = parseAmt($('#ctNewTgt').value) || 0;
+      if (!n || S.cats.includes(n)) { $('#ctNewName').focus(); return; }
+      $$('#csCats [data-tgt]').forEach(i => { const x = parseAmt(i.value); S.target[i.dataset.tgt] = x > 0 ? x : 0; });
+      S.cats.push(n); S.target[n] = v; $('#ctNewName').value = ''; $('#ctNewTgt').value = ''; refreshPersonal();
+    }
+  });
+  $('#clSearch').oninput = renderCost;
+
+  // ---------- my money: wallets, set the real amount, withdraw / transfer ----------
+  let mwFix = null, mwNew = false, mvLast = null, mfLast = null;
+  function renderMoney() {
+    const cash = S.pw.filter(w => w.med === 'cash').reduce((a, w) => a + pwBal(w.id), 0), tot = pwTotal();
+    $('#mSumTiles').innerHTML = `<div><span>মোট টাকা</span><strong>${tk(tot)}</strong></div><div><span>হাতে ক্যাশ</span><strong>${tk(cash)}</strong></div><div><span>ব্যাংক ও মোবাইলে</span><strong>${tk(tot - cash)}</strong></div>`;
+    $('#mWallets').innerHTML = S.pw.map(w => { const b = pwBal(w.id);
+      return `<div class="wal-row">${mi(w.med, true)}<div class="tx"><b>${wShort(w.id)}</b><small>${pEsc(w.name)}</small></div><div class="amt ${b < 0 ? 'neg' : ''}">${tk(b)}</div>
+        <button class="btn ghost sm" data-mwfix="${w.id}">ঠিক করুন</button>
+        ${mwFix === w.id ? `<div class="mw-fix"><div class="field"><label for="mf-amt">এখন আসলে কত আছে</label><input class="input num" id="mf-amt" inputmode="decimal" placeholder="${tk(b)}" autocomplete="off"></div>
+          <button class="btn ghost" data-mwfixno>বাতিল</button><button class="btn" data-mwfixsave="${w.id}">ঠিক করুন</button><div class="small" id="mf-msg"></div></div>` : ''}</div>`; }).join('');
+    $('#mwNew').hidden = !mwNew;
+    const opts = (val, out) => S.pw.map(w => `<option value="${w.id}" ${w.id === val ? 'selected' : ''}>${pwName(w.id)} (${tk(pwBal(w.id))})</option>`).join('') + (out ? `<option value="out" ${val === 'out' ? 'selected' : ''}>হিসাবের বাইরে</option>` : '');
+    const f = $('#mvFrom').value || 'bank', to = $('#mvTo').value || 'cash';
+    $('#mvFrom').innerHTML = opts(pwOf(f) ? f : S.pw[0].id); $('#mvTo').innerHTML = opts(to === 'out' || pwOf(to) ? to : 'cash', true);
+    const items = S.ptx.filter(e => ['tr', 'adj', 'inc'].includes(e.kind)).map(e => ({ src: 'p', e, date: e.date, time: e.time })).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+    $('#mList').innerHTML = listHtml(items, 'money');
+  }
+  function mvSave() {
+    const from = $('#mvFrom').value, to = $('#mvTo').value, v = parseAmt($('#mvAmt').value), ch = parseAmt($('#mvCh').value) || 0;
+    if (!(v > 0)) { flash('mvMsg', 'err', 'টাকার অঙ্ক লিখুন'); $('#mvAmt').focus(); return; }
+    if (from === to) { flash('mvMsg', 'err', 'যেখান থেকে আর যেখানে, দুটো আলাদা হতে হবে।'); return; }
+    const e = { id: pid(), kind: 'tr', amt: v, w: from, to, charge: ch, date: dkey(new Date()), time: nowHM(), note: $('#mvNote').value.trim() };
+    S.ptx.push(e); mvLast = e; $('#mvAmt').value = ''; $('#mvCh').value = ''; $('#mvNote').value = '';
+    const txt = `${wShort(from)} থেকে ${to === 'out' ? 'হিসাবের বাইরে' : wShort(to)} ${tk(v)} সরানো হলো${ch ? `, চার্জ ${tk(ch)} খরচে ধরা হলো` : ''}।`;
+    flash('mvMsg', pwBal(from) < 0 ? 'err' : 'out', pwBal(from) < 0 ? txt + ' সতর্ক: ' + wShort(from) + '-এর টাকা শূন্যের নিচে।' : txt, 'mvUndo');
+    refreshPersonal();
+  }
+  $('#mvSave').onclick = mvSave;
+  $('#mvAmt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); mvSave(); } });
+  $('#s-money').addEventListener('click', e => {
+    const t = e.target; let b;
+    if ((b = t.closest('[data-mvpre]'))) {
+      const [f, to] = b.dataset.mvpre.split(':'), byMed = m => (S.pw.find(w => w.med === m) || {}).id;
+      if (byMed(f)) $('#mvFrom').value = byMed(f); $('#mvTo').value = to === 'out' ? 'out' : (byMed(to) || $('#mvTo').value);
+      $$('#mvPre .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); $('#mvAmt').focus(); return;
+    }
+    if (t.closest('#mvUndo') && mvLast) { S.ptx.splice(S.ptx.indexOf(mvLast), 1); $('#mvAmt').value = toBn(mvLast.amt); mvLast = null; unflash('mvMsg'); refreshPersonal(); return; }
+    if ((b = t.closest('[data-mwfix]'))) { mwFix = mwFix === b.dataset.mwfix ? null : b.dataset.mwfix; renderMoney(); setTimeout(() => $('#mf-amt') && $('#mf-amt').focus(), 20); return; }
+    if (t.closest('[data-mwfixno]')) { mwFix = null; renderMoney(); return; }
+    if ((b = t.closest('[data-mwfixsave]'))) {
+      const id = b.dataset.mwfixsave, v = parseAmt($('#mf-amt').value), m = $('#mf-msg');
+      if (isNaN(v) || $('#mf-amt').value.trim() === '') { m.className = 'small neg'; m.textContent = 'গুনে কত পেলেন লিখুন।'; return; }
+      const d = v - pwBal(id); mwFix = null;
+      if (d === 0) { flash('moneyMsg', 'in', `${wShort(id)}-এর হিসাব মিলেছে, কিছু বদলায়নি।`); refreshPersonal(); return; }
+      mfLast = { id: pid(), kind: 'adj', amt: d, w: id, date: dkey(new Date()), time: nowHM(), note: 'গুনে ঠিক করা' }; S.ptx.push(mfLast);
+      flash('moneyMsg', 'in', `${wShort(id)} ঠিক করা হলো: ${tk(Math.abs(d))} ${d < 0 ? 'কম' : 'বেশি'} ছিল।`, 'mfUndo'); refreshPersonal(); return;
+    }
+    if (t.closest('#mfUndo') && mfLast) { S.ptx.splice(S.ptx.indexOf(mfLast), 1); mfLast = null; unflash('moneyMsg'); refreshPersonal(); return; }
+    if (t.closest('#mwNewBtn')) { mwNew = !mwNew; renderMoney(); if (mwNew) $('#mwName').focus(); return; }
+    if (t.closest('#mwCancel')) { mwNew = false; renderMoney(); return; }
+    if (t.closest('#mwSave')) {
+      const med = $('#mwMed').value, name = $('#mwName').value.trim(), open = parseAmt($('#mwOpen').value) || 0;
+      if (!name) { $('#mwMsg').className = 'small neg'; $('#mwMsg').textContent = 'নাম লিখুন।'; $('#mwName').focus(); return; }
+      S.pw.push({ id: 'w' + pid(), med, name, open }); mwNew = false; $('#mwName').value = ''; $('#mwOpen').value = ''; $('#mwMsg').textContent = '';
+      flash('moneyMsg', 'in', `${MED[med].name} · ${name} যোগ হলো।`); refreshPersonal();
+    }
+  });
+
+  function refreshPersonal() {
+    renderHome(); renderLoans(); renderNotifs(); renderCost(); renderMoney(); renderTx();
+    if (typeof renderAdd === 'function') renderAdd();
+  }
 
   // ---------- add ----------
   const TYPES = [['exp', 'ব্যয়'], ['inc', 'আয়'], ['tr', 'টাকা সরানো'], ['lend', 'ধার দিলাম'], ['borrow', 'ধার নিলাম'], ['sale', 'বিক্রি', 1], ['buy', 'কেনা', 1]];
   const CATS = { exp: ['বাজার', 'যাতায়াত', 'বাইরে খাওয়া', 'বিল', 'বাসা ভাড়া', 'অন্যান্য'], inc: ['বেতন', 'ব্যবসা', 'উপহার', 'অন্যান্য'] };
-  const mediaList = () => [{ id: 'cash', name: 'ক্যাশ', w: ['ঘরের ক্যাশ'] }]
-    .concat(S.svc.filter(s => s.on).map(s => ({ id: s.id, name: s.name, w: s.id === 'bank' ? ['সঞ্চয়ী হিসাব'] : ['ব্যক্তিগত'].concat(S.feat.agent ? s.sims.map(x => x.name) : []) })));
+  // payment methods the person actually has (from "আমার টাকা"), each with its wallets
+  const mediaList = () => { const out = []; S.pw.forEach(w => { let m = out.find(x => x.id === w.med); if (!m) { m = { id: w.med, name: MED[w.med] ? MED[w.med].name : w.med, w: [] }; out.push(m); } m.w.push(w.name); }); return out; };
   function chips(el, items, cur, attr) { el.innerHTML = items.map(([v, l, ic]) => `<button class="chip${ic ? ' has-mi' : ''}" data-${attr}="${v}" aria-pressed="${v == cur}">${ic || ''}${l}</button>`).join(''); }
   function renderAdd() {
     const a = S.add, types = TYPES.filter(t => !t[2] || S.feat.shop);
@@ -1604,8 +2086,12 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     const tr = a.type === 'tr';
     $('#toBox').hidden = !tr;
     if (tr) chips($('#addTo'), ml.filter(x => x.id !== a.med).map(x => [x.id, x.name, mi(x.id)]), a.to, 'to');
-    $('#catBox').hidden = !CATS[a.type];
-    if (CATS[a.type]) chips($('#addCats'), CATS[a.type].map(c => [c, c]), CATS[a.type][0], 'c');
+    $('#catBox').hidden = !(a.type === 'exp' || CATS[a.type]);
+    const catList = a.type === 'exp' ? S.cats : CATS[a.type];
+    if (catList) chips($('#addCats'), catList.map(c => [c, c]), catList[0], 'c');
+    if (!$('#txDate').value) $('#txDate').value = dkey(new Date());
+    if (!$('#txTime').value) $('#txTime').value = nowHM();
+    if (!$('#dueDate').value) $('#dueDate').value = dayOff(7);
     const person = ['lend', 'borrow', 'sale', 'buy'].includes(a.type);
     $('#personBox').hidden = !person;
     $('#pNameLbl').textContent = { lend: 'কাকে দিলেন', borrow: 'কার কাছ থেকে নিলেন', sale: 'কাস্টমার (বাকি থাকলে লাগবে)', buy: 'সাপ্লায়ার (বাকি থাকলে লাগবে)' }[a.type] || '';
@@ -1631,80 +2117,187 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     renderAdd();
   });
   $('#addSave').onclick = () => {
-    const v = parseAmt($('#addAmt').value);
+    const a = S.add, v = parseAmt($('#addAmt').value);
     if (!(v > 0)) { toast('টাকার অঙ্ক লিখুন'); $('#addAmt').focus(); return; }
-    toast(tk(v) + ' সেভ হলো (নমুনা)'); $('#addAmt').value = ''; $('#salePaid').value = ''; calcSale();
+    const wOf = (med, i) => (S.pw.filter(w => w.med === med)[i || 0] || {}).id;
+    const w = wOf(a.med, a.wal), date = $('#txDate').value || dkey(new Date()), time = $('#txTime').value || nowHM(), note = $('#note').value.trim();
+    const catBtn = $('#addCats [aria-pressed="true"]'), cat = catBtn ? catBtn.dataset.c : 'অন্যান্য';
+    if (a.type === 'exp' || a.type === 'inc') S.ptx.push({ id: pid(), kind: a.type, amt: v, cat, w, date, time, note });
+    else if (a.type === 'tr') {
+      const to = wOf(a.to);
+      if (!to || to === w) { toast('কোথায় যাবে বাছুন'); return; }
+      S.ptx.push({ id: pid(), kind: 'tr', amt: v, w, to, charge: parseAmt($('#charge').value) || 0, date, time, note });
+    } else if (a.type === 'lend' || a.type === 'borrow') {
+      const name = $('#pName').value.trim(); if (!name) { toast('নাম লিখুন'); $('#pName').focus(); return; }
+      const id = 'ln' + (++lnSeq);
+      S.loans[id] = { id, name, phone: '', dir: a.type === 'lend' ? 'get' : 'give', total: v, start: { w, date, time }, pays: [], due: { date: $('#dueDate').value || dayOff(7), time: $('#dueTime').value || '10:00' }, note };
+    } else { toast(tk(v) + ' সেভ হলো (নমুনা)'); $('#addAmt').value = ''; $('#salePaid').value = ''; calcSale(); return; }
+    toast(tk(v) + ' সেভ হলো'); $('#addAmt').value = ''; $('#note').value = ''; $('#pName').value = ''; $('#charge').value = '';
+    refreshPersonal();
   };
   $$('[data-quick]').forEach(b => b.onclick = () => { S.add.type = b.dataset.quick; renderAdd(); go('add'); });
 
-  // ---------- loans with reminders (the bell shows these, with their live status) ----------
-  S.loans = {
-    rafiq: { name: 'রফিক ভাই', dir: 'get', total: 5000, due: 'কাল, সকাল ১০:০০', state: 'soon', phone: '০১৭১১-০০০০০০',
-      start: { m: 'cash', d: '১০ ডিসেম্বর, বিকাল ৪:১৫' }, pays: [{ a: 2000, m: 'bkash', d: '২০ ডিসেম্বর, সকাল ১১:০২' }],
-      remind: 'আজ সকাল ১০:০০-এ জানানো হয়েছে (পরিশোধের ২৪ ঘণ্টা আগে)' },
-    karim: { name: 'করিম স্টোর', dir: 'give', total: 8000, due: '২৫ ডিসেম্বর, সন্ধ্যা ৭:০০', state: 'late', lateBy: '২ দিন',
-      start: { m: 'cash', d: '১৮ ডিসেম্বর, দুপুর ২:৩০' }, pays: [],
-      remind: '২৪ ডিসেম্বর সন্ধ্যা ৭:০০-এ জানানো হয়েছে, তারিখ পার হওয়ার পর আবার জানানো হয়েছে' }
-  };
-  const loanPaid = l => l.pays.reduce((a, p) => a + p.a, 0);
-  const loanLeft = l => l.total - loanPaid(l);
-  function renderRafiq() {
-    const l = S.loans.rafiq, left = loanLeft(l), paid = loanPaid(l);
-    $('#rfLeft').textContent = tk(left);
-    $('#rfBar').style.width = Math.round(paid / l.total * 100) + '%';
-    $('#rfLine').textContent = `${tk(l.total)} দিয়েছিলাম · ${tk(paid)} ফেরত পেয়েছি · ${tk(left)} বাকি`;
-    $('#dharGet').textContent = tk(left + 2000);   // + Sumi Apa's 2,000
-    $('#payAmt').placeholder = left > 0 ? 'সর্বোচ্চ ' + tk(left) : 'পুরো শোধ';
+  // ---------- loans page ----------
+  let lnF = 'all', lnOpen = null, lnEdit = null, lnDel = null, lnNew = false, lnNewDir = 'get', lnGone = null, lpGone = null;
+  const remHoursText = () => [24, 6, 2, 1].filter(h => S.remOn[h]).map(h => toBn(h)).join(', ');
+  function loanForm(l) {
+    const id = l ? l.id : 'new', dir = l ? l.dir : lnNewDir, f = k => `lf-${k}-${id}`;
+    return `<div class="ln-form">
+      ${l ? '' : `<div class="seg" role="group" aria-label="ধরন"><button data-lndir="get" class="${dir === 'get' ? 'on-in' : ''}" aria-pressed="${dir === 'get'}">ধার দিলাম</button><button data-lndir="give" class="${dir === 'give' ? 'on-out' : ''}" aria-pressed="${dir === 'give'}">ধার নিলাম</button></div>`}
+      <div class="grid2">
+        <div class="field"><label for="${f('name')}">${dir === 'get' ? 'কাকে দিলেন' : 'কার কাছ থেকে নিলেন'}</label><input class="input" id="${f('name')}" value="${l ? pEsc(l.name) : ''}" placeholder="নাম লিখুন"></div>
+        <div class="field"><label for="${f('phone')}">ফোন (না দিলেও চলবে)</label><input class="input num" id="${f('phone')}" inputmode="tel" value="${l ? pEsc(l.phone || '') : ''}"></div>
+        <div class="field"><label for="${f('amt')}">টাকা</label><input class="input num" id="${f('amt')}" inputmode="decimal" value="${l ? toBn(l.total) : ''}" placeholder="টাকা"></div>
+        <div class="field"><label for="${f('w')}">${dir === 'get' ? 'কোথা থেকে দিলেন' : 'কোথায় রাখলেন'}</label><select class="input" id="${f('w')}">${S.pw.map(w => `<option value="${w.id}" ${(l ? l.start.w : 'cash') === w.id ? 'selected' : ''}>${pwName(w.id)}</option>`).join('')}</select></div>
+        <div class="field"><label for="${f('date')}">শেষ তারিখ</label><input class="input" type="date" id="${f('date')}" value="${l ? l.due.date : dayOff(7)}"></div>
+        <div class="field"><label for="${f('time')}">সময় (না দিলে সকাল ১০টা)</label><input class="input" type="time" id="${f('time')}" value="${l ? l.due.time : '10:00'}"></div>
+      </div>
+      <div class="field"><label for="${f('note')}">নোট (না দিলেও চলবে)</label><input class="input" id="${f('note')}" value="${l ? pEsc(l.note || '') : ''}"></div>
+      <p class="hint" style="margin:0">শেষ সময়ের ${remHoursText()} ঘণ্টা আগে নোটিফিকেশন আসবে।</p>
+      <div class="small" id="${f('msg')}"></div>
+      <div class="hacts"><button class="btn ghost" data-lncancel="${id}">বাতিল</button><button class="btn" data-lnsave="${id}">সেভ করুন</button></div></div>`;
   }
-  $('#payBtn').onclick = () => {
-    const l = S.loans.rafiq, left = loanLeft(l), v = parseAmt($('#payAmt').value), m = $('#payMsg');
-    if (!(v > 0)) { m.className = 'small neg'; m.textContent = 'কত টাকা ফেরত পেলেন লিখুন।'; return; }
-    if (v > left) { m.className = 'small neg'; m.textContent = `বাকি ${tk(left)}। এর বেশি শোধ লেখা যাবে না।`; return; }
-    l.pays.push({ a: v, m: ['cash', 'bkash', 'bank'][$('#payMed').selectedIndex] || 'cash', d: nowStr() });
-    $('#payAmt').value = '';
-    m.className = 'small pos'; m.textContent = `${tk(v)} শোধ লেখা হলো। বাকি থাকল ${tk(left - v)}।` + (v === left ? ' পুরো শোধ, রিমাইন্ডার বাতিল।' : '');
-    renderRafiq(); renderNotifs();
-  };
+  function loanCard(id) {
+    const l = S.loans[id], st = loanState(l), left = loanLeft(l), paid = loanPaid(l), open = lnOpen === id, get = l.dir === 'get';
+    let body = '';
+    if (open && lnEdit === id) body = loanForm(l);
+    else if (open) body = `
+      <div class="bar"><i style="width:${Math.round(paid / l.total * 100)}%"></i></div>
+      <div class="small muted num">${tk(l.total)} ${get ? 'দিয়েছিলাম' : 'নিয়েছিলাম'} · ${tk(paid)} ${get ? 'ফেরত পেয়েছি' : 'শোধ করেছি'} · ${tk(Math.max(left, 0))} বাকি${l.note ? ' · ' + pEsc(l.note) : ''}</div>
+      <div class="ln-sec"><div class="lbl">লেনদেন</div><div class="np-steps num" style="border:0;padding:0">
+        <div>${miW(l.start.w)}<span>${get ? 'ধার দিলাম' : 'ধার নিলাম'} · ${fmtWhen(l.start.date, l.start.time)}</span><b>${tk(l.total)}</b></div>
+        ${l.pays.map(x => `<div>${miW(x.w)}<span>${get ? 'ফেরত পেলাম' : 'শোধ করলাম'} · ${fmtWhen(x.date, x.time)}${x.note ? ' · ' + pEsc(x.note) : ''}</span><b class="pos">${tk(x.a)}</b><button class="link xs" data-lpdel="${id}:${x.id}">মুছুন</button></div>`).join('')}
+      </div></div>
+      <div class="ln-sec"><div class="lbl">রিমাইন্ডার (শেষ সময়ের আগে)</div>${remHtml(l)}</div>
+      ${left > 0 ? `<div class="ln-pay"><div class="field"><label for="lp-amt-${id}">${get ? 'কত ফেরত পেলেন' : 'কত শোধ করলেন'}</label><input class="input num" id="lp-amt-${id}" inputmode="decimal" placeholder="সর্বোচ্চ ${tk(left)}" autocomplete="off"></div>
+        <div class="field"><label for="lp-w-${id}">কোন মাধ্যমে</label><select class="input" id="lp-w-${id}">${S.pw.map(w => `<option value="${w.id}">${pwName(w.id)}</option>`).join('')}</select></div>
+        <button class="btn" data-lppay="${id}">শোধ লিখুন</button></div><div class="small" id="lp-msg-${id}"></div>` : ''}
+      ${lnDel === id ? `<div class="hconfirm"><span>এই ধার-দেনা পুরোটা মুছবেন? এর সব লেনদেন মুছে যাবে, ব্যালেন্স আগের মতো হবে।</span><button class="btn ghost" data-lndelno>না, রাখুন</button><button class="btn del" data-lndelyes="${id}">হ্যাঁ, মুছুন</button></div>`
+        : `<div class="hacts"><button class="btn ghost" data-lnedit="${id}">বদলান</button><button class="btn del" data-lndel="${id}">মুছুন</button></div>`}`;
+    return `<div class="card person ${st}" id="ln-${id}">
+      <button class="person-top ln-top" data-lnopen="${id}" aria-expanded="${open}"><div class="avatar">${initial(l.name)}</div>
+        <div style="flex:1;min-width:0"><b>${pEsc(l.name)}</b><div class="small ${st === 'late' ? 'neg' : 'muted'}">${l.phone ? pEsc(l.phone) + ' · ' : ''}${fmtWhen(l.due.date, l.due.time)} · ${stateLabel(l)}</div></div>
+        <div style="text-align:right"><div class="num ${get ? 'pos' : 'neg'}" style="font-weight:800">${tk(Math.max(left, 0))}</div><span class="pill ${get ? 'gold' : 'red'}">${get ? 'পাবো' : 'দেবো'}</span></div></button>
+      ${body}</div>`;
+  }
+  function renderLoans() {
+    const t = loanTotals(); $('#lnGet').textContent = tk(t.get); $('#lnGive').textContent = tk(t.give);
+    $('#lnForm').hidden = !lnNew; if (lnNew && !$('#lnForm').innerHTML.includes('lf-name-new')) $('#lnForm').innerHTML = loanForm(null);
+    if (!lnNew) $('#lnForm').innerHTML = '';
+    $$('#lnFilter .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.lnf === lnF));
+    const ids = Object.keys(S.loans).filter(id => { const l = S.loans[id], st = loanState(l); return lnF === 'done' ? st === 'done' : st !== 'done' && (lnF === 'all' || l.dir === lnF); })
+      .sort((a, b) => dueAt(S.loans[a]) - dueAt(S.loans[b]));
+    $('#lnList').innerHTML = ids.length ? ids.map(loanCard).join('') : '<p class="muted small" style="margin:0">এখানে কিছু নেই।</p>';
+  }
+  function loanSave(id) {
+    const g = k => $(`#lf-${k}-${id}`), msg = g('msg'), name = g('name').value.trim(), v = parseAmt(g('amt').value);
+    if (!name) { msg.className = 'small neg'; msg.textContent = 'নাম লিখুন।'; g('name').focus(); return; }
+    if (!(v > 0)) { msg.className = 'small neg'; msg.textContent = 'টাকার অঙ্ক লিখুন।'; g('amt').focus(); return; }
+    const due = { date: g('date').value || dayOff(7), time: g('time').value || '10:00' }, phone = g('phone').value.trim(), note = g('note').value.trim();
+    if (id === 'new') {
+      const nid = 'ln' + (++lnSeq);
+      S.loans[nid] = { id: nid, name, phone, dir: lnNewDir, total: v, start: { w: g('w').value, date: dkey(new Date()), time: nowHM() }, pays: [], due, note };
+      lnNew = false; lnOpen = nid; lnF = 'all';
+      flash('lnMsg', 'in', `${name}-এর ${tk(v)} ${lnNewDir === 'get' ? 'ধার দেওয়া' : 'ধার নেওয়া'} লেখা হলো। শেষ সময়ের ${remHoursText()} ঘণ্টা আগে রিমাইন্ডার আসবে।`);
+    } else {
+      const l = S.loans[id];
+      if (v < loanPaid(l)) { msg.className = 'small neg'; msg.textContent = `আগেই ${tk(loanPaid(l))} শোধ হয়েছে, মোট এর কম হতে পারে না।`; return; }
+      Object.assign(l, { name, phone, total: v, due, note }); l.start.w = g('w').value; lnEdit = null;
+      flash('lnMsg', 'in', 'ধার-দেনা বদলানো হলো। রিমাইন্ডার নতুন সময়ে আসবে।');
+    }
+    refreshPersonal();
+  }
+  function openLoan(id) {
+    const l = S.loans[id]; if (!l) return;
+    lnOpen = id; lnEdit = lnDel = null; lnF = loanState(l) === 'done' ? 'done' : 'all';
+    go('dhar'); renderLoans();
+    setTimeout(() => { const c = $('#ln-' + id); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); const a = $('#lp-amt-' + id); if (a) a.focus({ preventScroll: true }); }, 60);
+  }
+  $('#lnNewBtn').onclick = () => { lnNew = !lnNew; lnNewDir = 'get'; $('#lnForm').innerHTML = ''; renderLoans(); if (lnNew) setTimeout(() => $('#lf-name-new').focus(), 20); };
+  $('#s-dhar').addEventListener('click', e => {
+    const t = e.target; let b;
+    if ((b = t.closest('[data-lnf]'))) { lnF = b.dataset.lnf; renderLoans(); return; }
+    if ((b = t.closest('[data-lndir]'))) {
+      lnNewDir = b.dataset.lndir;
+      $$('#lnForm [data-lndir]').forEach(x => { const on = x.dataset.lndir === lnNewDir; x.setAttribute('aria-pressed', on); x.className = on ? (lnNewDir === 'get' ? 'on-in' : 'on-out') : ''; });
+      $('label[for="lf-name-new"]').textContent = lnNewDir === 'get' ? 'কাকে দিলেন' : 'কার কাছ থেকে নিলেন';
+      $('label[for="lf-w-new"]').textContent = lnNewDir === 'get' ? 'কোথা থেকে দিলেন' : 'কোথায় রাখলেন'; return;
+    }
+    if ((b = t.closest('[data-lnopen]'))) { lnOpen = lnOpen === b.dataset.lnopen ? null : b.dataset.lnopen; lnEdit = lnDel = null; renderLoans(); return; }
+    if ((b = t.closest('[data-lnedit]'))) { lnEdit = b.dataset.lnedit; lnDel = null; renderLoans(); return; }
+    if ((b = t.closest('[data-lncancel]'))) { if (b.dataset.lncancel === 'new') { lnNew = false; } else lnEdit = null; renderLoans(); return; }
+    if ((b = t.closest('[data-lnsave]'))) { loanSave(b.dataset.lnsave); return; }
+    if ((b = t.closest('[data-lndel]'))) { lnDel = b.dataset.lndel; renderLoans(); return; }
+    if (t.closest('[data-lndelno]')) { lnDel = null; renderLoans(); return; }
+    if ((b = t.closest('[data-lndelyes]'))) {
+      const id = b.dataset.lndelyes; lnGone = { id, l: S.loans[id] }; delete S.loans[id]; lnDel = lnOpen = null;
+      flash('lnMsg', 'out', `${lnGone.l.name}-এর ধার-দেনা মুছে ফেলা হলো। ব্যালেন্স আগের মতো হয়েছে।`, 'lnUndo'); refreshPersonal(); return;
+    }
+    if (t.closest('#lnUndo') && lnGone) { S.loans[lnGone.id] = lnGone.l; lnOpen = lnGone.id; lnGone = null; unflash('lnMsg'); refreshPersonal(); return; }
+    if ((b = t.closest('[data-lppay]'))) {
+      const id = b.dataset.lppay, l = S.loans[id], left = loanLeft(l), v = parseAmt($('#lp-amt-' + id).value), m = $('#lp-msg-' + id);
+      if (!(v > 0)) { m.className = 'small neg'; m.textContent = l.dir === 'get' ? 'কত টাকা ফেরত পেলেন লিখুন।' : 'কত টাকা শোধ করলেন লিখুন।'; return; }
+      if (v > left) { m.className = 'small neg'; m.textContent = `বাকি ${tk(left)}। এর বেশি শোধ লেখা যাবে না।`; return; }
+      l.pays.push({ id: 'lp' + (++lnSeq), a: v, w: $('#lp-w-' + id).value, date: dkey(new Date()), time: nowHM(), note: '' });
+      flash('lnMsg', 'in', `${tk(v)} শোধ লেখা হলো। বাকি থাকল ${tk(left - v)}।` + (v === left ? ' পুরো শোধ, রিমাইন্ডার বাতিল।' : '')); refreshPersonal(); return;
+    }
+    if ((b = t.closest('[data-lpdel]'))) {
+      const [id, pid2] = b.dataset.lpdel.split(':'), l = S.loans[id], i = l.pays.findIndex(x => x.id === pid2);
+      lpGone = { id, x: l.pays[i], i }; l.pays.splice(i, 1);
+      flash('lnMsg', 'out', `${tk(lpGone.x.a)}-এর শোধ মুছে ফেলা হলো।`, 'lpUndo'); refreshPersonal(); return;
+    }
+    if (t.closest('#lpUndo') && lpGone) { S.loans[lpGone.id].pays.splice(lpGone.i, 0, lpGone.x); lpGone = null; unflash('lnMsg'); refreshPersonal(); }
+  });
 
-  // ---------- reminder dropdown ----------
-  let npView = null;   // null = list, otherwise the loan id being shown
-  const npStatus = l => loanLeft(l) <= 0 ? ['done', 'পুরো শোধ, রিমাইন্ডার বাতিল']
-    : l.state === 'late' ? ['late', 'তারিখ পার, ' + l.lateBy + ' আগে'] : ['soon', '২৪ ঘণ্টার মধ্যে'];
-  const npTitle = l => loanLeft(l) <= 0 ? (l.dir === 'get' ? `${l.name} পুরো ফেরত দিয়েছেন` : `${l.name}কে পুরো শোধ করা হয়েছে`)
-    : l.dir === 'get' ? `${l.name} ফেরত দেবেন` : `${l.name}কে দিতে হবে`;
+  // settings: which reminders are on
+  function renderRemSet() {
+    $('#remSet').innerHTML = [24, 6, 2, 1].map(h => `<div class="set-row"><div class="tx">${toBn(h)} ঘণ্টা আগে</div><label class="sw"><input type="checkbox" data-rem="${h}" ${S.remOn[h] ? 'checked' : ''} aria-label="${toBn(h)} ঘণ্টা আগে"><span></span></label></div>`).join('')
+      + `<div class="set-row"><div class="tx">তারিখ পার হলে প্রতিদিন<small>সকাল ১০টায়, শোধ না হওয়া পর্যন্ত</small></div><label class="sw"><input type="checkbox" data-remdaily ${S.remDaily ? 'checked' : ''} aria-label="তারিখ পার হলে প্রতিদিন"><span></span></label></div>`;
+  }
+  $('#remSet').addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.rem) S.remOn[t.dataset.rem] = t.checked;
+    if (t.hasAttribute('data-remdaily')) S.remDaily = t.checked;
+    refreshPersonal(); toast('রিমাইন্ডারের সময় বদলানো হলো');
+  });
+
+  // ---------- reminder dropdown under the bell ----------
+  let npView = null;
   function renderNotifs() {
-    const ids = Object.keys(S.loans), active = ids.filter(id => loanLeft(S.loans[id]) > 0).length;
-    $('#bellBadge').textContent = toBn(active); $('#bellBadge').hidden = !active;
-    $('#bellBtn').setAttribute('aria-label', `রিমাইন্ডার, ${toBn(active)}টা`);
+    const ids = Object.keys(S.loans).filter(id => loanState(S.loans[id]) !== 'done').sort((a, b) => dueAt(S.loans[a]) - dueAt(S.loans[b]));
+    const urgent = ids.filter(id => ['late', 'soon'].includes(loanState(S.loans[id]))).length;
+    $('#bellBadge').textContent = toBn(urgent); $('#bellBadge').hidden = !urgent;
+    $('#bellBtn').setAttribute('aria-label', `রিমাইন্ডার, ${toBn(urgent)}টা`);
     if ($('#notifPop').hidden) return;
     const head = (title, back) => `<div class="np-head">${back ? '<button class="np-back" data-npback>← সব রিমাইন্ডার</button>' : `<h3>${title}</h3>`}<span style="flex:1"></span><button class="np-x" data-npclose aria-label="বন্ধ করুন">×</button></div>`;
-    if (!npView) {
-      $('#npBody').innerHTML = head('রিমাইন্ডার') + ids.map(id => {
-        const l = S.loans[id], [st, stTxt] = npStatus(l), left = loanLeft(l);
-        return `<button class="np-item ${st}" data-npopen="${id}"><span class="dot"><svg class="i"><use href="#i-${st === 'late' ? 'alert' : st === 'done' ? 'check' : 'clock'}"/></svg></span>
-          <span class="tx"><b>${npTitle(l)}</b><small>${st === 'done' ? stTxt : l.due + ' · ' + stTxt}</small></span>
-          <span class="num ${l.dir === 'get' ? 'pos' : 'neg'}" style="font-weight:700;white-space:nowrap">${tk(Math.max(left, 0))}</span><span class="chev">›</span></button>`;
-      }).join('') + `<div class="np-foot"><svg class="i"><use href="#i-alert"/></svg><div>ঠিক সময়ে জানানোর অনুমতি (exact alarm) দেওয়া নেই, তাই কয়েক মিনিট আগে-পরে জানানো হতে পারে। <button class="link" style="min-height:0">অনুমতি দিন</button></div></div>`;
+    if (!npView || !S.loans[npView]) {
+      npView = null;
+      $('#npBody').innerHTML = head('রিমাইন্ডার') + (ids.length ? ids.map(id => { const l = S.loans[id], st = loanState(l);
+        return `<button class="np-item ${st}" data-npopen="${id}"><span class="dot"><svg class="i"><use href="#i-${st === 'late' ? 'alert' : 'clock'}"/></svg></span>
+          <span class="tx"><b>${loanTitle(l)}</b><small>${fmtWhen(l.due.date, l.due.time)} · ${stateLabel(l)}</small></span>
+          <span class="num ${l.dir === 'get' ? 'pos' : 'neg'}" style="font-weight:700;white-space:nowrap">${tk(loanLeft(l))}</span><span class="chev">›</span></button>`; }).join('')
+        : '<p class="muted small" style="margin:0">কোনো রিমাইন্ডার নেই।</p>')
+        + `<div class="np-foot"><svg class="i"><use href="#i-alert"/></svg><div>ঠিক সময়ে জানানোর অনুমতি (exact alarm) দেওয়া নেই, তাই কয়েক মিনিট আগে-পরে জানানো হতে পারে। <button class="link" style="min-height:0">অনুমতি দিন</button></div></div>`;
       return;
     }
-    const l = S.loans[npView], [st, stTxt] = npStatus(l), paid = loanPaid(l), left = loanLeft(l);
+    const l = S.loans[npView], st = loanState(l), paid = loanPaid(l), left = loanLeft(l), get = l.dir === 'get';
     $('#npBody').innerHTML = head('', true) + `
-      <div><h3 style="margin:0 0 6px;font-size:18px">${npTitle(l)}</h3><span class="np-status ${st}">${stTxt}</span></div>
+      <div><h3 style="margin:0 0 6px;font-size:18px">${loanTitle(l)}</h3><span class="np-status ${st}">${stateLabel(l)}</span></div>
       <dl class="np-dl num">
-        <div><dt>ধরন</dt><dd>${l.dir === 'get' ? 'আমি পাবো' : 'আমি দেবো'}</dd></div>
-        <div><dt>বাকি</dt><dd class="${left > 0 ? (l.dir === 'get' ? 'pos' : 'neg') : 'pos'}">${tk(Math.max(left, 0))}</dd></div>
+        <div><dt>ধরন</dt><dd>${get ? 'আমি পাবো' : 'আমি দেবো'}</dd></div>
+        <div><dt>বাকি</dt><dd class="${left > 0 ? (get ? 'pos' : 'neg') : 'pos'}">${tk(Math.max(left, 0))}</dd></div>
         <div><dt>মোট</dt><dd>${tk(l.total)}</dd></div>
-        <div><dt>${l.dir === 'get' ? 'ফেরত পেয়েছি' : 'শোধ করেছি'}</dt><dd>${tk(paid)}</dd></div>
-        <div class="wide"><dt>পরিশোধের তারিখ</dt><dd>${l.due}</dd></div>
-        <div class="wide"><dt>রিমাইন্ডার</dt><dd>${left > 0 ? l.remind : 'বাতিল, পুরো শোধ হয়েছে'}</dd></div>
-        ${l.phone ? `<div class="wide"><dt>ফোন</dt><dd>${l.phone}</dd></div>` : ''}
+        <div><dt>${get ? 'ফেরত পেয়েছি' : 'শোধ করেছি'}</dt><dd>${tk(paid)}</dd></div>
+        <div class="wide"><dt>শেষ সময়</dt><dd>${fmtWhen(l.due.date, l.due.time)}</dd></div>
+        ${l.phone ? `<div class="wide"><dt>ফোন</dt><dd>${pEsc(l.phone)}</dd></div>` : ''}
       </dl>
       <div class="bar"><i style="width:${Math.round(paid / l.total * 100)}%"></i></div>
+      <div class="ln-sec"><div class="lbl" style="font-size:13px;font-weight:700;color:var(--muted)">রিমাইন্ডার</div>${remHtml(l)}</div>
       <div class="np-steps num">
-        <div>${mi(l.start.m)}<span>${l.dir === 'get' ? 'ধার দিলাম' : 'ধার নিলাম'} · ${l.start.d}</span><b>${tk(l.total)}</b></div>
-        ${l.pays.map(p => `<div>${mi(p.m)}<span>${l.dir === 'get' ? 'ফেরত পেলাম' : 'শোধ করলাম'} · ${p.d}</span><b class="pos">${tk(p.a)}</b></div>`).join('') || '<div><span class="muted">এখনো কিছু শোধ হয়নি।</span></div>'}
+        <div>${miW(l.start.w)}<span>${get ? 'ধার দিলাম' : 'ধার নিলাম'} · ${fmtWhen(l.start.date, l.start.time)}</span><b>${tk(l.total)}</b></div>
+        ${l.pays.map(x => `<div>${miW(x.w)}<span>${get ? 'ফেরত পেলাম' : 'শোধ করলাম'} · ${fmtWhen(x.date, x.time)}</span><b class="pos">${tk(x.a)}</b></div>`).join('') || '<div><span class="muted">এখনো কিছু শোধ হয়নি।</span></div>'}
       </div>
-      <div class="np-acts">${left > 0 && npView === 'rafiq' ? '<button class="btn" data-nppay>শোধ লিখুন</button>' : ''}<button class="btn ghost" data-npgo>ধার-দেনায় দেখুন</button></div>`;
+      <div class="np-acts">${left > 0 ? '<button class="btn" data-nppay>শোধ লিখুন</button>' : ''}<button class="btn ghost" data-npgo>ধার-দেনায় দেখুন</button></div>`;
   }
   function placeNotif() {   // sit right under the bell, arrow pointing at it
     const r = $('#bellBtn').getBoundingClientRect(), pop = $('#notifPop'), right = Math.max(12, innerWidth - r.right - 4);
@@ -1721,13 +2314,13 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     const o = e.target.closest('[data-npopen]'); if (o) { npView = o.dataset.npopen; renderNotifs(); return; }
     if (e.target.closest('[data-npback]')) { npView = null; renderNotifs(); return; }
     if (e.target.closest('[data-npclose]')) { notifOpen(false); $('#bellBtn').focus(); return; }
-    if (e.target.closest('[data-nppay]')) { notifOpen(false); go('dhar'); setTimeout(() => { $('#payAmt').scrollIntoView({ block: 'center' }); $('#payAmt').focus(); }, 60); return; }
-    if (e.target.closest('[data-npgo]')) { notifOpen(false); go('dhar'); }
+    if (e.target.closest('[data-nppay]') || e.target.closest('[data-npgo]')) { const id = npView; notifOpen(false); openLoan(id); return; }
+
   });
   document.addEventListener('click', () => { if (!$('#notifPop').hidden) notifOpen(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#notifPop').hidden) { notifOpen(false); $('#bellBtn').focus(); } });
   addEventListener('resize', () => { if (!$('#notifPop').hidden) placeNotif(); });
-  renderRafiq(); renderNotifs();
+
 
   // ---------- agent ----------
   const agAmt = $('#agAmt');
@@ -2335,6 +2928,35 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     [/([\d,]+ ৳) বেশি খরচ হয়েছে/g, '$1 over budget'],
     [/আয়ের (\d+)% খরচ হয়েছে/g, '$1% of income spent'],
     [/(\d+)% আছে/g, '$1% left'],
+    [/^(বিকাশ|নগদ|রকেট|উপায়|ক্যাশ|ব্যাংক) থেকে (বিকাশ|নগদ|রকেট|উপায়|ক্যাশ|ব্যাংক|হিসাবের বাইরে)$/g, '$1 to $2'],
+    [/^(\S+) থেকে (হিসাবের বাইরে|\S+) ([\d,]+ ৳) সরানো হলো(?:, চার্জ ([\d,]+ ৳) খরচে ধরা হলো)?।/g, (m, a, b, v, c) => `Moved ${v} from ${a} to ${b}${c ? `, ${c} charge counted as expense` : ''}.`],
+    [/চার্জ ([\d,]+ ৳) খরচ/g, 'charge $1 as expense'],
+    [/^(.+?)কে ধার দিলাম$/g, 'Lent to $1'],
+    [/^(.+?)-এর কাছ থেকে ধার নিলাম$/g, 'Borrowed from $1'],
+    [/^(.+?) ফেরত দিলেন$/g, '$1 paid back'],
+    [/^(.+?)কে শোধ করলাম$/g, 'Paid $1'],
+    [/^, লক্ষ্যের (\d+)%$/g, ', $1% of target'],
+    [/লক্ষ্যের (\d+)% খরচ হয়েছে, আর ([\d,]+ ৳) খরচ করা যাবে/g, '$1% of the target spent, $2 left to spend'],
+    [/লক্ষ্যের চেয়ে ([\d,]+ ৳) বেশি খরচ হয়েছে/g, '$1 over the target'],
+    [/^(.+?)-এ ([\d,]+ ৳) খরচ লেখা হলো · /g, '$2 expense added to $1 · '],
+    [/আর (\d+) (দিন|ঘণ্টা) বাকি/g, (m, n, u) => `${n} ${u === 'দিন' ? 'days' : 'hours'} left`],
+    [/আর (\d+) (দিন|ঘণ্টা)/g, (m, n, u) => `${n} ${u === 'দিন' ? 'days' : 'hours'} left`],
+    [/শেষ সময়ের ([\d, ]+) ঘণ্টা আগে নোটিফিকেশন আসবে।/g, 'You will be notified $1 hours before the due time.'],
+    [/শেষ সময়ের ([\d, ]+) ঘণ্টা আগে রিমাইন্ডার আসবে।/g, 'Reminders come $1 hours before the due time.'],
+    [/^(.+?)-এর ([\d,]+ ৳) ধার দেওয়া লেখা হলো।/g, 'Recorded $2 lent to $1.'],
+    [/^(.+?)-এর ([\d,]+ ৳) ধার নেওয়া লেখা হলো।/g, 'Recorded $2 borrowed from $1.'],
+    [/^(.+?)-এর ধার-দেনা মুছে ফেলা হলো।/g, 'Loan with $1 deleted.'],
+    [/^([\d,]+ ৳)-এর শোধ মুছে ফেলা হলো।/g, 'Payment of $1 deleted.'],
+    [/আগেই ([\d,]+ ৳) শোধ হয়েছে, মোট এর কম হতে পারে না।/g, '$1 is already paid; the total cannot be less than that.'],
+    [/^(\S+) ঠিক করা হলো: ([\d,]+ ৳) (কম|বেশি) ছিল।/g, (m, a, v, w) => `${a} corrected: it was ${v} ${w === 'কম' ? 'short' : 'over'}.`],
+    [/^(\S+)-এর হিসাব মিলেছে, কিছু বদলায়নি।/g, '$1 matches, nothing changed.'],
+    [/^(\S+)-এর ব্যালেন্স ঠিক করা$/g, '$1 balance corrected'],
+    [/^(\S+ · .+) যোগ হলো।$/g, '$1 added.'],
+    [/^(\S+)-এ$/g, '$1 change'],
+    [/^(\d+) ঘণ্টা আগে$/g, '$1 hours before'],
+    [/^(\d+)–(\d+) তারিখ$/g, '$1–$2'],
+    [/^লক্ষ্য: (.+)$/g, 'Target: $1'],
+
     [/(.+?) ফেরত দেবেন/g, '$1 will pay back'],
     [/(.+?) পুরো ফেরত দিয়েছেন/g, '$1 paid back in full'],
     [/(.+?)কে পুরো শোধ করা হয়েছে/g, 'Paid $1 in full'],
@@ -2533,6 +3155,111 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     ['ক্যাশ + সিম', 'Cash + SIMs'],
     ['সিমে মোট', 'Total in SIMs'],
     ['ড্যাশবোর্ড', 'Dashboard'],
+    ['দোকানের মাল', 'Shop goods'],
+    ['কোনো লেনদেনে চাপ দিলে পুরো বিবরণ, বদলানো ও মোছার বোতাম আসবে।', 'Tap a transaction for full details, edit and delete.'],
+    ['টাকা সরানো আয় বা খরচ না, শুধু চার্জটা খরচে ধরা হয়। "হিসাবের বাইরে" বাছলে টাকা কোনো ওয়ালেটে যোগ হবে না।', 'Moving money is not income or expense; only the charge counts as an expense. "Outside your accounts" adds the money to no wallet.'],
+    ['শেষ সময়ের কত আগে নোটিফিকেশন আসবে। শব্দ করে স্ক্রিনের উপরে ভাসবে, ইন্টারনেট লাগবে না।', 'How long before the due time to notify. It sounds and pops up on screen, no internet needed.'],
+    ['এই ধার-দেনা পুরোটা মুছবেন? এর সব লেনদেন মুছে যাবে, ব্যালেন্স আগের মতো হবে।', 'Delete this whole loan? All its transactions go and balances go back to how they were.'],
+    ['ধার-দেনা বদলানো হলো। রিমাইন্ডার নতুন সময়ে আসবে।', 'Loan updated. Reminders will come at the new time.'],
+    ['যেখান থেকে আর যেখানে, দুটো আলাদা হতে হবে।', 'From and To must be different.'],
+    ['এই খাতের লক্ষ্য পার হয়ে গেছে।', 'This category is over its target.'],
+    ['সতর্ক: এই মাধ্যমের টাকা শূন্যের নিচে।', 'Warning: this wallet is below zero.'],
+    ['সকাল ১০টায়, শোধ না হওয়া পর্যন্ত', 'at 10 am, until paid'],
+    ['টাকা সরানো, আয় ও ঠিক করার ইতিহাস', 'Transfers, income and corrections'],
+    ['এভাবে চললে মাস শেষে প্রায়', 'At this rate, by month end about'],
+    ['রিমাইন্ডার (শেষ সময়ের আগে)', 'Reminders (before the due time)'],
+    ['লক্ষ্যের পুরো টাকা খরচ হয়েছে', 'Target fully spent'],
+    ['খাত ধরে খরচ বনাম লক্ষ্য', 'Spending vs target by category'],
+    ['নোট, খাত বা টাকা দিয়ে খুঁজুন', 'Search by note, category or amount'],
+    ['যেমন: মানিব্যাগ, ডাচ-বাংলা', 'e.g. wallet, Dutch-Bangla'],
+    ['কী, কোন খাতে, কোন মাধ্যমে', 'What, which category, which method'],
+    ['কত টাকা শোধ করলেন লিখুন।', 'Enter how much you paid.'],
+    ['কোনো রিমাইন্ডার চালু নেই', 'No reminders on'],
+    ['রিমাইন্ডারের সময় বদলানো হলো', 'Reminder times updated'],
+    ['ধার-দেনায় দেখুন, বদলান', 'Open in Loans to edit'],
+    ['ধার-দেনার রিমাইন্ডার', 'Loan reminders'],
+    ['তারিখ পার হলে প্রতিদিন', 'Every day after the due date'],
+    ['তারিখ পার হওয়ার পর', 'After the due date'],
+    ['গুনে কত পেলেন লিখুন।', 'Enter the counted amount.'],
+    ['এখন আসলে কত আছে', 'Actual amount now'],
+    ['ব্যাংক থেকে তুললাম', 'Withdrew from bank'],
+    ['বিকাশ থেকে ক্যাশ আউট', 'Cash out from bKash'],
+    ['ক্যাশ থেকে বিকাশে', 'Cash to bKash'],
+    ['হিসাবের বাইরে দিলাম', 'Gave outside accounts'],
+    ['টাকা সরান বা তুলুন', 'Move or withdraw money'],
+    ['এটিএম থেকে তুললাম', 'Withdrawn at ATM'],
+    ['কোনো রিমাইন্ডার নেই।', 'No reminders.'],
+    ['যেমন: এটিএম থেকে', 'e.g. from ATM'],
+    ['যেমন: মাছ, সবজি', 'e.g. fish, vegetables'],
+    ['ফোন (না দিলেও চলবে)', 'Phone (optional)'],
+    ['নতুন খাতের লক্ষ্য', 'New category target'],
+    ['নতুন খাতের নাম', 'New category name'],
+    ['সেটিংসে চালু করুন', 'Turn on in Settings'],
+    ['এই মাসের খরচ', "This month's expenses"],
+    ['খরচ বনাম লক্ষ্য', 'Spending vs target'],
+    ['কোথায় কত আছে', 'Where your money is'],
+    ['আয় বা খরচ না', 'Not income or expense'],
+    ['ব্যাংক ও মোবাইলে', 'In bank & mobile'],
+    ['চার্জ (থাকলে)', 'Charge (if any)'],
+    ['চার্জ (খরচ)', 'Charge (expense)'],
+    ['গুনে ঠিক করা', 'Set to counted'],
+    ['ব্যালেন্স ঠিক করা', 'Balance correction'],
+    ['কোথা থেকে দিলেন', 'Paid from'],
+    ['কোথায় রাখলেন', 'Kept in'],
+    ['আগের মাসে মোট', 'Previous month total'],
+    ['গত মাসে মোট', 'Last month total'],
+    ['প্রতিদিন', 'Every day'],
+    ['এই মাসে খরচ', 'Spent this month'],
+    ['জানানো হয়েছে', 'Sent'],
+    ['এখানে কিছু নেই।', 'Nothing here.'],
+    ['লক্ষ্য সেভ করুন', 'Save targets'],
+    ['লক্ষ্য বদলান', 'Edit targets'],
+    ['খরচের টাকা', 'Expense amount'],
+    ['খরচ খুঁজুন', 'Search expenses'],
+    ['খরচ লিখুন', 'Add expense'],
+    ['টাকা সরান', 'Move money'],
+    ['ধার লিখুন', 'Add loan'],
+    ['আমার টাকা', 'My money'],
+    ['হাতে ক্যাশ', 'Cash in hand'],
+    ['নতুন ওয়ালেট', 'New wallet'],
+    ['নতুন ধার', 'New loan'],
+    ['এখন কত আছে', 'Current amount'],
+    ['হিসাবের বাইরে', 'Outside your accounts'],
+    ['বিদ্যুৎ বিল', 'Electricity bill'],
+    ['আগের মাস', 'Previous month'],
+    ['পরের মাস', 'Next month'],
+    ['সাধারণ কাজ', 'Common actions'],
+    ['দিনে গড়ে', 'Daily average'],
+    ['লক্ষ্য নেই', 'no target'],
+    ['লক্ষ্য ৳', 'Target ৳'],
+    ['শেষ তারিখ', 'Due date'],
+    ['শেষ সময়', 'Due time'],
+    ['মোট খরচ', 'Total spent'],
+    ['সব খাত', 'All categories'],
+    ['নিয়েছিলাম', 'borrowed'],
+    ['দিয়েছিলাম', 'lent'],
+    ['কত শোধ করলেন', 'Amount paid'],
+    ['ঠিক করুন', 'Correct'],
+    ['যোগ করুন', 'Add'],
+    ['কোথা থেকে', 'From'],
+    ['কোথায়', 'To'],
+    ['জানাবে', 'Scheduled'],
+    ['চিকিৎসা', 'Medical'],
+    ['শিক্ষা', 'Education'],
+    ['চার্জ', 'Charges'],
+    ['ওষুধ', 'Medicine'],
+    ['লক্ষ্য', 'Target'],
+    ['নাম', 'Name'],
+    ['ফেব্রুয়ারি', 'February'],
+    ['মার্চ', 'March'],
+    ['এপ্রিল', 'April'],
+    ['মে', 'May'],
+    ['জুন', 'June'],
+    ['জুলাই', 'July'],
+    ['আগস্ট', 'August'],
+    ['সেপ্টেম্বর', 'September'],
+    ['অক্টোবর', 'October'],
+    ['নভেম্বর', 'November'],
     ['লেখা পরিষ্কার পড়ার জন্য রংটা একটু হালকা করা হয়েছে।', 'The color was lightened a little so text stays easy to read.'],
     ['রঙের উজ্জ্বলতা ও গাঢ়ত্ব', 'Color strength and brightness'],
     ['সাদা', 'White'],
@@ -2801,14 +3528,14 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   // a phrase only matches as a whole word: no Bangla letter right before or after it
   const DICT = EN_DICT.map(([b, e]) => [latin(b), e]).sort((a, b) => b[0].length - a[0].length)
     .map(([b, e]) => [new RegExp(`(?<![${BNL}])${esc(b)}(?![${BNL}])`, 'g'), e]);
-  const TIME_RE = /(সকাল|দুপুর|বিকাল|সন্ধ্যা|রাত)\s+(\d{1,2}):(\d{2})/g;
+  const TIME_RE = /(ভোর|সকাল|দুপুর|বিকাল|সন্ধ্যা|রাত)\s+(\d{1,2}):(\d{2})/g;
   const PART = [[/সকাল/g, 'morning'], [/দুপুর/g, 'noon'], [/বিকাল/g, 'afternoon'], [/সন্ধ্যা/g, 'evening'], [/রাত/g, 'night']];
   function trText(t) {
     if (!/[\u0980-\u09FF]/.test(t)) return t;
     t = latin(t);
     for (const [re, r] of EN_RULES) t = t.replace(re, r);
     for (const [re, r] of DICT) t = t.replace(re, r);
-    t = t.replace(TIME_RE, (m, w, h, mm) => `${h}:${mm} ${w === 'সকাল' || (w === 'রাত' && +h < 5) ? 'am' : 'pm'}`);
+    t = t.replace(TIME_RE, (m, w, h, mm) => `${h}:${mm} ${w === 'সকাল' || w === 'ভোর' || (w === 'রাত' && +h < 5) ? 'am' : 'pm'}`);
     for (const [re, r] of PART) t = t.replace(re, r);
     return t.replace(/।/g, '.');
   }
@@ -2848,13 +3575,13 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     document.title = l === 'en' ? 'Hisab App Design' : 'হিসাব অ্যাপ ডিজাইন';
     $$('#langSel .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
     // redraw everything that prints numbers, then translate (or restore) the whole page
-    renderTx(); renderAdd(); renderSettings(); renderAgent(); renderDues(); renderRecharge(); renderCards(); renderCardBuy(); renderCardTypes();
+    renderTx(); renderAdd(); renderSettings(); renderAgent(); renderDues(); renderRecharge(); renderCards(); renderCardBuy(); renderCardTypes(); renderRemSet(); refreshPersonal();
     $$('input').forEach(i => { i.value = l === 'en' ? latin(i.value) : i.value.replace(/[0-9]/g, d => BD[d]); });
     trTree(document.body);
   }
   $('#langSel').onclick = e => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== LANG) applyLang(b.dataset.lang); };
 
-  renderTx(); renderAdd(); renderSettings(); renderAgent(); renderDues(); renderRecharge(); renderCards(); renderCardBuy(); renderCardTypes(); applyFeatures();
+  renderTx(); renderAdd(); renderSettings(); renderAgent(); renderDues(); renderRecharge(); renderCards(); renderCardBuy(); renderCardTypes(); renderRemSet(); refreshPersonal(); applyFeatures();
   if (LANG === 'en') applyLang('en');
 })();
 </script>
