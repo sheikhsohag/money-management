@@ -729,7 +729,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   <header class="topbar">
     <div class="brand"><b>হি</b>হিসাব</div>
     <label class="sr" for="khataSel" hidden>খাতা</label>
-    <select class="khata" id="khataSel" aria-label="খাতা বাছুন">
+    <select class="khata" id="khataSel" aria-label="খাতা বাছুন" data-biz>
       <option>বাসা</option><option>দোকান</option><option>সব খাতা</option>
     </select>
     <button class="iconbtn" id="themeBtn" aria-label="ডার্ক মোড বদলান"><svg class="i"><use href="#i-moon"/></svg></button>
@@ -1164,6 +1164,16 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
       <h2 class="st">সেটিংস</h2>
 
       <div class="card">
+        <div class="sec-h"><h3>অ্যাকাউন্টের ধরন</h3><span class="small muted">প্রথমবার খুললে আসে</span></div>
+        <div class="onb" id="onb" role="radiogroup" aria-label="অ্যাকাউন্টের ধরন">
+          <button role="radio" aria-pressed="true" data-p="personal"><svg class="i"><use href="#i-wallet"/></svg><b>ব্যক্তিগত</b><small>সংসারের খরচ, আয়, ধার, নিজের টাকা</small></button>
+          <button role="radio" aria-pressed="false" data-p="shop"><svg class="i"><use href="#i-shop"/></svg><b>দোকান</b><small>বিক্রি, কেনা, বাকির খাতা</small></button>
+          <button role="radio" aria-pressed="false" data-p="agent"><svg class="i"><use href="#i-agent"/></svg><b>এজেন্ট</b><small>ক্যাশ ইন/আউট, কমিশন</small></button>
+        </div>
+        <p class="hint" id="modeNote" style="margin:10px 0 0"></p>
+      </div>
+
+      <div class="card">
         <div class="sec-h"><h3>চেহারা ও ভাষা</h3></div>
         <div class="set-group">
           <div class="set-row wrap"><div class="tx">ভাষা<small>পুরো অ্যাপের লেখা ও সংখ্যা</small></div>
@@ -1217,16 +1227,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 
       <div class="warnbox"><svg class="i"><use href="#i-alert"/></svg><div class="small"><b>হিসাব শুধু এই ডিভাইসে আছে।</b> অ্যাকাউন্ট বা ব্যাকআপ না থাকলে ফোন হারালে হিসাব ফেরত আসবে না।</div></div>
 
-      <div class="card">
-        <div class="sec-h"><h3>শুরুতে কোনটা বাছবেন</h3><span class="small muted">প্রথমবার খুললে আসে</span></div>
-        <div class="onb" id="onb">
-          <button aria-pressed="true" data-p="personal"><svg class="i"><use href="#i-wallet"/></svg><b>ব্যক্তিগত</b><small>আয়, ব্যয়, ধার, বাজেট</small></button>
-          <button aria-pressed="false" data-p="shop"><svg class="i"><use href="#i-shop"/></svg><b>দোকান</b><small>বিক্রি, কেনা, বাকির খাতা</small></button>
-          <button aria-pressed="false" data-p="agent"><svg class="i"><use href="#i-agent"/></svg><b>এজেন্ট</b><small>ক্যাশ ইন/আউট, কমিশন</small></button>
-        </div>
-      </div>
-
-      <div class="card">
+      <div class="card" data-biz>
         <div class="sec-h"><h3>খাতা</h3><button class="link">+ নতুন খাতা</button></div>
         <div class="set-group">
           <div class="set-row"><svg class="i"><use href="#i-book"/></svg><div class="tx">বাসা<small>৪টা ওয়ালেট</small></div></div>
@@ -1243,9 +1244,9 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
       <div class="card">
         <div class="sec-h"><h3>ফিচার</h3></div>
         <div class="set-group">
-          <div class="set-row"><div class="tx">এজেন্ট<small>ক্যাশ ইন/আউট ও কমিশন</small></div><label class="sw"><input type="checkbox" data-feat="agent" checked aria-label="এজেন্ট"><span></span></label></div>
-          <div class="set-row"><div class="tx">দোকান<small>বিক্রি, কেনা ও বাকির খাতা</small></div><label class="sw"><input type="checkbox" data-feat="shop" checked aria-label="দোকান"><span></span></label></div>
-          <div class="set-row"><div class="tx">রিচার্জ ও কার্ড<small>ফ্লেক্সিলোড, মিনিট ও এমবি কার্ডের হিসাব</small></div><label class="sw"><input type="checkbox" data-feat="recharge" checked aria-label="রিচার্জ ও কার্ড"><span></span></label></div>
+          <div class="set-row" data-biz><div class="tx">এজেন্ট<small>ক্যাশ ইন/আউট ও কমিশন</small></div><label class="sw"><input type="checkbox" data-feat="agent" checked aria-label="এজেন্ট"><span></span></label></div>
+          <div class="set-row" data-biz><div class="tx">দোকান<small>বিক্রি, কেনা ও বাকির খাতা</small></div><label class="sw"><input type="checkbox" data-feat="shop" checked aria-label="দোকান"><span></span></label></div>
+          <div class="set-row" data-biz><div class="tx">রিচার্জ ও কার্ড<small>ফ্লেক্সিলোড, মিনিট ও এমবি কার্ডের হিসাব</small></div><label class="sw"><input type="checkbox" data-feat="recharge" checked aria-label="রিচার্জ ও কার্ড"><span></span></label></div>
           <div class="set-row"><div class="tx">বাজেট<small>খাত ধরে মাসের সীমা</small></div><label class="sw"><input type="checkbox" data-feat="budget" checked aria-label="বাজেট"><span></span></label></div>
         </div>
       </div>
@@ -1441,7 +1442,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
       <button data-go="settings"><svg class="i"><use href="#i-gear"/></svg>সেটিংস</button>
       <button data-go="cost"><svg class="i"><use href="#i-pie"/></svg>খরচ</button>
       <button data-go="money"><svg class="i"><use href="#i-wallet"/></svg>আমার টাকা</button>
-      <button data-go="settings"><svg class="i"><use href="#i-book"/></svg>খাতা</button></div>`);
+      ${S.mode !== 'personal' ? '<button data-go="settings"><svg class="i"><use href="#i-book"/></svg>খাতা</button>' : ''}</div>`);
   }
   let tTimer;
   function toast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(tTimer); tTimer = setTimeout(() => el.hidden = true, 2200); }
@@ -2885,9 +2886,9 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 
   // ---------- settings ----------
   function renderSettings() {
-    $('#svcList').innerHTML = S.svc.map(s => `<div class="set-row"><div class="tx"><b>${s.name}</b><small>${s.id === 'bank' ? 'ব্যাংক হিসাব' : s.sims.length + 'টা সিম'}${s.on ? '' : ' · বন্ধ'}</small></div>
+    $('#svcList').innerHTML = S.svc.map(s => `<div class="set-row"><div class="tx"><b>${s.name}</b><small>${s.id === 'bank' ? 'ব্যাংক হিসাব' : S.mode === 'personal' ? 'ব্যক্তিগত হিসাব' : s.sims.length + 'টা সিম'}${s.on ? '' : ' · বন্ধ'}</small></div>
       <label class="sw"><input type="checkbox" data-svc="${s.id}" ${s.on ? 'checked' : ''} aria-label="${s.name} চালু"><span></span></label></div>
-      ${s.id === 'bkash' ? s.sims.map(x => `<div class="simrow"><input class="input" value="${x.name}" aria-label="সিমের নাম"><input class="input num" value="${x.no}" aria-label="নম্বর"><input class="input num" value="${toBn(x.bal)}" aria-label="শুরুর ব্যালেন্স"></div>`).join('') + '<button class="link" style="text-align:left">+ সিম যোগ করুন</button>' : ''}`).join('');
+      ${s.id === 'bkash' && S.mode !== 'personal' ? s.sims.map(x => `<div class="simrow"><input class="input" value="${x.name}" aria-label="সিমের নাম"><input class="input num" value="${x.no}" aria-label="নম্বর"><input class="input num" value="${toBn(x.bal)}" aria-label="শুরুর ব্যালেন্স"></div>`).join('') + '<button class="link" style="text-align:left">+ সিম যোগ করুন</button>' : ''}`).join('');
     $('#rOpList').innerHTML = S.rops.map(o => `<div class="set-row">${rmi(o)}<div class="tx"><b>${o.name}</b><small>ব্যালেন্স ${tk(o.bal)}${o.on ? '' : ' · বন্ধ'}</small></div><label class="sw"><input type="checkbox" data-rop-on="${o.id}" ${o.on ? 'checked' : ''} aria-label="${o.name} চালু"><span></span></label></div>`).join('');
     if (typeof renderCardTypes === 'function') renderCardTypes();
     const ops = S.svc.filter(s => s.sims.length);
@@ -2907,11 +2908,29 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     (S.rates[id] = S.rates[id] || {})[m] = fromBn(e.target.value);
   });
   $('#layoutSel').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; S.ag.layout = c.dataset.l; $$('#layoutSel .chip').forEach(x => x.setAttribute('aria-pressed', x === c)); renderAgent(); toast('এজেন্ট পেজ: ' + c.textContent); };
-  $('#onb').onclick = e => { const b = e.target.closest('button'); if (!b) return; const p = b.dataset.p;
-    S.feat = { agent: p === 'agent', shop: p !== 'personal', budget: p === 'personal', recharge: p !== 'personal' };
-    $$('[data-feat]').forEach(i => i.checked = S.feat[i.dataset.feat]); applyFeatures(); toast('ফিচার সাজানো হলো'); };
+  // account type: a personal account never shows agent, shop, recharge or card parts
+  function setMode(p) {
+    S.mode = p;
+    S.feat = { agent: p === 'agent', shop: p !== 'personal', budget: true, recharge: p !== 'personal' };
+    $$('[data-feat]').forEach(i => i.checked = S.feat[i.dataset.feat]);
+    $$('#onb button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.p === p); b.setAttribute('aria-checked', b.dataset.p === p); });
+    $('#modeNote').textContent = p === 'personal' ? 'ব্যক্তিগত অ্যাকাউন্টে এজেন্ট, দোকান, রিচার্জ ও কার্ডের কিছু দেখাবে না।'
+      : p === 'shop' ? 'দোকানের বিক্রি, কেনা, রিচার্জ ও কার্ড চালু। নিচের "ফিচার" থেকে বদলানো যায়।' : 'এজেন্ট, দোকান, রিচার্জ ও কার্ড সব চালু। নিচের "ফিচার" থেকে বদলানো যায়।';
+    applyFeatures(); renderSettings();
+  }
+  $('#onb').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.p === S.mode) return; setMode(b.dataset.p);
+    toast(b.dataset.p === 'personal' ? 'ব্যক্তিগত অ্যাকাউন্ট: এজেন্ট ও দোকানের অংশ লুকানো হলো' : 'অ্যাকাউন্টের ধরন বদলানো হলো'); };
   function applyFeatures() {
+    const personal = S.mode === 'personal';
+    if (personal) Object.assign(S.feat, { agent: false, shop: false, recharge: false });
     $$('[data-feature]').forEach(el => el.hidden = !S.feat[el.dataset.feature]);
+    $$('[data-biz]').forEach(el => el.hidden = personal);
+    document.body.dataset.mode = S.mode;
+    // leaving a page that this account no longer has
+    const need = { agent: 'agent', agdash: 'agent', shop: 'shop', recharge: 'recharge' };
+    const open = $$('.screen').find(x => !x.hidden), nm = open && open.id.slice(2);
+    if (need[nm] && !S.feat[need[nm]]) go('home');
+    if (S.add && !S.feat.shop && ['sale', 'buy'].includes(S.add.type)) S.add.type = 'exp';
     renderAdd();
   }
 
@@ -3156,6 +3175,14 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     ['সিমে মোট', 'Total in SIMs'],
     ['ড্যাশবোর্ড', 'Dashboard'],
     ['দোকানের মাল', 'Shop goods'],
+    ['ব্যক্তিগত অ্যাকাউন্টে এজেন্ট, দোকান, রিচার্জ ও কার্ডের কিছু দেখাবে না।', 'A personal account shows nothing about agent, shop, recharge or cards.'],
+    ['দোকানের বিক্রি, কেনা, রিচার্জ ও কার্ড চালু। নিচের "ফিচার" থেকে বদলানো যায়।', 'Shop sales, purchases, recharge and cards are on. Change them under "Features" below.'],
+    ['এজেন্ট, দোকান, রিচার্জ ও কার্ড সব চালু। নিচের "ফিচার" থেকে বদলানো যায়।', 'Agent, shop, recharge and cards are all on. Change them under "Features" below.'],
+    ['ব্যক্তিগত অ্যাকাউন্ট: এজেন্ট ও দোকানের অংশ লুকানো হলো', 'Personal account: agent and shop parts hidden'],
+    ['সংসারের খরচ, আয়, ধার, নিজের টাকা', 'Household costs, income, loans, your money'],
+    ['অ্যাকাউন্টের ধরন বদলানো হলো', 'Account type changed'],
+    ['অ্যাকাউন্টের ধরন', 'Account type'],
+    ['ব্যক্তিগত হিসাব', 'Personal account'],
     ['কোনো লেনদেনে চাপ দিলে পুরো বিবরণ, বদলানো ও মোছার বোতাম আসবে।', 'Tap a transaction for full details, edit and delete.'],
     ['টাকা সরানো আয় বা খরচ না, শুধু চার্জটা খরচে ধরা হয়। "হিসাবের বাইরে" বাছলে টাকা কোনো ওয়ালেটে যোগ হবে না।', 'Moving money is not income or expense; only the charge counts as an expense. "Outside your accounts" adds the money to no wallet.'],
     ['শেষ সময়ের কত আগে নোটিফিকেশন আসবে। শব্দ করে স্ক্রিনের উপরে ভাসবে, ইন্টারনেট লাগবে না।', 'How long before the due time to notify. It sounds and pops up on screen, no internet needed.'],
@@ -3581,7 +3608,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   }
   $('#langSel').onclick = e => { const b = e.target.closest('[data-lang]'); if (b && b.dataset.lang !== LANG) applyLang(b.dataset.lang); };
 
-  renderTx(); renderAdd(); renderSettings(); renderAgent(); renderDues(); renderRecharge(); renderCards(); renderCardBuy(); renderCardTypes(); renderRemSet(); refreshPersonal(); applyFeatures();
+  renderTx(); renderAdd(); renderSettings(); renderAgent(); renderDues(); renderRecharge(); renderCards(); renderCardBuy(); renderCardTypes(); renderRemSet(); refreshPersonal(); setMode('personal');
   if (LANG === 'en') applyLang('en');
 })();
 </script>
