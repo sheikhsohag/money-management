@@ -222,6 +222,12 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 .chip.sm{min-height:36px;padding:0 14px;font-size:calc(14px * var(--fs,1))}
 .period{display:inline-flex;gap:2px;padding:4px;border-radius:999px;background:var(--surface-2);overflow-x:auto;scrollbar-width:none;max-width:100%;align-self:flex-start}
 .period .chip{border:0;background:transparent;min-height:36px;color:var(--muted)}
+.pbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.pbar .mnav b{min-width:150px}
+.pbar .mnav button:disabled{opacity:.35;cursor:default}
+.pcustom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pcustom .input{min-height:40px;width:auto}
+.pcustom span{color:var(--muted);font-size:14px}
 .period .chip[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(60,10,20,.12)}
 .btn{min-height:48px;padding:0 20px;border-radius:14px;border:0;background:linear-gradient(145deg,var(--red),var(--red-deep));color:var(--on-red);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 14px -8px rgba(124,18,36,.7);transition:transform .1s,filter .15s}
 .btn:hover{filter:brightness(1.06)}
@@ -755,12 +761,18 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 
     <!-- ================= HOME ================= -->
     <section class="screen" id="s-home">
-      <div class="period" role="group" aria-label="সময়">
-        <button class="chip sm" aria-pressed="false">দিন</button>
-        <button class="chip sm" aria-pressed="false">সপ্তাহ</button>
-        <button class="chip sm" aria-pressed="true">মাস</button>
-        <button class="chip sm" aria-pressed="false">বছর</button>
-        <button class="chip sm" aria-pressed="false">নিজের তারিখ</button>
+      <div class="pbar">
+      <div class="period" id="hPeriod" role="group" aria-label="সময়">
+        <button class="chip sm" data-per="day" aria-pressed="false">দিন</button>
+        <button class="chip sm" data-per="week" aria-pressed="false">সপ্তাহ</button>
+        <button class="chip sm" data-per="month" aria-pressed="true">মাস</button>
+        <button class="chip sm" data-per="year" aria-pressed="false">বছর</button>
+        <button class="chip sm" data-per="custom" aria-pressed="false">নিজের তারিখ</button>
+      </div>
+      <div class="mnav" id="hPnav"><button data-poff="-1" aria-label="আগের সময়">‹</button><b id="hPLabel"></b><button data-poff="1" aria-label="পরের সময়">›</button></div>
+      <div class="pcustom" id="hPCustom" hidden>
+        <input class="input" type="date" id="hFrom" aria-label="শুরুর তারিখ"><span>–</span><input class="input" type="date" id="hTo" aria-label="শেষ তারিখ">
+      </div>
       </div>
 
       <div class="home-grid">
@@ -1652,8 +1664,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   const dkey = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   const NOWD = new Date();
   const dayOff = n => { const d = new Date(NOWD); d.setDate(d.getDate() + n); return dkey(d); };          // n days from today
-  const mday = n => { const d = new Date(NOWD); d.setDate(Math.min(n, NOWD.getDate())); return dkey(d); };  // day n of this month, never in the future
-  const pmday = n => { const d = new Date(NOWD.getFullYear(), NOWD.getMonth() - 1, n); return dkey(d); };   // day n of last month
+  const mday = n => dayOff(n - 26);    // sample: spread over the last ~4 weeks
+  const pmday = n => dayOff(n - 56);   // sample: the ~4 weeks before that
   const nowHM = () => { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
   const MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
   const partDay = h => h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' : h < 18 ? 'বিকাল' : h < 20 ? 'সন্ধ্যা' : 'রাত';
@@ -1898,12 +1910,61 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   ['#txMsg', '#costMsg', '#moneyMsg'].forEach(sel => $(sel).addEventListener('click', listClick));
   document.addEventListener('click', e => { const g = e.target.closest('[data-goloan]'); if (g) openLoan(g.dataset.goloan); });
 
+  // ---------- home: time filter (day / week / month / year / own dates) ----------
+  const HP = { kind: 'month', off: 0 };
+  const addDays = (k, n) => { const d = new Date(k + 'T00:00'); d.setDate(d.getDate() + n); return dkey(d); };
+  const shortDate = k => { const [y, m, d] = k.split('-').map(Number); return `${toBn(d)} ${MONTHS[m - 1]}`; };
+  function periodRange() {
+    const today = dkey(new Date()), now = new Date(), o = HP.off;
+    let from, to, label, prefix;
+    if (HP.kind === 'day') { from = to = addDays(today, o); label = o === 0 ? 'আজ' : o === -1 ? 'গতকাল' : shortDate(from); prefix = o === 0 ? 'আজ' : o === -1 ? 'গতকাল' : 'সেদিন'; }
+    else if (HP.kind === 'week') {   // a week runs Saturday to Friday
+      from = addDays(today, -((now.getDay() + 1) % 7) + o * 7); to = addDays(from, 6);
+      label = o === 0 ? 'এই সপ্তাহ' : o === -1 ? 'গত সপ্তাহ' : `${shortDate(from)} – ${shortDate(to)}`; prefix = o === 0 ? 'এই সপ্তাহে' : o === -1 ? 'গত সপ্তাহে' : 'সেই সপ্তাহে';
+    } else if (HP.kind === 'month') {
+      const ym = monthShift(ymOf(today), o), [y, m] = ym.split('-').map(Number);
+      from = ym + '-01'; to = dkey(new Date(y, m, 0)); label = monthName(ym); prefix = o === 0 ? 'এই মাসে' : o === -1 ? 'গত মাসে' : 'সেই মাসে';
+    } else if (HP.kind === 'year') {
+      const y = now.getFullYear() + o; from = y + '-01-01'; to = y + '-12-31'; label = toBn(y); prefix = o === 0 ? 'এই বছরে' : o === -1 ? 'গত বছরে' : 'সেই বছরে';
+    } else {
+      from = HP.from || ymOf(today) + '-01'; to = HP.to || today; if (to < from) [from, to] = [to, from];
+      label = from === to ? shortDate(from) : `${shortDate(from)} – ${shortDate(to)}`; prefix = 'এই সময়ে';
+    }
+    const days = Math.round((new Date(to + 'T00:00') - new Date(from + 'T00:00')) / 864e5) + 1;
+    const mdays = (() => { const d = new Date(from + 'T00:00'); return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); })();
+    // targets are set per month; other periods get their share of it
+    const scale = HP.kind === 'month' ? 1 : HP.kind === 'year' ? 12 : HP.kind === 'day' ? 1 / mdays : HP.kind === 'week' ? 7 / mdays : days / 30.4;
+    return { from, to, label, prefix, days, scale, isNow: to >= today && from <= today };
+  }
+  function rangeCost(from, to) {
+    const by = {}; let total = 0, inc = 0;
+    S.ptx.forEach(e => {
+      if (e.date < from || e.date > to) return;
+      if (e.kind === 'exp') { by[e.cat] = (by[e.cat] || 0) + e.amt; total += e.amt; }
+      if (e.kind === 'tr' && e.charge) { by['চার্জ'] = (by['চার্জ'] || 0) + e.charge; total += e.charge; }
+      if (e.kind === 'inc') inc += e.amt;
+    });
+    return { by, total, inc };
+  }
+  $('#s-home').addEventListener('click', e => {
+    const c = e.target.closest('[data-per]');
+    if (c) { HP.kind = c.dataset.per; HP.off = 0;
+      if (HP.kind === 'custom' && !HP.from) { HP.from = ymOf(dkey(new Date())) + '-01'; HP.to = dkey(new Date()); $('#hFrom').value = HP.from; $('#hTo').value = HP.to; }
+      renderHome(); return; }
+    const b = e.target.closest('[data-poff]');
+    if (b && !b.disabled) { HP.off += +b.dataset.poff; renderHome(); }
+  });
+  $('#hPCustom').addEventListener('change', () => { HP.from = $('#hFrom').value; HP.to = $('#hTo').value; renderHome(); });
+
   // ---------- home ----------
   function renderHome() {
     const tot = pwTotal(), t = loanTotals(), net = tot + t.get - t.give, ym = ymOf(dkey(new Date()));
     $('#hNet').innerHTML = `${tk(net).replace(/\s*৳$/, '')}<span class="cur">৳</span>`;
-    const mc = monthCost(ym), tg = targetTotal();
-    $('#hDelta').innerHTML = `এই মাসে খরচ <b>${tk(mc.total)}</b>, লক্ষ্যের ${toBn(tg ? Math.round(mc.total / tg * 100) : 0)}%`;
+    const pr = periodRange(), mc = rangeCost(pr.from, pr.to), tg = Math.round(targetTotal() * pr.scale);
+    $$('#hPeriod .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.per === HP.kind));
+    $('#hPnav').hidden = HP.kind === 'custom'; $('#hPCustom').hidden = HP.kind !== 'custom';
+    $('#hPLabel').textContent = pr.label; $('[data-poff="1"]').disabled = HP.off >= 0;
+    $('#hDelta').innerHTML = `${pr.prefix} খরচ <b>${tk(mc.total)}</b>, লক্ষ্যের ${toBn(tg ? Math.round(mc.total / tg * 100) : 0)}%`;
     $('#hTot').textContent = tk(tot); $('#hGet').textContent = tk(t.get); $('#hGive').textContent = tk(t.give);
     const urgent = Object.values(S.loans).filter(l => ['late', 'soon'].includes(loanState(l))).sort((a, b) => dueAt(a) - dueAt(b));
     $('#hAlerts').innerHTML = urgent.map(l => { const late = loanState(l) === 'late';
@@ -1914,19 +1975,22 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     $('#hWallets').innerHTML = S.pw.map(w => { const b = pwBal(w.id);
       return `<div class="wal-row">${mi(w.med, true)}<div class="tx"><b>${wShort(w.id)}</b><small>${pEsc(w.name)}</small></div><div class="amt ${b < 0 ? 'neg' : ''}">${tk(b)}</div></div>`; }).join('');
     $('#hWTotal').textContent = tk(tot);
-    const inc = monthIncome(ym), left = inc - mc.total, ratio = inc ? Math.min(100, Math.round(mc.total / inc * 100)) : 100;
-    $('#hMonthT').textContent = monthName(ym);
-    $('#hMonthS').textContent = `১–${toBn(new Date().getDate())} তারিখ`;
+    const inc = mc.inc, left = inc - mc.total, ratio = inc ? Math.min(100, Math.round(mc.total / inc * 100)) : (mc.total ? 100 : 0);
+    $('#hMonthT').textContent = pr.label;
+    $('#hMonthS').textContent = HP.kind === 'day' ? shortDate(pr.from) : HP.kind === 'custom' ? `${toBn(pr.days)} দিন` : `${shortDate(pr.from)} – ${shortDate(pr.to)}`;
     $('#hStats').innerHTML = `<div class="s-in"><span>আয়</span><strong class="pos">${tk(inc).replace(/\s*৳$/, '')}</strong></div>
       <div class="s-out"><span>খরচ</span><strong class="neg">${tk(mc.total).replace(/\s*৳$/, '')}</strong></div>
       <div class="s-left"><span>হাতে আছে</span><strong class="${left < 0 ? 'neg' : ''}">${tk(left).replace(/\s*৳$/, '')}</strong></div>`;
     $('#hSplit').innerHTML = `<i style="width:${ratio}%;background:var(--err)"></i><i style="width:${100 - ratio}%;background:var(--gold)"></i>`;
-    $('#hSplitCap').innerHTML = `<span>আয়ের ${toBn(ratio)}% খরচ হয়েছে</span><span>${toBn(100 - ratio)}% আছে</span>`;
+    $('#hSplitCap').innerHTML = inc ? `<span>আয়ের ${toBn(ratio)}% খরচ হয়েছে</span><span>${toBn(100 - ratio)}% আছে</span>` : '<span>এই সময়ে কোনো আয় লেখা নেই</span>';
     const pct = tg ? Math.round(mc.total / tg * 100) : 0;
-    const top = S.cats.filter(c => S.target[c]).map(c => ({ c, sp: mc.by[c] || 0, t: S.target[c] })).sort((a, b) => b.sp / b.t - a.sp / a.t).slice(0, 3);
+    const top = S.cats.filter(c => S.target[c]).map(c => ({ c, sp: mc.by[c] || 0, t: Math.round(S.target[c] * pr.scale) })).sort((a, b) => b.sp / b.t - a.sp / a.t).slice(0, 3);
     $('#hBudget').innerHTML = `<div class="budget-row"><div class="t"><b>মোট খরচ</b><span class="num ${mc.total > tg ? 'neg' : ''}">${tk(mc.total)} <span class="muted">/ ${tk(tg)}</span></span></div><div class="bar"><i class="${spendCls(mc.total, tg)}" style="width:${spendPct(mc.total, tg)}%"></i></div></div>`
-      + top.map(x => { return `<div class="budget-row"><div class="t"><b>${x.c}</b><span class="num ${x.sp > x.t ? 'neg' : ''}">${tk(x.sp)} <span class="muted">/ ${tk(x.t)}</span></span></div><div class="bar"><i class="${spendCls(x.sp, x.t)}" style="width:${spendPct(x.sp, x.t)}%"></i></div>${x.sp > x.t ? `<span class="small neg">${tk(x.sp - x.t)} বেশি খরচ হয়েছে</span>` : ''}</div>`; }).join('');
-    $('#homeRecent').innerHTML = allEntries().slice(0, 4).map(x => { const v = entryView(x);
+      + top.map(x => { return `<div class="budget-row"><div class="t"><b>${x.c}</b><span class="num ${x.sp > x.t ? 'neg' : ''}">${tk(x.sp)} <span class="muted">/ ${tk(x.t)}</span></span></div><div class="bar"><i class="${spendCls(x.sp, x.t)}" style="width:${spendPct(x.sp, x.t)}%"></i></div>${x.sp > x.t ? `<span class="small neg">${tk(x.sp - x.t)} বেশি খরচ হয়েছে</span>` : ''}</div>`; }).join('')
+      + (HP.kind !== 'month' ? `<p class="hint" style="margin:8px 0 0">লক্ষ্য মাসের হিসাবে দেওয়া, এখানে ${pr.label}-এর ভাগ দেখানো হচ্ছে।</p>` : '');
+    const recent = allEntries().filter(x => x.date >= pr.from && x.date <= pr.to);
+    $('#homeRecent').innerHTML = recent.length ? '' : '<p class="muted small" style="margin:0">এই সময়ে কোনো লেনদেন নেই।</p>';
+    $('#homeRecent').innerHTML += recent.slice(0, 4).map(x => { const v = entryView(x);
       return `<button class="li hbtn static" data-go="tx">${v.icon}<div class="tx"><b>${v.title}</b><small>${v.sub}</small></div><div class="amt num ${v.cls}">${v.amtTxt}<small>${fmtWhen(x.date, x.time)}</small></div></button>`; }).join('');
   }
 
@@ -2955,6 +3019,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     [/^(.+?) ফেরত দিলেন$/g, '$1 paid back'],
     [/^(.+?)কে শোধ করলাম$/g, 'Paid $1'],
     [/^, লক্ষ্যের (\d+)%$/g, ', $1% of target'],
+    [/^(\d+) দিন$/g, (m, n) => n === '1' ? '1 day' : n + ' days'],
+    [/^লক্ষ্য মাসের হিসাবে দেওয়া, এখানে (.+)-এর ভাগ দেখানো হচ্ছে।$/g, 'Targets are monthly; this shows the share for $1.'],
     [/লক্ষ্যের (\d+)% খরচ হয়েছে, আর ([\d,]+ ৳) খরচ করা যাবে/g, '$1% of the target spent, $2 left to spend'],
     [/লক্ষ্যের চেয়ে ([\d,]+ ৳) বেশি খরচ হয়েছে/g, '$1 over the target'],
     [/^(.+?)-এ ([\d,]+ ৳) খরচ লেখা হলো · /g, '$2 expense added to $1 · '],
@@ -3237,6 +3303,25 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     ['গত মাসে মোট', 'Last month total'],
     ['প্রতিদিন', 'Every day'],
     ['এই মাসে খরচ', 'Spent this month'],
+    ['এই সপ্তাহে খরচ', 'Spent this week'],
+    ['গত সপ্তাহে খরচ', 'Spent last week'],
+    ['সেই সপ্তাহে খরচ', 'Spent that week'],
+    ['এই বছরে খরচ', 'Spent this year'],
+    ['গত বছরে খরচ', 'Spent last year'],
+    ['সেই বছরে খরচ', 'Spent that year'],
+    ['গত মাসে খরচ', 'Spent last month'],
+    ['সেই মাসে খরচ', 'Spent that month'],
+    ['গতকাল খরচ', 'Spent yesterday'],
+    ['সেদিন খরচ', 'Spent that day'],
+    ['এই সময়ে খরচ', 'Spent in this period'],
+    ['আজ খরচ', 'Spent today'],
+    ['এই সময়ে কোনো আয় লেখা নেই', 'No income recorded in this period'],
+    ['এই সময়ে কোনো লেনদেন নেই।', 'No transactions in this period.'],
+    ['এই সপ্তাহ', 'This week'],
+    ['গত সপ্তাহ', 'Last week'],
+    ['আগের সময়', 'Previous period'],
+    ['পরের সময়', 'Next period'],
+    ['শুরুর তারিখ', 'Start date'],
     ['জানানো হয়েছে', 'Sent'],
     ['এখানে কিছু নেই।', 'Nothing here.'],
     ['লক্ষ্য সেভ করুন', 'Save targets'],
