@@ -636,6 +636,23 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 
 /* settings */
 .set-group{display:flex;flex-direction:column}
+.set-card > .sec-h{margin:0}
+.set-card .sec-h h3{flex:1;min-width:0}
+.sec-tg{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;margin:-6px 0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.sec-tg .chev{margin-left:auto;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;color:var(--muted);transition:transform .2s}
+.set-card.shut .sec-tg .chev{transform:rotate(-90deg)}
+.set-card.shut > .sec-h > :not(h3){display:none}
+.set-card.shut > .set-body{display:none}
+.set-body{margin-top:14px}
+.set-all{display:flex;gap:4px}
+.cat-row .input{min-height:40px}
+.cat-row .input:first-child{flex:1 1 auto;min-width:0}
+.cat-row .input.num{width:110px;flex:none;text-align:right}
+.cat-row .cat-use{width:36px;text-align:right;flex:none}
+.cat-row .cat-lock{width:62px;text-align:center;flex:none}
+.cat-row .btn.sm{flex:none}
+.cn-inc{grid-template-columns:1fr auto}
+@media (max-width:420px){.cat-row{gap:6px}.cat-row .input.num{width:84px}.cat-row .cat-use{display:none}.cat-row .btn.sm{padding:0 10px}.cat-row .cat-lock{width:auto}}
 .set-row{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line);padding:6px 0}
 .set-row:last-child{border-bottom:0}
 .set-row .tx{flex:1;min-width:0}
@@ -1173,10 +1190,10 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 
     <!-- ================= SETTINGS ================= -->
     <section class="screen" id="s-settings" hidden>
-      <h2 class="st">সেটিংস</h2>
+      <div class="sec-h" style="margin:0"><h2 class="st" style="margin:0">সেটিংস</h2><span class="set-all"><button class="link" id="setOpenAll">সব খুলুন</button><button class="link" id="setCloseAll">সব বন্ধ</button></span></div>
 
       <div class="card">
-        <div class="sec-h"><h3>অ্যাকাউন্টের ধরন</h3><span class="small muted">প্রথমবার খুললে আসে</span></div>
+        <div class="sec-h"><h3>অ্যাকাউন্টের ধরন</h3></div>
         <div class="onb" id="onb" role="radiogroup" aria-label="অ্যাকাউন্টের ধরন">
           <button role="radio" aria-pressed="true" data-p="personal"><svg class="i"><use href="#i-wallet"/></svg><b>ব্যক্তিগত</b><small>সংসারের খরচ, আয়, ধার, নিজের টাকা</small></button>
           <button role="radio" aria-pressed="false" data-p="shop"><svg class="i"><use href="#i-shop"/></svg><b>দোকান</b><small>বিক্রি, কেনা, বাকির খাতা</small></button>
@@ -1229,6 +1246,18 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
             </div>
             <div class="type-preview">হিসাব · আজকের বাজার ১,৮৫০ ৳ · Hisab</div></div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-h"><h3>খরচ ও আয়ের খাত</h3></div>
+        <p class="hint" style="margin:0 0 8px">নাম বদলালে পুরোনো খরচও নতুন নামে যাবে। লক্ষ্য মাসের হিসাবে, ০ দিলে লক্ষ্য থাকবে না।</p>
+        <div class="lbl" style="margin:4px 0 6px">খরচের খাত ও মাসের লক্ষ্য</div>
+        <div class="set-group" id="catExp"></div>
+        <div class="ct-new" style="margin-top:10px"><input class="input" id="cnExpName" placeholder="নতুন খাতের নাম" aria-label="নতুন খরচের খাতের নাম"><input class="input num" id="cnExpTgt" inputmode="numeric" placeholder="লক্ষ্য ৳" aria-label="নতুন খাতের লক্ষ্য"><button class="btn" id="cnExpAdd">যোগ</button></div>
+        <div class="lbl" style="margin:18px 0 6px">আয়ের খাত</div>
+        <div class="set-group" id="catInc"></div>
+        <div class="ct-new cn-inc" style="margin-top:10px"><input class="input" id="cnIncName" placeholder="নতুন আয়ের খাত" aria-label="নতুন আয়ের খাতের নাম"><button class="btn" id="cnIncAdd">যোগ</button></div>
+        <div class="small" id="catMsg" aria-live="polite" style="margin-top:8px"></div>
       </div>
 
       <div class="card">
@@ -2128,8 +2157,91 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     }
   });
 
+
+  // ---------- settings: expense and income categories ----------
+  const OTHER = 'অন্যান্য';
+  let catDel = null;   // 'exp:name' or 'inc:name' waiting for a yes
+  function catUse(kind, c) { return S.ptx.filter(e => e.kind === kind && e.cat === c).length; }
+  function catRow(kind, c, i) {
+    const key = kind + ':' + c, used = catUse(kind, c), fixed = c === OTHER;
+    if (catDel === key) return `<div class="set-row wrap"><div class="tx"><b>${pEsc(c)} মুছবেন?</b><small>${used ? `এর ${toBn(used)}টা লেনদেন "${OTHER}"-তে যাবে।` : 'এই খাতে কোনো লেনদেন নেই।'}</small></div>
+      <button class="btn ghost sm" data-catno>না, রাখুন</button><button class="btn del sm" data-catyes="${pEsc(key)}">হ্যাঁ, মুছুন</button></div>`;
+    return `<div class="set-row cat-row"><input class="input" data-catname="${kind}:${i}" value="${pEsc(c)}" aria-label="খাতের নাম" ${fixed ? 'readonly' : ''}>
+      ${kind === 'exp' ? `<input class="input num" data-cattgt="${pEsc(c)}" inputmode="numeric" value="${toBn(S.target[c] || 0)}" aria-label="মাসের লক্ষ্য">` : ''}
+      <small class="muted num cat-use" title="লেনদেন">${toBn(used)}</small>
+      ${fixed ? '<span class="cat-lock small muted">থাকবে</span>' : `<button class="btn ghost sm" data-catdel="${pEsc(key)}" aria-label="${pEsc(c)} মুছুন">মুছুন</button>`}</div>`;
+  }
+  function renderCatSet() {
+    $('#catExp').innerHTML = S.cats.map((c, i) => catRow('exp', c, i)).join('');
+    $('#catInc').innerHTML = CATS_INC.map((c, i) => catRow('inc', c, i)).join('');
+  }
+  const catMsg = (t, bad) => { const m = $('#catMsg'); m.className = 'small ' + (bad ? 'neg' : 'pos'); m.textContent = t; };
+  function catAdd(kind) {
+    const nm = $(kind === 'exp' ? '#cnExpName' : '#cnIncName'), name = nm.value.trim(), list = kind === 'exp' ? S.cats : CATS_INC;
+    if (!name) { nm.focus(); return catMsg('খাতের নাম লিখুন।', true); }
+    if (list.includes(name)) { nm.focus(); return catMsg(`"${name}" নামে খাত আগেই আছে।`, true); }
+    list.splice(list.indexOf(OTHER) >= 0 ? list.indexOf(OTHER) : list.length, 0, name);   // keep "অন্যান্য" last
+    if (kind === 'exp') { S.target[name] = parseAmt($('#cnExpTgt').value) || 0; $('#cnExpTgt').value = ''; }
+    nm.value = ''; catMsg(`"${name}" খাত যোগ হলো।`); refreshPersonal();
+  }
+  $('#cnExpAdd').onclick = () => catAdd('exp');
+  $('#cnIncAdd').onclick = () => catAdd('inc');
+  ['#cnExpName', '#cnExpTgt', '#cnIncName'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); catAdd(id.includes('Inc') ? 'inc' : 'exp'); } }));
+  $('#s-settings').addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.catname) {
+      const [kind, i] = t.dataset.catname.split(':'), list = kind === 'exp' ? S.cats : CATS_INC, old = list[+i], name = t.value.trim();
+      if (!name || name === old) { t.value = old; return; }
+      if (list.includes(name)) { t.value = old; return catMsg(`"${name}" নামে খাত আগেই আছে।`, true); }
+      list[+i] = name;
+      S.ptx.forEach(x => { if (x.kind === kind && x.cat === old) x.cat = name; });
+      if (kind === 'exp') { S.target[name] = S.target[old] || 0; delete S.target[old]; if (S.ca.cat === old) S.ca.cat = name; }
+      catMsg(`"${old}" এখন "${name}"। পুরোনো লেনদেনও নতুন নামে গেছে।`); refreshPersonal();
+    }
+    if (t.dataset.cattgt) { const v = parseAmt(t.value); S.target[t.dataset.cattgt] = v > 0 ? v : 0; catMsg(`${t.dataset.cattgt}-এর লক্ষ্য ${tk(S.target[t.dataset.cattgt])}।`); refreshPersonal(); }
+  });
+  $('#s-settings').addEventListener('click', e => {
+    const t = e.target; let b;
+    if ((b = t.closest('[data-catdel]'))) { catDel = b.dataset.catdel; renderCatSet(); return; }
+    if (t.closest('[data-catno]')) { catDel = null; renderCatSet(); return; }
+    if ((b = t.closest('[data-catyes]'))) {
+      const i = b.dataset.catyes.indexOf(':'), kind = b.dataset.catyes.slice(0, i), c = b.dataset.catyes.slice(i + 1), list = kind === 'exp' ? S.cats : CATS_INC;
+      const n = catUse(kind, c);
+      if (!list.includes(OTHER)) list.push(OTHER);
+      S.ptx.forEach(x => { if (x.kind === kind && x.cat === c) x.cat = OTHER; });
+      list.splice(list.indexOf(c), 1); if (kind === 'exp') delete S.target[c];
+      catDel = null; catMsg(`"${c}" মুছে ফেলা হলো${n ? `, ${toBn(n)}টা লেনদেন "${OTHER}"-তে গেছে` : ''}।`); refreshPersonal();
+    }
+  });
+
+  // ---------- settings: every section opens and closes ----------
+  const SET_OPEN_KEY = 'hisab-settings-open';
+  let setOpen = null; try { setOpen = JSON.parse(localStorage.getItem(SET_OPEN_KEY)); } catch (e) {}
+  $$('#s-settings > .card').forEach((card, i) => {
+    const h = card.querySelector(':scope > .sec-h > h3'); if (!h) return;
+    const key = 's' + i, id = 'setb' + i;
+    const body = document.createElement('div'); body.className = 'set-body'; body.id = id;
+    while (h.parentElement.nextSibling) body.appendChild(h.parentElement.nextSibling);
+    card.appendChild(body);
+    const btn = document.createElement('button'); btn.className = 'sec-tg'; btn.setAttribute('aria-controls', id);
+    while (h.firstChild) btn.appendChild(h.firstChild);
+    btn.insertAdjacentHTML('beforeend', '<svg class="i chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>');
+    h.appendChild(btn);
+    card.classList.add('set-card'); card.dataset.sk = key;
+    const open = setOpen ? !!setOpen[key] : i === 0;   // first time: only the account type is open
+    card.classList.toggle('shut', !open); btn.setAttribute('aria-expanded', open);
+  });
+  function saveSetOpen() { const o = {}; $$('#s-settings .set-card').forEach(c => { o[c.dataset.sk] = !c.classList.contains('shut'); }); try { localStorage.setItem(SET_OPEN_KEY, JSON.stringify(o)); } catch (e) {} }
+  function setAll(open) { $$('#s-settings .set-card').forEach(c => { c.classList.toggle('shut', !open); c.querySelector('.sec-tg').setAttribute('aria-expanded', open); }); saveSetOpen(); }
+  $('#s-settings').addEventListener('click', e => {
+    const b = e.target.closest('.sec-tg');
+    if (b) { const c = b.closest('.set-card'), open = c.classList.toggle('shut') === false; b.setAttribute('aria-expanded', open); saveSetOpen(); return; }
+    if (e.target.closest('#setOpenAll')) setAll(true);
+    if (e.target.closest('#setCloseAll')) setAll(false);
+  });
+
   function refreshPersonal() {
-    renderHome(); renderLoans(); renderNotifs(); renderCost(); renderMoney(); renderTx();
+    renderHome(); renderLoans(); renderNotifs(); renderCost(); renderMoney(); renderTx(); renderCatSet();
     if (typeof renderAdd === 'function') renderAdd();
   }
 
@@ -2152,7 +2264,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     $('#toBox').hidden = !tr;
     if (tr) chips($('#addTo'), ml.filter(x => x.id !== a.med).map(x => [x.id, x.name, mi(x.id)]), a.to, 'to');
     $('#catBox').hidden = !(a.type === 'exp' || CATS[a.type]);
-    const catList = a.type === 'exp' ? S.cats : CATS[a.type];
+    const catList = a.type === 'exp' ? S.cats : a.type === 'inc' ? CATS_INC : CATS[a.type];
     if (catList) chips($('#addCats'), catList.map(c => [c, c]), catList[0], 'c');
     if (!$('#txDate').value) $('#txDate').value = dkey(new Date());
     if (!$('#txTime').value) $('#txTime').value = nowHM();
@@ -3019,6 +3131,14 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     [/^(.+?) ফেরত দিলেন$/g, '$1 paid back'],
     [/^(.+?)কে শোধ করলাম$/g, 'Paid $1'],
     [/^, লক্ষ্যের (\d+)%$/g, ', $1% of target'],
+    [/^(.+) মুছবেন\?$/g, 'Delete $1?'],
+    [/^এর (\d+)টা লেনদেন "অন্যান্য"-তে যাবে।$/g, (m, n) => `Its ${n} transaction${n === '1' ? '' : 's'} will move to "Other".`],
+    [/^"(.+)" মুছে ফেলা হলো(?:, (\d+)টা লেনদেন "অন্যান্য"-তে গেছে)?।$/g, (m, c, n) => `"${c}" deleted${n ? `, ${n} transactions moved to "Other"` : ''}.`],
+    [/^"(.+)" নামে খাত আগেই আছে।$/g, '"$1" already exists.'],
+    [/^"(.+)" খাত যোগ হলো।$/g, '"$1" added.'],
+    [/^"(.+)" এখন "(.+)"। পুরোনো লেনদেনও নতুন নামে গেছে।$/g, '"$1" is now "$2". Past entries renamed too.'],
+    [/^(.+)-এর লক্ষ্য ([\d,]+ ৳)।$/g, '$1 target: $2.'],
+    [/^(?!হ্যাঁ)(.+) মুছুন$/g, 'Delete $1'],
     [/^(\d+) দিন$/g, (m, n) => n === '1' ? '1 day' : n + ' days'],
     [/^লক্ষ্য মাসের হিসাবে দেওয়া, এখানে (.+)-এর ভাগ দেখানো হচ্ছে।$/g, 'Targets are monthly; this shows the share for $1.'],
     [/লক্ষ্যের (\d+)% খরচ হয়েছে, আর ([\d,]+ ৳) খরচ করা যাবে/g, '$1% of the target spent, $2 left to spend'],
@@ -3241,6 +3361,23 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     ['সিমে মোট', 'Total in SIMs'],
     ['ড্যাশবোর্ড', 'Dashboard'],
     ['দোকানের মাল', 'Shop goods'],
+    ['নাম বদলালে পুরোনো খরচও নতুন নামে যাবে। লক্ষ্য মাসের হিসাবে, ০ দিলে লক্ষ্য থাকবে না।', 'Renaming also renames past entries. Targets are monthly; 0 means no target.'],
+    ['এই খাতে কোনো লেনদেন নেই।', 'No transactions in this category.'],
+    ['খরচের খাত ও মাসের লক্ষ্য', 'Expense categories and monthly targets'],
+    ['নতুন খরচের খাতের নাম', 'New expense category name'],
+    ['নতুন আয়ের খাতের নাম', 'New income category name'],
+    ['খরচ ও আয়ের খাত', 'Expense and income categories'],
+    ['নতুন আয়ের খাত', 'New income category'],
+    ['খাতের নাম লিখুন।', 'Enter a category name.'],
+    ['মাসের লক্ষ্য', 'Monthly target'],
+    ['আয়ের খাত', 'Income categories'],
+    ['খাতের নাম', 'Category name'],
+    ['হ্যাঁ, মুছুন', 'Yes, delete'],
+    ['সব খুলুন', 'Open all'],
+    ['সব বন্ধ', 'Close all'],
+    ['থাকবে', 'Kept'],
+    ['বেতন', 'Salary'],
+    ['উপহার', 'Gift'],
     ['ব্যক্তিগত অ্যাকাউন্টে এজেন্ট, দোকান, রিচার্জ ও কার্ডের কিছু দেখাবে না।', 'A personal account shows nothing about agent, shop, recharge or cards.'],
     ['দোকানের বিক্রি, কেনা, রিচার্জ ও কার্ড চালু। নিচের "ফিচার" থেকে বদলানো যায়।', 'Shop sales, purchases, recharge and cards are on. Change them under "Features" below.'],
     ['এজেন্ট, দোকান, রিচার্জ ও কার্ড সব চালু। নিচের "ফিচার" থেকে বদলানো যায়।', 'Agent, shop, recharge and cards are all on. Change them under "Features" below.'],
