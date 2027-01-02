@@ -641,6 +641,9 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 .due-row.old{background:none;border:1px dashed var(--line);color:var(--muted)}
 .due-row.old s{text-decoration-thickness:1.5px}
 .due-row small{margin-left:auto;font-size:calc(12.5px * var(--fs,1));color:var(--muted)}
+.ln-renew{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--gold);border-radius:12px;background:var(--gold-soft)}
+.ln-renew .lbl{font-weight:700;font-size:calc(14px * var(--fs,1))}
+.ln-renew .lr-add .input{background:var(--surface)}
 .ln-rem{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface-2)}
 .ln-rem .lbl{font-weight:700;font-size:calc(14px * var(--fs,1))}
 .ln-rem .hint{margin:0}
@@ -2405,6 +2408,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   $$('[data-quick]').forEach(b => b.onclick = () => { S.add.type = b.dataset.quick; renderAdd(); go('add'); });
 
   // ---------- loans page ----------
+  let lnRenew = null;   // loan whose "extend the date" panel is open
   let lnF = 'all', lnOpen = null, lnEdit = null, lnDel = null, lnNew = false, lnNewDir = 'get', lnGone = null, lpGone = null;
   const remHoursText = () => [24, 6, 2, 1].filter(h => S.remOn[h]).map(h => toBn(h)).join(', ');
   const lnRemD = {};   // reminders being edited, per form ('new' or loan id); null = follow Settings
@@ -2449,6 +2453,26 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
       <div class="small" id="${f('msg')}"></div>
       <div class="hacts"><button class="btn ghost" data-lncancel="${id}">বাতিল</button><button class="btn" data-lnsave="${id}">সেভ করুন</button></div></div>`;
   }
+  // extend the due date without the full edit form; quick steps count from the later of the due date and today
+  function renewBase(l) { const d = new Date(`${l.due.date}T00:00:00`), t = new Date(`${dkey(new Date())}T00:00:00`); return d > t ? d : t; }
+  function renewStep(l, k) { const d = renewBase(l); if (k === 'm') d.setMonth(d.getMonth() + 1); else d.setDate(d.getDate() + +k); return dkey(d); }
+  const renewPanel = (l, id) => `<div class="ln-renew" id="rn-${id}"><div class="lbl">নতুন শেষ তারিখ</div>
+      <div class="chips" role="group" aria-label="তাড়াতাড়ি বাছুন">${[['1', '+১ দিন'], ['3', '+৩ দিন'], ['7', '+১ সপ্তাহ'], ['m', '+১ মাস']].map(([k, t]) => `<button type="button" class="chip sm" data-rnstep="${id}:${k}">${t}</button>`).join('')}</div>
+      <div class="lr-add"><input class="input" type="date" id="rn-d-${id}" value="${renewStep(l, '1')}" aria-label="নতুন তারিখ"><input class="input" type="time" id="rn-t-${id}" value="${l.due.time || '10:00'}" aria-label="সময়"></div>
+      <p class="hint">এখনকার তারিখ ${fmtWhen(l.due.date, l.due.time)}। আগের তারিখটা ইতিহাসে থেকে যাবে।</p>
+      <div class="small" id="rn-msg-${id}"></div>
+      <div class="hacts"><button class="btn ghost" data-rnno="${id}">বাতিল</button><button class="btn" data-rnsave="${id}">তারিখ সেভ করুন</button></div></div>`;
+  function renewSave(id) {
+    const l = S.loans[id], date = $('#rn-d-' + id).value, time = $('#rn-t-' + id).value || '10:00', m = $('#rn-msg-' + id);
+    const bad = t => { m.className = 'small neg'; m.textContent = t; };
+    if (!date) { $('#rn-d-' + id).focus(); return bad('তারিখ বাছুন।'); }
+    if (date === l.due.date && time === l.due.time) return bad('এটাই এখনকার তারিখ।');
+    if (new Date(`${date}T${time}:00`) <= Date.now()) return bad('এই সময় পার হয়ে গেছে, সামনের কোনো তারিখ দিন।');
+    (l.dueLog = l.dueLog || []).push({ ...l.due, at: { date: dkey(new Date()), time: nowHM() } });
+    l.due = { date, time }; lnRenew = null;
+    flash('lnMsg', 'in', `${l.name}-এর শেষ তারিখ এখন ${fmtWhen(date, time)}। রিমাইন্ডার নতুন তারিখে আসবে।`);
+    refreshPersonal();
+  }
   function loanCard(id) {
     const l = S.loans[id], st = loanState(l), left = loanLeft(l), paid = loanPaid(l), open = lnOpen === id, get = l.dir === 'get';
     let body = '';
@@ -2465,8 +2489,9 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
       ${left > 0 ? `<div class="ln-pay"><div class="field"><label for="lp-amt-${id}">${get ? 'কত ফেরত পেলেন' : 'কত শোধ করলেন'}</label><input class="input num" id="lp-amt-${id}" inputmode="decimal" placeholder="সর্বোচ্চ ${tk(left)}" autocomplete="off"></div>
         <div class="field"><label for="lp-w-${id}">কোন মাধ্যমে</label><select class="input" id="lp-w-${id}">${S.pw.map(w => `<option value="${w.id}">${pwName(w.id)}</option>`).join('')}</select></div>
         <button class="btn" data-lppay="${id}">শোধ লিখুন</button></div><div class="small" id="lp-msg-${id}"></div>` : ''}
+      ${lnRenew === id ? renewPanel(l, id) : ''}
       ${lnDel === id ? `<div class="hconfirm"><span>এই ধার-দেনা পুরোটা মুছবেন? এর সব লেনদেন মুছে যাবে, ব্যালেন্স আগের মতো হবে।</span><button class="btn ghost" data-lndelno>না, রাখুন</button><button class="btn del" data-lndelyes="${id}">হ্যাঁ, মুছুন</button></div>`
-        : `<div class="hacts"><button class="btn ghost" data-lnedit="${id}">বদলান</button><button class="btn del" data-lndel="${id}">মুছুন</button></div>`}`;
+        : `<div class="hacts">${left > 0 && lnRenew !== id ? `<button class="btn gold" data-lnrenew="${id}">তারিখ বাড়ান</button>` : ''}<button class="btn ghost" data-lnedit="${id}">বদলান</button><button class="btn del" data-lndel="${id}">মুছুন</button></div>`}`;
     return `<div class="card person ${st}" id="ln-${id}">
       <button class="person-top ln-top" data-lnopen="${id}" aria-expanded="${open}"><div class="avatar">${initial(l.name)}</div>
         <div style="flex:1;min-width:0"><b>${pEsc(l.name)}</b><div class="small ${st === 'late' ? 'neg' : 'muted'}">${l.phone ? pEsc(l.phone) + ' · ' : ''}${fmtWhen(l.due.date, l.due.time)} · ${stateLabel(l)}</div></div>
@@ -2504,7 +2529,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   }
   function openLoan(id) {
     const l = S.loans[id]; if (!l) return;
-    lnOpen = id; lnEdit = lnDel = null; lnF = loanState(l) === 'done' ? 'done' : 'all';
+    lnOpen = id; lnEdit = lnDel = lnRenew = null; lnF = loanState(l) === 'done' ? 'done' : 'all';
     go('dhar'); renderLoans();
     setTimeout(() => { const c = $('#ln-' + id); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); const a = $('#lp-amt-' + id); if (a) a.focus({ preventScroll: true }); }, 60);
   }
@@ -2518,8 +2543,15 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
       $('label[for="lf-name-new"]').textContent = lnNewDir === 'get' ? 'কাকে দিলেন' : 'কার কাছ থেকে নিলেন';
       $('label[for="lf-w-new"]').textContent = lnNewDir === 'get' ? 'কোথা থেকে দিলেন' : 'কোথায় রাখলেন'; return;
     }
-    if ((b = t.closest('[data-lnopen]'))) { lnOpen = lnOpen === b.dataset.lnopen ? null : b.dataset.lnopen; lnEdit = lnDel = null; renderLoans(); return; }
-    if ((b = t.closest('[data-lnedit]'))) { lnEdit = b.dataset.lnedit; lnDel = null; delete lnRemD[lnEdit]; renderLoans(); return; }
+    if ((b = t.closest('[data-lnopen]'))) { lnOpen = lnOpen === b.dataset.lnopen ? null : b.dataset.lnopen; lnEdit = lnDel = lnRenew = null; renderLoans(); return; }
+    if ((b = t.closest('[data-lnrenew]'))) { lnRenew = b.dataset.lnrenew; lnDel = null; renderLoans(); setTimeout(() => { const d = $('#rn-d-' + lnRenew); if (d) d.focus(); }, 20); return; }
+    if ((b = t.closest('[data-rnstep]'))) {
+      const [id, k] = b.dataset.rnstep.split(':'); $('#rn-d-' + id).value = renewStep(S.loans[id], k);
+      $$(`#rn-${id} [data-rnstep]`).forEach(x => x.setAttribute('aria-pressed', x === b)); $('#rn-msg-' + id).textContent = ''; return;
+    }
+    if ((b = t.closest('[data-rnno]'))) { lnRenew = null; renderLoans(); return; }
+    if ((b = t.closest('[data-rnsave]'))) { renewSave(b.dataset.rnsave); return; }
+    if ((b = t.closest('[data-lnedit]'))) { lnEdit = b.dataset.lnedit; lnDel = lnRenew = null; delete lnRemD[lnEdit]; renderLoans(); return; }
     if ((b = t.closest('[data-lncancel]'))) { if (b.dataset.lncancel === 'new') { lnNew = false; } else lnEdit = null; delete lnRemD[b.dataset.lncancel]; renderLoans(); return; }
     if ((b = t.closest('[data-lrmode]'))) {
       const [mode, id] = b.dataset.lrmode.split(':');
@@ -2609,7 +2641,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
         <div>${miW(l.start.w)}<span>${get ? 'ধার দিলাম' : 'ধার নিলাম'} · ${fmtWhen(l.start.date, l.start.time)}</span><b>${tk(l.total)}</b></div>
         ${l.pays.map(x => `<div>${miW(x.w)}<span>${get ? 'ফেরত পেলাম' : 'শোধ করলাম'} · ${fmtWhen(x.date, x.time)}</span><b class="pos">${tk(x.a)}</b></div>`).join('') || '<div><span class="muted">এখনো কিছু শোধ হয়নি।</span></div>'}
       </div>
-      <div class="np-acts">${left > 0 ? '<button class="btn" data-nppay>শোধ লিখুন</button>' : ''}<button class="btn ghost" data-npgo>ধার-দেনায় দেখুন</button></div>`;
+      <div class="np-acts">${left > 0 ? '<button class="btn" data-nppay>শোধ লিখুন</button><button class="btn gold" data-nprenew>তারিখ বাড়ান</button>' : ''}<button class="btn ghost" data-npgo>ধার-দেনায় দেখুন</button></div>`;
   }
   function placeNotif() {   // sit right under the bell, arrow pointing at it
     const r = $('#bellBtn').getBoundingClientRect(), pop = $('#notifPop'), right = Math.max(12, innerWidth - r.right - 4);
@@ -2626,6 +2658,10 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     const o = e.target.closest('[data-npopen]'); if (o) { npView = o.dataset.npopen; renderNotifs(); return; }
     if (e.target.closest('[data-npback]')) { npView = null; renderNotifs(); return; }
     if (e.target.closest('[data-npclose]')) { notifOpen(false); $('#bellBtn').focus(); return; }
+    if (e.target.closest('[data-nprenew]')) {
+      const id = npView; notifOpen(false); openLoan(id); lnRenew = id; renderLoans();
+      setTimeout(() => { const d = $('#rn-d-' + id); if (d) { d.scrollIntoView({ block: 'center' }); d.focus({ preventScroll: true }); } }, 80); return;
+    }
     if (e.target.closest('[data-nppay]') || e.target.closest('[data-npgo]')) { const id = npView; notifOpen(false); openLoan(id); return; }
 
   });
@@ -3284,6 +3320,11 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     [/শেষ সময়ের ([\d, ]+) ঘণ্টা আগে নোটিফিকেশন আসবে।/g, 'You will be notified $1 hours before the due time.'],
     [/শেষ সময়ের ([\d, ]+) ঘণ্টা আগে রিমাইন্ডার আসবে।/g, 'Reminders come $1 hours before the due time.'],
     [/^(.+?)-এর ([\d,]+ ৳) ধার দেওয়া লেখা হলো।/g, 'Recorded $2 lent to $1.'],
+    [/^(.+?)-এর শেষ তারিখ এখন (.+?)। রিমাইন্ডার নতুন তারিখে আসবে।$/g, 'Due date for $1 is now $2. Reminders will follow the new date.'],
+    [/^এখনকার তারিখ (.+?)। আগের তারিখটা ইতিহাসে থেকে যাবে।$/g, 'Current date: $1. The old date stays in the history.'],
+    [/^\+(\d+) দিন$/g, (m, n) => `+${n} day${n === '1' ? '' : 's'}`],
+    [/^\+1 সপ্তাহ$/g, '+1 week'],
+    [/^\+1 মাস$/g, '+1 month'],
     [/^(.+?)-এর ([\d,]+ ৳) ধার নেওয়া লেখা হলো।/g, 'Recorded $2 borrowed from $1.'],
     [/^(.+?)-এর ধার-দেনা মুছে ফেলা হলো।/g, 'Loan with $1 deleted.'],
     [/^([\d,]+ ৳)-এর শোধ মুছে ফেলা হলো।/g, 'Payment of $1 deleted.'],
@@ -3635,6 +3676,14 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     ['লক্ষ্য ৳', 'Target ৳'],
     ['শেষ তারিখ', 'Due date'],
     ['আগের তারিখ', 'Earlier dates'],
+    ['নতুন শেষ তারিখ', 'New due date'],
+    ['তারিখ বাড়ান', 'Extend date'],
+    ['তারিখ সেভ করুন', 'Save date'],
+    ['তাড়াতাড়ি বাছুন', 'Quick pick'],
+    ['নতুন তারিখ', 'New date'],
+    ['তারিখ বাছুন।', 'Pick a date.'],
+    ['এটাই এখনকার তারিখ।', 'That is already the due date.'],
+    ['এই সময় পার হয়ে গেছে, সামনের কোনো তারিখ দিন।', 'That time has passed; pick a later date.'],
     ['এখনকার', 'Current'],
     ['বদলানো হয়েছে', 'Changed'],
     ['শেষ সময়', 'Due time'],
