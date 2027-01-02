@@ -196,12 +196,17 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 .nav .add-tab{color:var(--ink)}
 .nav .add-tab[aria-current="page"]::before{display:none}
 .nav button.side-only{display:none}
+.nav-sub,.nav .nav-chev{display:none}
 
 @media (min-width:900px){
   .app{grid-template-columns:248px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "nav main"}
   .nav{display:flex;flex-direction:column;align-items:stretch;gap:4px;border-top:0;border-right:1px solid var(--line);padding:16px 12px;background:var(--surface);backdrop-filter:none;box-shadow:none}
   .nav button{flex-direction:row;justify-content:flex-start;gap:14px;min-height:48px;padding:0 14px;border-radius:12px;font-size:calc(16px * var(--fs,1))}
-  .nav button:hover{background:var(--surface-2)}
+  .nav button{transition:background .15s,color .15s,padding .15s}
+  .nav button svg.i{transition:color .15s,transform .15s}
+  .nav button:not(.add-tab):not([aria-current]):hover{background:color-mix(in srgb,var(--red-text) 9%,transparent);color:var(--ink)}
+  .nav button:not(.add-tab):not([aria-current]):hover svg.i{color:var(--red-text);transform:scale(1.08)}
+  .nav button:focus-visible{outline:2px solid var(--red-text);outline-offset:2px}
   .nav button[aria-current="page"]{background:var(--gold-soft)}
   .nav button[aria-current="page"]::before{top:12px;bottom:12px;left:0;right:auto;width:3px;height:auto;border-radius:0 4px 4px 0;background:var(--red-text)}
   .nav .add-tab{order:-1;margin-bottom:10px;background:linear-gradient(145deg,var(--red),var(--red-deep))!important;color:var(--on-red)!important;font-weight:700;box-shadow:0 8px 18px -10px rgba(124,18,36,.7)}
@@ -209,6 +214,21 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   .nav .add-tab span.plus svg{width:20px;height:20px}
   .nav button.side-only{display:flex}
   .nav button.phone-only{display:none}
+  .nav{overflow-y:auto}
+  .nav .nav-chev{display:block;margin-left:auto;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;color:var(--muted);transform:rotate(-90deg);transition:transform .2s}
+  .nav button[aria-expanded="true"] .nav-chev{transform:none}
+  .nav button[aria-expanded="true"]:not([aria-current]){color:var(--ink);font-weight:600}
+  .nav-sub.open{display:flex;flex-direction:column;gap:2px;margin:2px 0 8px 24px;padding-left:12px;border-left:2px solid var(--line);animation:navSubIn .2s ease-out}
+  @keyframes navSubIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .nav .nav-sub button{position:relative;min-height:36px;padding:6px 12px 6px 14px;border-radius:9px;font-size:calc(14.5px * var(--fs,1));line-height:1.3;text-align:left;color:var(--muted)}
+  .nav .nav-sub button::after{content:"";position:absolute;left:-17px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--surface);border:2px solid var(--line);transition:border-color .15s,background .15s}
+  .nav .nav-sub button:hover{padding-left:17px}
+  .nav .nav-sub button:hover::after{border-color:var(--red-text)}
+  .nav .nav-sub button[hidden]{display:none}
+  .nav .nav-sub button[aria-current="page"]{background:var(--gold-soft);color:var(--red-text);font-weight:700}
+  .nav .nav-sub button[aria-current="page"]::after{background:var(--red-text);border-color:var(--red-text)}
+  .nav .nav-sub button[aria-current="page"]::before{display:none}
+  @media (prefers-reduced-motion:reduce){.nav-sub.open{animation:none}.nav button,.nav button svg.i{transition:none}.nav .nav-sub button:hover{padding-left:14px}}
   .screen{max-width:1040px;padding-block:28px 40px}
 }
 
@@ -643,6 +663,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 .set-card.shut .sec-tg .chev{transform:rotate(-90deg)}
 .set-card.shut > .sec-h > :not(h3){display:none}
 .set-card.shut > .set-body{display:none}
+#s-settings[data-only] > :is(.card,.warnbox):not(.only),#s-settings[data-only] .set-all{display:none}
 .set-body{margin-top:14px}
 .set-all{display:flex;gap:4px}
 .cat-row .input{min-height:40px}
@@ -771,7 +792,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     <button data-go="agdash" data-feature="agent" class="side-only"><svg class="i"><use href="#i-pie"/></svg>এজেন্ট ড্যাশবোর্ড</button>
     <button data-go="shop" data-feature="shop" class="side-only"><svg class="i"><use href="#i-shop"/></svg>দোকান</button>
     <button data-go="recharge" data-feature="recharge" class="side-only"><svg class="i"><use href="#i-bolt"/></svg>রিচার্জ ও কার্ড</button>
-    <button data-go="settings" class="side-only"><svg class="i"><use href="#i-gear"/></svg>সেটিংস</button>
+    <button data-go="settings" class="side-only" id="navSet" aria-expanded="false" aria-controls="navSetSub"><svg class="i"><use href="#i-gear"/></svg>সেটিংস<svg class="nav-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="nav-sub" id="navSetSub"></div>
   </nav>
 
   <main class="main" id="main">
@@ -1443,6 +1465,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   // ---------- navigation ----------
   function go(name) {
     if (name === 'more') return openMore();
+    setOnly(null);
+    if (name !== 'settings') setSub(false);
     $$('.screen').forEach(s => s.hidden = s.id !== 's-' + name);
     $$('#nav button').forEach(b => b.toggleAttribute('aria-current', false));
     const b = $(`#nav button[data-go="${name}"]`); if (b) b.setAttribute('aria-current', 'page');
@@ -2162,11 +2186,13 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   const OTHER = 'অন্যান্য';
   let catDel = null;   // 'exp:name' or 'inc:name' waiting for a yes
   function catUse(kind, c) { return S.ptx.filter(e => e.kind === kind && e.cat === c).length; }
+  const catShow = c => LANG === 'en' ? trText(c) : c;   // names live in input values, which the page translator does not touch
+  const catHas = (list, name) => list.some(c => c === name || catShow(c) === name);
   function catRow(kind, c, i) {
     const key = kind + ':' + c, used = catUse(kind, c), fixed = c === OTHER;
     if (catDel === key) return `<div class="set-row wrap"><div class="tx"><b>${pEsc(c)} মুছবেন?</b><small>${used ? `এর ${toBn(used)}টা লেনদেন "${OTHER}"-তে যাবে।` : 'এই খাতে কোনো লেনদেন নেই।'}</small></div>
       <button class="btn ghost sm" data-catno>না, রাখুন</button><button class="btn del sm" data-catyes="${pEsc(key)}">হ্যাঁ, মুছুন</button></div>`;
-    return `<div class="set-row cat-row"><input class="input" data-catname="${kind}:${i}" value="${pEsc(c)}" aria-label="খাতের নাম" ${fixed ? 'readonly' : ''}>
+    return `<div class="set-row cat-row"><input class="input" data-catname="${kind}:${i}" value="${pEsc(catShow(c))}" aria-label="খাতের নাম" ${fixed ? 'readonly' : ''}>
       ${kind === 'exp' ? `<input class="input num" data-cattgt="${pEsc(c)}" inputmode="numeric" value="${toBn(S.target[c] || 0)}" aria-label="মাসের লক্ষ্য">` : ''}
       <small class="muted num cat-use" title="লেনদেন">${toBn(used)}</small>
       ${fixed ? '<span class="cat-lock small muted">থাকবে</span>' : `<button class="btn ghost sm" data-catdel="${pEsc(key)}" aria-label="${pEsc(c)} মুছুন">মুছুন</button>`}</div>`;
@@ -2179,7 +2205,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   function catAdd(kind) {
     const nm = $(kind === 'exp' ? '#cnExpName' : '#cnIncName'), name = nm.value.trim(), list = kind === 'exp' ? S.cats : CATS_INC;
     if (!name) { nm.focus(); return catMsg('খাতের নাম লিখুন।', true); }
-    if (list.includes(name)) { nm.focus(); return catMsg(`"${name}" নামে খাত আগেই আছে।`, true); }
+    if (catHas(list, name)) { nm.focus(); return catMsg(`"${name}" নামে খাত আগেই আছে।`, true); }
     list.splice(list.indexOf(OTHER) >= 0 ? list.indexOf(OTHER) : list.length, 0, name);   // keep "অন্যান্য" last
     if (kind === 'exp') { S.target[name] = parseAmt($('#cnExpTgt').value) || 0; $('#cnExpTgt').value = ''; }
     nm.value = ''; catMsg(`"${name}" খাত যোগ হলো।`); refreshPersonal();
@@ -2191,8 +2217,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     const t = e.target;
     if (t.dataset.catname) {
       const [kind, i] = t.dataset.catname.split(':'), list = kind === 'exp' ? S.cats : CATS_INC, old = list[+i], name = t.value.trim();
-      if (!name || name === old) { t.value = old; return; }
-      if (list.includes(name)) { t.value = old; return catMsg(`"${name}" নামে খাত আগেই আছে।`, true); }
+      if (!name || name === old || name === catShow(old)) { t.value = catShow(old); return; }
+      if (catHas(list, name)) { t.value = catShow(old); return catMsg(`"${name}" নামে খাত আগেই আছে।`, true); }
       list[+i] = name;
       S.ptx.forEach(x => { if (x.kind === kind && x.cat === old) x.cat = name; });
       if (kind === 'exp') { S.target[name] = S.target[old] || 0; delete S.target[old]; if (S.ca.cat === old) S.ca.cat = name; }
@@ -2238,6 +2264,34 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     if (b) { const c = b.closest('.set-card'), open = c.classList.toggle('shut') === false; b.setAttribute('aria-expanded', open); saveSetOpen(); return; }
     if (e.target.closest('#setOpenAll')) setAll(true);
     if (e.target.closest('#setCloseAll')) setAll(false);
+  });
+
+  // ---------- sidebar: settings opens a list of its sections; one click shows just that section ----------
+  const navSetSub = $('#navSetSub');
+  $$('#s-settings .set-card').forEach(c => {
+    const b = document.createElement('button'); b.dataset.setgo = c.dataset.sk;
+    b.textContent = c.querySelector('.sec-tg').textContent.trim();
+    navSetSub.appendChild(b);
+  });
+  function setSub(open) {
+    $('#navSetSub').classList.toggle('open', open); $('#navSet').setAttribute('aria-expanded', open);
+    if (open) $$('#navSetSub button').forEach(b => b.hidden = $(`#s-settings .set-card[data-sk="${b.dataset.setgo}"]`).hidden);
+  }
+  function setOnly(key) {
+    const sec = $('#s-settings');
+    if (key) sec.dataset.only = key; else delete sec.dataset.only;
+    $$('#s-settings .set-card').forEach(c => c.classList.toggle('only', c.dataset.sk === key));
+    $$('#navSetSub button').forEach(b => b.dataset.setgo === key ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    if (key) $('#navSet').removeAttribute('aria-current');
+  }
+  // runs before the document-level data-go handler, so it still sees whether settings was already showing
+  $('#navSet').addEventListener('click', () => setSub(!($('#s-settings').hidden === false && navSetSub.classList.contains('open') && !$('#s-settings').dataset.only)));
+  navSetSub.addEventListener('click', e => {
+    const b = e.target.closest('[data-setgo]'); if (!b) return;
+    go('settings'); setSub(true);
+    const card = $(`#s-settings .set-card[data-sk="${b.dataset.setgo}"]`);
+    card.classList.remove('shut'); card.querySelector('.sec-tg').setAttribute('aria-expanded', true);
+    setOnly(b.dataset.setgo);
   });
 
   function refreshPersonal() {
