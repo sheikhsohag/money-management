@@ -636,6 +636,11 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 .ln-sec > .lbl{font-size:13px;font-weight:700;color:var(--muted)}
 .ln-pay{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
 .ln-form{display:flex;flex-direction:column;gap:12px}
+.due-hist{display:flex;flex-direction:column;gap:6px}
+.due-row{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:8px 10px;border-radius:10px;background:var(--surface-2);font-size:calc(14px * var(--fs,1))}
+.due-row.old{background:none;border:1px dashed var(--line);color:var(--muted)}
+.due-row.old s{text-decoration-thickness:1.5px}
+.due-row small{margin-left:auto;font-size:calc(12.5px * var(--fs,1));color:var(--muted)}
 .ln-rem{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface-2)}
 .ln-rem .lbl{font-weight:700;font-size:calc(14px * var(--fs,1))}
 .ln-rem .hint{margin:0}
@@ -1782,7 +1787,8 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     rafiq: { name: 'রফিক ভাই', phone: '০১৭১১-০০০০০০', dir: 'get', total: 5000, start: { w: 'cash', date: dayOff(-20), time: '16:15' },
       pays: [{ id: 'lp1', a: 2000, w: 'bkash', date: dayOff(-10), time: '11:02', note: 'TrxID 9KD2X1' }], due: { date: dayOff(1), time: '10:00' }, note: '' },
     sumi: { name: 'সুমি আপা', phone: '', dir: 'get', total: 2000, start: { w: 'cash', date: dayOff(0), time: '07:40' }, pays: [], due: { date: dayOff(6), time: '10:00' }, note: '' },
-    karim: { name: 'করিম স্টোর', phone: '০১৮১২-০০০০০০', dir: 'give', total: 8000, start: { w: 'cash', date: dayOff(-12), time: '14:30' }, pays: [], due: { date: dayOff(-2), time: '19:00' }, note: 'দোকানের মাল' }
+    karim: { name: 'করিম স্টোর', phone: '০১৮১২-০০০০০০', dir: 'give', total: 8000, start: { w: 'cash', date: dayOff(-12), time: '14:30' }, pays: [], due: { date: dayOff(-2), time: '19:00' }, note: 'দোকানের মাল',
+      dueLog: [{ date: dayOff(-6), time: '19:00', at: { date: dayOff(-7), time: '20:10' } }] }
   };
   Object.entries(S.loans).forEach(([k, l]) => { l.id = k; });
   let lnSeq = 10;
@@ -1853,6 +1859,9 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     if (!rows.length) rows.push({ label: 'কোনো রিমাইন্ডার চালু নেই', when: l.rem ? '"বদলান" থেকে যোগ করুন' : 'সেটিংসে চালু করুন', status: '', cls: 'off' });
     return rows;
   }
+  // every earlier due date stays on the loan, newest first, crossed out
+  const dueHist = l => `<div class="due-hist num"><div class="due-row"><b>${fmtWhen(l.due.date, l.due.time)}</b><span class="pill gold">এখনকার</span></div>
+    ${(l.dueLog || []).slice().reverse().map(x => `<div class="due-row old"><s>${fmtWhen(x.date, x.time)}</s><small><span>বদলানো হয়েছে</span> <span>${fmtWhen(x.at.date, x.at.time)}</span></small></div>`).join('')}</div>`;
   const remHtml = l => `<div class="rem-list">${remList(l).map(r => `<div class="rem ${r.cls}"><span class="rem-dot"></span><span class="tx"><b>${r.label}</b><small>${r.when}</small></span><span class="rem-st">${r.status}</span></div>`).join('')}</div>`;
   const loanTitle = l => loanLeft(l) <= 0 ? (l.dir === 'get' ? `${l.name} পুরো ফেরত দিয়েছেন` : `${l.name}কে পুরো শোধ করা হয়েছে`)
     : l.dir === 'get' ? `${l.name} ফেরত দেবেন` : `${l.name}কে দিতে হবে`;
@@ -2451,6 +2460,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
         <div>${miW(l.start.w)}<span>${get ? 'ধার দিলাম' : 'ধার নিলাম'} · ${fmtWhen(l.start.date, l.start.time)}</span><b>${tk(l.total)}</b></div>
         ${l.pays.map(x => `<div>${miW(x.w)}<span>${get ? 'ফেরত পেলাম' : 'শোধ করলাম'} · ${fmtWhen(x.date, x.time)}${x.note ? ' · ' + pEsc(x.note) : ''}</span><b class="pos">${tk(x.a)}</b><button class="link xs" data-lpdel="${id}:${x.id}">মুছুন</button></div>`).join('')}
       </div></div>
+      ${(l.dueLog || []).length ? `<div class="ln-sec"><div class="lbl">শেষ তারিখ</div>${dueHist(l)}</div>` : ''}
       <div class="ln-sec"><div class="lbl">রিমাইন্ডার (শেষ সময়ের আগে)</div>${remHtml(l)}</div>
       ${left > 0 ? `<div class="ln-pay"><div class="field"><label for="lp-amt-${id}">${get ? 'কত ফেরত পেলেন' : 'কত শোধ করলেন'}</label><input class="input num" id="lp-amt-${id}" inputmode="decimal" placeholder="সর্বোচ্চ ${tk(left)}" autocomplete="off"></div>
         <div class="field"><label for="lp-w-${id}">কোন মাধ্যমে</label><select class="input" id="lp-w-${id}">${S.pw.map(w => `<option value="${w.id}">${pwName(w.id)}</option>`).join('')}</select></div>
@@ -2486,6 +2496,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     } else {
       const l = S.loans[id];
       if (v < loanPaid(l)) { msg.className = 'small neg'; msg.textContent = `আগেই ${tk(loanPaid(l))} শোধ হয়েছে, মোট এর কম হতে পারে না।`; return; }
+      if (due.date !== l.due.date || due.time !== l.due.time) (l.dueLog = l.dueLog || []).push({ ...l.due, at: { date: dkey(new Date()), time: nowHM() } });
       Object.assign(l, { name, phone, total: v, due, note, rem: lnRemD[id] || null }); l.start.w = g('w').value; lnEdit = null; delete lnRemD[id];
       flash('lnMsg', 'in', 'ধার-দেনা বদলানো হলো। রিমাইন্ডার নতুন সময়ে আসবে।');
     }
@@ -2589,6 +2600,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
         <div><dt>মোট</dt><dd>${tk(l.total)}</dd></div>
         <div><dt>${get ? 'ফেরত পেয়েছি' : 'শোধ করেছি'}</dt><dd>${tk(paid)}</dd></div>
         <div class="wide"><dt>শেষ সময়</dt><dd>${fmtWhen(l.due.date, l.due.time)}</dd></div>
+        ${(l.dueLog || []).length ? `<div class="wide"><dt>আগের তারিখ</dt><dd>${l.dueLog.slice().reverse().map(x => `<s>${fmtWhen(x.date, x.time)}</s>`).join('<br>')}</dd></div>` : ''}
         ${l.phone ? `<div class="wide"><dt>ফোন</dt><dd>${pEsc(l.phone)}</dd></div>` : ''}
       </dl>
       <div class="bar"><i style="width:${Math.round(paid / l.total * 100)}%"></i></div>
@@ -3622,6 +3634,9 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     ['লক্ষ্য নেই', 'no target'],
     ['লক্ষ্য ৳', 'Target ৳'],
     ['শেষ তারিখ', 'Due date'],
+    ['আগের তারিখ', 'Earlier dates'],
+    ['এখনকার', 'Current'],
+    ['বদলানো হয়েছে', 'Changed'],
     ['শেষ সময়', 'Due time'],
     ['মোট খরচ', 'Total spent'],
     ['সব খাত', 'All categories'],
