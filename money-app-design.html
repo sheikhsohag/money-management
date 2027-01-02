@@ -636,6 +636,17 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
 .ln-sec > .lbl{font-size:13px;font-weight:700;color:var(--muted)}
 .ln-pay{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
 .ln-form{display:flex;flex-direction:column;gap:12px}
+.ln-rem{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line-soft);border-radius:12px;background:var(--surface-2)}
+.ln-rem .lbl{font-weight:700;font-size:calc(14px * var(--fs,1))}
+.ln-rem .hint{margin:0}
+.rem-chips{display:flex;flex-wrap:wrap;gap:8px}
+.rem-chip{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 4px 0 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:calc(14px * var(--fs,1));font-weight:600}
+.rem-chip button{width:26px;height:26px;border-radius:50%;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;transition:background .15s,color .15s}
+.rem-chip button:hover{background:color-mix(in srgb,var(--red-text) 12%,transparent);color:var(--red-text)}
+.lr-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lr-add .input{width:auto;min-height:42px}
+.lr-add .input.lr-n{width:90px}
+.lr-add span{font-size:calc(14px * var(--fs,1));color:var(--muted)}
 .btn.del{background:var(--err-soft);color:var(--err);box-shadow:none}
 .link.xs{min-height:0;font-size:12.5px;padding:0 0 0 6px}
 .btn.sm{min-height:40px;padding:0 14px;font-size:14px}
@@ -1485,7 +1496,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   document.addEventListener('click', e => {
     const g = e.target.closest('[data-go]'); if (g) { go(g.dataset.go); if (g.dataset.tab === 'card') $('#tabCard').click();
       if (g.dataset.focus) setTimeout(() => { const f = $('#' + g.dataset.focus); if (f) { f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); } }, 80);
-      if (g.dataset.lnnew) { lnNew = true; lnNewDir = 'get'; $('#lnForm').innerHTML = ''; renderLoans(); setTimeout(() => $('#lf-name-new').focus(), 80); } }
+      if (g.dataset.lnnew) { delete lnRemD.new; lnNew = true; lnNewDir = 'get'; $('#lnForm').innerHTML = ''; renderLoans(); setTimeout(() => $('#lf-name-new').focus(), 80); } }
   });
 
   // simple pressed-group behaviour for static chip groups
@@ -1823,15 +1834,23 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   function lateText(l) { const ms = Date.now() - dueAt(l), d = Math.floor(ms / 864e5); return d >= 1 ? `তারিখ পার, ${toBn(d)} দিন আগে` : `তারিখ পার, ${toBn(Math.max(1, Math.floor(ms / 36e5)))} ঘণ্টা আগে`; }
   function leftText(l) { const h = Math.max(0, Math.floor((dueAt(l) - Date.now()) / 36e5)); return h < 24 ? `আর ${toBn(h)} ঘণ্টা` : `আর ${toBn(Math.floor(h / 24))} দিন`; }
   function stateLabel(l) { const st = loanState(l); return st === 'done' ? 'পুরো শোধ' : st === 'late' ? lateText(l) : st === 'soon' ? '২৪ ঘণ্টার মধ্যে · ' + leftText(l) : leftText(l) + ' বাকি'; }
+  // a loan's own reminders: l.rem = null (follow Settings) or [{ m: minutes before the due time } | { at: { date, time } }]
+  const remDefault = () => [24, 6, 2, 1].filter(h => S.remOn[h]).map(h => ({ m: h * 60 }));
+  function remLabel(x) {
+    if (x.at) return fmtWhen(x.at.date, x.at.time);
+    return x.m % 1440 === 0 ? `${toBn(x.m / 1440)} দিন আগে` : x.m % 60 === 0 ? `${toBn(x.m / 60)} ঘণ্টা আগে` : `${toBn(x.m)} মিনিট আগে`;
+  }
+  const remAt = (l, x) => x.at ? new Date(`${x.at.date}T${x.at.time}:00`) : new Date(dueAt(l) - x.m * 6e4);
+  const remSort = (l, list) => list.slice().sort((a, b) => remAt(l, a) - remAt(l, b));
   function remList(l) {
-    const st = loanState(l), due = dueAt(l);
-    const rows = [24, 6, 2, 1].filter(h => S.remOn[h]).map(h => {
-      const at = new Date(due - h * 36e5), sent = at <= Date.now();
-      return { label: `${toBn(h)} ঘণ্টা আগে`, when: fmtWhen(dkey(at), pad2(at.getHours()) + ':' + pad2(at.getMinutes())),
+    const st = loanState(l);
+    const rows = remSort(l, l.rem || remDefault()).map(x => {
+      const at = remAt(l, x), sent = at <= Date.now();
+      return { label: x.at ? 'নির্দিষ্ট সময়ে' : remLabel(x), when: fmtWhen(dkey(at), pad2(at.getHours()) + ':' + pad2(at.getMinutes())),
         status: sent ? 'জানানো হয়েছে' : st === 'done' ? 'বাতিল' : 'জানাবে', cls: sent ? 'sent' : st === 'done' ? 'off' : 'wait' };
     });
     if (st === 'late' && S.remDaily) rows.push({ label: 'তারিখ পার হওয়ার পর', when: 'প্রতিদিন সকাল ১০:০০', status: 'চালু', cls: 'wait' });
-    if (!rows.length) rows.push({ label: 'কোনো রিমাইন্ডার চালু নেই', when: 'সেটিংসে চালু করুন', status: '', cls: 'off' });
+    if (!rows.length) rows.push({ label: 'কোনো রিমাইন্ডার চালু নেই', when: l.rem ? '"বদলান" থেকে যোগ করুন' : 'সেটিংসে চালু করুন', status: '', cls: 'off' });
     return rows;
   }
   const remHtml = l => `<div class="rem-list">${remList(l).map(r => `<div class="rem ${r.cls}"><span class="rem-dot"></span><span class="tx"><b>${r.label}</b><small>${r.when}</small></span><span class="rem-st">${r.status}</span></div>`).join('')}</div>`;
@@ -2276,6 +2295,9 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   function setSub(open) {
     $('#navSetSub').classList.toggle('open', open); $('#navSet').setAttribute('aria-expanded', open);
     if (open) $$('#navSetSub button').forEach(b => b.hidden = $(`#s-settings .set-card[data-sk="${b.dataset.setgo}"]`).hidden);
+    // with the list folded the chosen section is not visible, so Settings itself carries the highlight
+    if (!open && !$('#s-settings').hidden) $('#navSet').setAttribute('aria-current', 'page');
+    else if (open && $('#s-settings').dataset.only) $('#navSet').removeAttribute('aria-current');
   }
   function setOnly(key) {
     const sec = $('#s-settings');
@@ -2284,15 +2306,20 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     $$('#navSetSub button').forEach(b => b.dataset.setgo === key ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
     if (key) $('#navSet').removeAttribute('aria-current');
   }
-  // runs before the document-level data-go handler, so it still sees whether settings was already showing
-  $('#navSet').addEventListener('click', () => setSub(!($('#s-settings').hidden === false && navSetSub.classList.contains('open') && !$('#s-settings').dataset.only)));
-  navSetSub.addEventListener('click', e => {
-    const b = e.target.closest('[data-setgo]'); if (!b) return;
+  function showSet(key) {
     go('settings'); setSub(true);
-    const card = $(`#s-settings .set-card[data-sk="${b.dataset.setgo}"]`);
+    const card = $(`#s-settings .set-card[data-sk="${key}"]`);
     card.classList.remove('shut'); card.querySelector('.sec-tg').setAttribute('aria-expanded', true);
-    setOnly(b.dataset.setgo);
+    setOnly(key);
+  }
+  // sidebar Settings opens on its first section (account type); a second click only folds the list away
+  $('#navSet').addEventListener('click', e => {
+    e.stopPropagation();   // handled here instead of the document-level data-go handler
+    if (!$('#s-settings').hidden && navSetSub.classList.contains('open')) return setSub(false);
+    const first = $$('#navSetSub button').find(b => !$(`#s-settings .set-card[data-sk="${b.dataset.setgo}"]`).hidden);
+    showSet(first.dataset.setgo);
   });
+  navSetSub.addEventListener('click', e => { const b = e.target.closest('[data-setgo]'); if (b) showSet(b.dataset.setgo); });
 
   function refreshPersonal() {
     renderHome(); renderLoans(); renderNotifs(); renderCost(); renderMoney(); renderTx(); renderCatSet();
@@ -2371,8 +2398,33 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
   // ---------- loans page ----------
   let lnF = 'all', lnOpen = null, lnEdit = null, lnDel = null, lnNew = false, lnNewDir = 'get', lnGone = null, lpGone = null;
   const remHoursText = () => [24, 6, 2, 1].filter(h => S.remOn[h]).map(h => toBn(h)).join(', ');
+  const lnRemD = {};   // reminders being edited, per form ('new' or loan id); null = follow Settings
+  function remEditor(id) {
+    const d = lnRemD[id], own = !!d, fv = k => { const el = $(`#lf-${k}-${id}`); return el && el.value; };
+    const tmp = { due: { date: fv('date') || dayOff(7), time: fv('time') || '10:00' } };   // sort against the due time typed so far
+    return `<div class="ln-rem" id="lf-rem-${id}"><div class="lbl">রিমাইন্ডার</div>
+      <div class="chips" role="group" aria-label="রিমাইন্ডার"><button type="button" class="chip sm" data-lrmode="def:${id}" aria-pressed="${!own}">সেটিংসের মতো</button><button type="button" class="chip sm" data-lrmode="own:${id}" aria-pressed="${own}">নিজে ঠিক করুন</button></div>
+      ${!own ? `<p class="hint">শেষ সময়ের ${remHoursText() || '০'} ঘণ্টা আগে নোটিফিকেশন আসবে।</p>` : `
+      ${d.length ? `<div class="rem-chips num">${remSort(tmp, d).map(x => `<span class="rem-chip">${remLabel(x)}<button type="button" data-lrdel="${id}:${d.indexOf(x)}" aria-label="${remLabel(x)} মুছুন">×</button></span>`).join('')}</div>`
+        : '<p class="hint">এখনো কোনো রিমাইন্ডার নেই। নিচে যোগ করুন।</p>'}
+      <div class="lr-add"><input class="input num lr-n" id="lr-n-${id}" inputmode="numeric" placeholder="যেমন ৩" aria-label="কত আগে">
+        <select class="input" id="lr-u-${id}" aria-label="একক"><option value="1">মিনিট আগে</option><option value="60" selected>ঘণ্টা আগে</option><option value="1440">দিন আগে</option></select>
+        <button type="button" class="btn ghost sm" data-lradd="${id}">যোগ</button></div>
+      <div class="lr-add"><span>অথবা নির্দিষ্ট দিন ও সময়ে</span><input class="input" type="date" id="lr-d-${id}" aria-label="দিন"><input class="input" type="time" id="lr-t-${id}" value="10:00" aria-label="সময়">
+        <button type="button" class="btn ghost sm" data-lrat="${id}">যোগ</button></div>
+      <div class="small" id="lr-msg-${id}"></div>`}</div>`;
+  }
+  const lrRender = id => { const el = $('#lf-rem-' + id); if (el) el.outerHTML = remEditor(id); };
+  const lrMsg = (id, t) => { const m = $('#lr-msg-' + id); if (m) { m.className = 'small neg'; m.textContent = t; } };
+  const remSame = (a, b) => a.at ? !!b.at && a.at.date === b.at.date && a.at.time === b.at.time : !b.at && a.m === b.m;
+  function lrAdd(id, x, focus) {
+    const d = lnRemD[id];
+    if (d.some(y => remSame(x, y))) return lrMsg(id, 'এই রিমাইন্ডার আগেই আছে।');
+    d.push(x); lrRender(id); const f = $('#' + focus + id); if (f) f.focus();
+  }
   function loanForm(l) {
     const id = l ? l.id : 'new', dir = l ? l.dir : lnNewDir, f = k => `lf-${k}-${id}`;
+    if (!(id in lnRemD)) lnRemD[id] = l && l.rem ? l.rem.map(x => ({ ...x })) : null;
     return `<div class="ln-form">
       ${l ? '' : `<div class="seg" role="group" aria-label="ধরন"><button data-lndir="get" class="${dir === 'get' ? 'on-in' : ''}" aria-pressed="${dir === 'get'}">ধার দিলাম</button><button data-lndir="give" class="${dir === 'give' ? 'on-out' : ''}" aria-pressed="${dir === 'give'}">ধার নিলাম</button></div>`}
       <div class="grid2">
@@ -2384,7 +2436,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
         <div class="field"><label for="${f('time')}">সময় (না দিলে সকাল ১০টা)</label><input class="input" type="time" id="${f('time')}" value="${l ? l.due.time : '10:00'}"></div>
       </div>
       <div class="field"><label for="${f('note')}">নোট (না দিলেও চলবে)</label><input class="input" id="${f('note')}" value="${l ? pEsc(l.note || '') : ''}"></div>
-      <p class="hint" style="margin:0">শেষ সময়ের ${remHoursText()} ঘণ্টা আগে নোটিফিকেশন আসবে।</p>
+      ${remEditor(id)}
       <div class="small" id="${f('msg')}"></div>
       <div class="hacts"><button class="btn ghost" data-lncancel="${id}">বাতিল</button><button class="btn" data-lnsave="${id}">সেভ করুন</button></div></div>`;
   }
@@ -2427,13 +2479,14 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     const due = { date: g('date').value || dayOff(7), time: g('time').value || '10:00' }, phone = g('phone').value.trim(), note = g('note').value.trim();
     if (id === 'new') {
       const nid = 'ln' + (++lnSeq);
-      S.loans[nid] = { id: nid, name, phone, dir: lnNewDir, total: v, start: { w: g('w').value, date: dkey(new Date()), time: nowHM() }, pays: [], due, note };
+      const rem = lnRemD.new || null; delete lnRemD.new;
+      S.loans[nid] = { id: nid, name, phone, dir: lnNewDir, total: v, start: { w: g('w').value, date: dkey(new Date()), time: nowHM() }, pays: [], due, note, rem };
       lnNew = false; lnOpen = nid; lnF = 'all';
-      flash('lnMsg', 'in', `${name}-এর ${tk(v)} ${lnNewDir === 'get' ? 'ধার দেওয়া' : 'ধার নেওয়া'} লেখা হলো। শেষ সময়ের ${remHoursText()} ঘণ্টা আগে রিমাইন্ডার আসবে।`);
+      flash('lnMsg', 'in', `${name}-এর ${tk(v)} ${lnNewDir === 'get' ? 'ধার দেওয়া' : 'ধার নেওয়া'} লেখা হলো। ` + (rem ? `${toBn(rem.length)}টা রিমাইন্ডার ঠিক করা আছে।` : `শেষ সময়ের ${remHoursText()} ঘণ্টা আগে রিমাইন্ডার আসবে।`));
     } else {
       const l = S.loans[id];
       if (v < loanPaid(l)) { msg.className = 'small neg'; msg.textContent = `আগেই ${tk(loanPaid(l))} শোধ হয়েছে, মোট এর কম হতে পারে না।`; return; }
-      Object.assign(l, { name, phone, total: v, due, note }); l.start.w = g('w').value; lnEdit = null;
+      Object.assign(l, { name, phone, total: v, due, note, rem: lnRemD[id] || null }); l.start.w = g('w').value; lnEdit = null; delete lnRemD[id];
       flash('lnMsg', 'in', 'ধার-দেনা বদলানো হলো। রিমাইন্ডার নতুন সময়ে আসবে।');
     }
     refreshPersonal();
@@ -2444,7 +2497,7 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     go('dhar'); renderLoans();
     setTimeout(() => { const c = $('#ln-' + id); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); const a = $('#lp-amt-' + id); if (a) a.focus({ preventScroll: true }); }, 60);
   }
-  $('#lnNewBtn').onclick = () => { lnNew = !lnNew; lnNewDir = 'get'; $('#lnForm').innerHTML = ''; renderLoans(); if (lnNew) setTimeout(() => $('#lf-name-new').focus(), 20); };
+  $('#lnNewBtn').onclick = () => { lnNew = !lnNew; delete lnRemD.new; lnNewDir = 'get'; $('#lnForm').innerHTML = ''; renderLoans(); if (lnNew) setTimeout(() => $('#lf-name-new').focus(), 20); };
   $('#s-dhar').addEventListener('click', e => {
     const t = e.target; let b;
     if ((b = t.closest('[data-lnf]'))) { lnF = b.dataset.lnf; renderLoans(); return; }
@@ -2455,8 +2508,24 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
       $('label[for="lf-w-new"]').textContent = lnNewDir === 'get' ? 'কোথা থেকে দিলেন' : 'কোথায় রাখলেন'; return;
     }
     if ((b = t.closest('[data-lnopen]'))) { lnOpen = lnOpen === b.dataset.lnopen ? null : b.dataset.lnopen; lnEdit = lnDel = null; renderLoans(); return; }
-    if ((b = t.closest('[data-lnedit]'))) { lnEdit = b.dataset.lnedit; lnDel = null; renderLoans(); return; }
-    if ((b = t.closest('[data-lncancel]'))) { if (b.dataset.lncancel === 'new') { lnNew = false; } else lnEdit = null; renderLoans(); return; }
+    if ((b = t.closest('[data-lnedit]'))) { lnEdit = b.dataset.lnedit; lnDel = null; delete lnRemD[lnEdit]; renderLoans(); return; }
+    if ((b = t.closest('[data-lncancel]'))) { if (b.dataset.lncancel === 'new') { lnNew = false; } else lnEdit = null; delete lnRemD[b.dataset.lncancel]; renderLoans(); return; }
+    if ((b = t.closest('[data-lrmode]'))) {
+      const [mode, id] = b.dataset.lrmode.split(':');
+      if ((mode === 'own') !== !!lnRemD[id]) { lnRemD[id] = mode === 'own' ? remDefault() : null; lrRender(id); }   // own starts from the Settings times
+      return;
+    }
+    if ((b = t.closest('[data-lrdel]'))) { const [id, i] = b.dataset.lrdel.split(':'); lnRemD[id].splice(+i, 1); lrRender(id); return; }
+    if ((b = t.closest('[data-lradd]'))) {
+      const id = b.dataset.lradd, n = parseAmt($('#lr-n-' + id).value), u = +$('#lr-u-' + id).value;
+      if (!(n > 0) || n % 1) { $('#lr-n-' + id).focus(); return lrMsg(id, 'কত আগে জানাবে, পুরো সংখ্যায় লিখুন।'); }
+      lrAdd(id, { m: n * u }, 'lr-n-'); return;
+    }
+    if ((b = t.closest('[data-lrat]'))) {
+      const id = b.dataset.lrat, date = $('#lr-d-' + id).value, time = $('#lr-t-' + id).value;
+      if (!date || !time) { $('#lr-d-' + id).focus(); return lrMsg(id, 'দিন ও সময় বাছুন।'); }
+      lrAdd(id, { at: { date, time } }, 'lr-d-'); return;
+    }
     if ((b = t.closest('[data-lnsave]'))) { loanSave(b.dataset.lnsave); return; }
     if ((b = t.closest('[data-lndel]'))) { lnDel = b.dataset.lndel; renderLoans(); return; }
     if (t.closest('[data-lndelno]')) { lnDel = null; renderLoans(); return; }
@@ -3212,7 +3281,12 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     [/^(\S+)-এর ব্যালেন্স ঠিক করা$/g, '$1 balance corrected'],
     [/^(\S+ · .+) যোগ হলো।$/g, '$1 added.'],
     [/^(\S+)-এ$/g, '$1 change'],
-    [/^(\d+) ঘণ্টা আগে$/g, '$1 hours before'],
+    [/^(\d+) ঘণ্টা আগে$/g, (m, n) => `${n} hour${n === '1' ? '' : 's'} before`],
+    [/^(\d+) মিনিট আগে$/g, (m, n) => `${n} minute${n === '1' ? '' : 's'} before`],
+    [/^(\d+) দিন আগে$/g, (m, n) => `${n} day${n === '1' ? '' : 's'} before`],
+    [/^(\d+) (মিনিট|ঘণ্টা|দিন) আগে মুছুন$/g, (m, n, u) => `Remove ${n} ${u === 'মিনিট' ? 'minutes' : u === 'ঘণ্টা' ? 'hours' : 'days'} before`],
+    [/^(মিনিট|ঘণ্টা|দিন) আগে$/g, (m, u) => `${u === 'মিনিট' ? 'minutes' : u === 'ঘণ্টা' ? 'hours' : 'days'} before`],
+    [/(\d+)টা রিমাইন্ডার ঠিক করা আছে।/g, (m, n) => `${n} reminder${n === '1' ? '' : 's'} set.`],
     [/^(\d+)–(\d+) তারিখ$/g, '$1–$2'],
     [/^লক্ষ্য: (.+)$/g, 'Target: $1'],
 
@@ -3479,6 +3553,18 @@ h2.st{margin:0;font-size:calc(24px * var(--fs,1));font-weight:700;letter-spacing
     ['নতুন খাতের লক্ষ্য', 'New category target'],
     ['নতুন খাতের নাম', 'New category name'],
     ['সেটিংসে চালু করুন', 'Turn on in Settings'],
+    ['"বদলান" থেকে যোগ করুন', 'Add them from "Edit"'],
+    ['সেটিংসের মতো', 'Same as Settings'],
+    ['নিজে ঠিক করুন', 'Set my own'],
+    ['এখনো কোনো রিমাইন্ডার নেই। নিচে যোগ করুন।', 'No reminders yet. Add one below.'],
+    ['অথবা নির্দিষ্ট দিন ও সময়ে', 'Or at an exact date and time'],
+    ['নির্দিষ্ট সময়ে', 'At a set time'],
+    ['এই রিমাইন্ডার আগেই আছে।', 'This reminder is already there.'],
+    ['কত আগে জানাবে, পুরো সংখ্যায় লিখুন।', 'Enter how long before, as a whole number.'],
+    ['দিন ও সময় বাছুন।', 'Pick a date and time.'],
+    ['যেমন ৩', 'e.g. 3'],
+    ['কত আগে', 'How long before'],
+    ['একক', 'Unit'],
     ['এই মাসের খরচ', "This month's expenses"],
     ['খরচ বনাম লক্ষ্য', 'Spending vs target'],
     ['কোথায় কত আছে', 'Where your money is'],
